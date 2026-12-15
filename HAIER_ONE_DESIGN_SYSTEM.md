@@ -168,3 +168,11 @@ The UI Design Brain skill is a pattern library for web interfaces. Its component
 - Interactive pills and settings choices now define a short pressed state separately from persistent D-pad focus and persistent selection.
 - The pressed treatment uses a restrained translucent fill and edge, while focused controls retain the high-contrast focus treatment and selected choices retain the blue selection edge.
 - Selector ordering intentionally gives the brief press state priority only while the remote activation is down; it does not replace the saved selected state.
+
+
+## Popup and list component pass
+
+- Extended the semantic color roles into the module-card prompt, module-card list, input rows and status indicator.
+- Input and module-card rows now distinguish pressed, focused and default surfaces; primary and secondary text selectors follow the same state so dark text is not left on a translucent dark pressed surface.
+- Connected status green is named as a semantic status token rather than an inline color.
+- The source-level color-reference audit for the reviewed popup/list files found no unresolved color references.
