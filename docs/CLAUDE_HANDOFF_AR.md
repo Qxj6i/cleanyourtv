@@ -138,7 +138,7 @@
 5. Commit `bac1d0f638de6b5253e28d83aa7249aa9ac6caae`: Complete Arabic localization for HAIER ONE.
 6. Commit `b7992b5b1ae8ca42fe3b974dd3b6d962848ebbcd`: Clarify HAIER ONE default Home setup in Arabic.
 7. Branch head known at the time of this note: `b7992b5b1ae8ca42fe3b974dd3b6d962848ebbcd`.
-8. CI run #48 / ID `49618078855` was running for that head. Android launcher build/unit tests had completed successfully, manifest Play Protect assertion and APK upload completed successfully; repository lists/tools/docs job was still in progress at last poll. Do not claim all CI jobs green until rechecked.
+8. CI run #48 / ID `49618078855` for that head has now completed successfully across all three jobs: Android launcher build/unit tests/lint/size/manifest/artifact upload, README tables, and Lists/tools/docs. The run is fully green.
 9. Artifact from run #46 (ID `16917132836`, digest `sha256:a390de1598b1e390321bdcee26c6535d129892c864e1724d615d7cf8497433f6`) was associated with commit `bac1d0f...`, not the latest branch head `b7992b5...`. Do not give it to Muhammad as the latest build until a run for the latest head has completed and the artifact is verified.
 10. PR #1 body still contains older notes (including run #44 and old “Next” steps). It needs updating after checking current CI, current head and artifacts.
 
@@ -294,3 +294,9 @@
 9. أضف إلى هذه المذكرة أي تصحيحات تكتشفها، وكن صريحاً بشأن أخطائي وأخطائك.
 
 **النتيجة المطلوبة ليست launcher تجميلياً. النتيجة هي HAIER ONE بوصفه الواجهة الرئيسية الفعلية لتلفزيون محمد، بتجربة موحدة وموثوقة، مع انتقال آمن وقابل للرجوع من Haier Home الأصلي.**
+
+
+## 10. تحديث بعد إتمام CI #48
+- تأكدت لاحقاً أن جميع jobs في run #48 انتهت بنجاح، بما فيها Lists/tools/docs؛ إذن run #48 أخضر بالكامل.
+- فحص إضافي لموارد strings: 161 مفتاحاً في الإنجليزية و161 في العربية، بلا مفاتيح ناقصة أو زائدة. فحص placeholders أظهر اختلافاً واحداً ظاهرياً في plural `library_app_count` لأن العربية تحتوي six plural quantities والإنجليزية تحتوي one/other فقط؛ كل عنصر عربي يحمل placeholder `%1$d`. هذا ليس خطأ بحد ذاته، لكن يجب اختبار عرض الأعداد العربية على الجهاز.
+- آخر commit للملف نفسه هو `7637907cdfe5d318b5820f6a65e1c7d0b2c3d629`. هذا commit توثيقي فقط، لذلك أحدث APK صالح ما زال artifact run #48 المبني من `b7992b5...`.
