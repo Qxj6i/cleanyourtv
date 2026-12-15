@@ -78,7 +78,7 @@ The interface should feel calm at viewing distance, immediate with a remote, and
 - Changed the Haier-oriented default to no focus overshoot and bounded normal focus/label/banner timings to 180/140/160/180 ms. Added a unit test for the timing budget.
 - App tiles expose one screen-reader label containing the app/card name and optional caption; duplicate visual text nodes are hidden from accessibility traversal, and empty dock slots clear recycled labels.
 - Added a launcher-only Active Screen Area control with proportional Home scaling, bounded horizontal positioning, preview, reset and a 20-second Home confirmation with automatic rollback if not confirmed. It does not change Android display settings, other apps or video playback, and does not claim to turn off LCD pixels or restore image detail.
-- GitHub Actions runs #14, #20 and #22 passed the Android build, unit tests, lint, APK-size gate and repository/docs checks. Run #22 validates the current branch head and passed 4,153 tests (84 skipped); its 613 KB release APK was uploaded as `haier-one-release-apk`.
+- GitHub Actions runs #14, #20, #22, #32 and #37 passed the Android build, unit tests, lint, APK-size gate and repository/docs checks. Run #37 validates the current branch head and passed 4,153 tests (84 skipped); its 621 KB release APK was uploaded as `haier-one-release-apk`.
 - Remaining: complete the broader global RTL/D-pad audit; verify Arabic rendering, focus order, contrast and frame pacing with target-TV screenshots; address any device-specific defects. Automated Android build, unit-test, lint and APK-size gates have passed. Do not treat the interface as visually verified until it has been checked on the target TV.
 
 
