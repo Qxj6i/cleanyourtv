@@ -163,3 +163,8 @@ Use the UI Design Brain component catalog as a pattern reference for the launche
 - Avoid rainbow status colors, equal-weight actions, auto-advancing carousels and decorative UI with no task.
 - Translate spacing rhythm to Android dimensions and television viewing distance. Do not copy web defaults such as React/Tailwind, 44 px mobile touch targets, hover-only feedback, Cmd/Ctrl+K or desktop Escape conventions.
 - TV-specific equivalents are D-pad reachability, visible focus, predictable Back behavior, remote activation and overscan-safe margins.
+
+
+## Component-state implementation note
+
+The first interaction-state pass now distinguishes transient remote activation from D-pad focus and persistent selection in the top-bar pills and launcher-settings choices. This is a visual feedback refinement only; it does not change focus traversal, selection persistence, key handling or HOME behavior. Validation on the target remote remains required.
