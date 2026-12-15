@@ -149,3 +149,17 @@ The Apple Design skill is adopted as a translated design-review framework, not a
 - Use progressive disclosure, contextual feedback, reversible personalization and explicit confirmation/recovery for consequential system actions.
 - Review in this order: accessibility/remote operation, navigation, visual hierarchy, typography/RTL, motion/materials, craft.
 - Do not cite Apple HIG wording or claim current-HIG verification unless the specific reference page has been opened and checked.
+
+
+## UI Design Brain — native TV component standards
+
+Use the UI Design Brain component catalog as a pattern reference for the launcher, not as a web stack requirement:
+- Choose patterns by user task and keep a consistent component vocabulary across Home, app library and settings.
+- Specify relevant states for every interactive component: default, D-pad focused, selected, pressed, disabled, loading, empty, error and success.
+- Maintain clear primary/secondary/destructive action hierarchy and verb-led labels.
+- Dialogs need a safe exit, context preservation and focus restoration; complex flows belong in a screen or panel, not nested dialogs.
+- Forms require persistent labels and contextual validation; placeholders are hints only.
+- Use layout-matched loading placeholders only for meaningful asynchronous waits; avoid unnecessary spinners or skeletons.
+- Avoid rainbow status colors, equal-weight actions, auto-advancing carousels and decorative UI with no task.
+- Translate spacing rhythm to Android dimensions and television viewing distance. Do not copy web defaults such as React/Tailwind, 44 px mobile touch targets, hover-only feedback, Cmd/Ctrl+K or desktop Escape conventions.
+- TV-specific equivalents are D-pad reachability, visible focus, predictable Back behavior, remote activation and overscan-safe margins.
