@@ -3,7 +3,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FF000000">
+    android:background="@color/one_canvas">
 
     <!-- The glow is its background; clock_wallpaper puts the picture in it, cropped like Home's. -->
     <ImageView
@@ -30,7 +30,7 @@
                 android:layout_height="wrap_content"
                 android:format12Hour="h:mm"
                 android:format24Hour="HH:mm"
-                android:textColor="#E6FFFFFF"
+                android:textColor="@color/one_text_high"
                 android:textSize="120sp"
                 android:fontFamily="@string/font_extralight"
                 android:letterSpacing="-0.04"
@@ -42,7 +42,7 @@
                 android:layout_marginStart="10dp"
                 android:format12Hour="a"
                 android:format24Hour=""
-                android:textColor="#99FFFFFF"
+                android:textColor="@color/one_text_low"
                 android:textSize="22sp"
                 android:fontFamily="@string/font_medium"
                 android:letterSpacing="0.08"
@@ -56,7 +56,7 @@
             android:layout_marginTop="4dp"
             android:format12Hour="@string/date_format"
             android:format24Hour="@string/date_format"
-            android:textColor="#8CFFFFFF"
+            android:textColor="@color/one_text_faint"
             android:textSize="18sp"
             android:fontFamily="@string/font_regular"
             android:letterSpacing="0.14"
