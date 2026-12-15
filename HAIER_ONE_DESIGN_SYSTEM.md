@@ -76,6 +76,7 @@ The interface should feel calm at viewing distance, immediate with a remote, and
 - Added an Arabic-locale font resource mapping to native Android sans-serif families and enabled the existing explicit RTL menu/grid behavior for Arabic without turning on global automatic mirroring.
 - Audited the existing focus path: the highlight already uses separate, retargetable X/Y springs; tile focus previously used a 260 ms default zoom with overshoot enabled by default.
 - Changed the Haier-oriented default to no focus overshoot and bounded normal focus/label/banner timings to 180/140/160/180 ms. Added a unit test for the timing budget.
+- App tiles expose one screen-reader label containing the app/card name and optional caption; duplicate visual text nodes are hidden from accessibility traversal, and empty dock slots clear recycled labels.
 - GitHub Actions run #13 passed the Android unit tests, lint, release build, size gate and repository/docs suite (4,150 tests, 85 skipped). Run #14 passed the Android build, tests, lint and size gate; its 613 KB release APK was uploaded as `haier-one-release-apk`. The repository/docs job in run #14 is still running.
 - Remaining: complete the broader global RTL/D-pad audit; verify Arabic rendering, focus order, contrast and frame pacing with target-TV screenshots; address any device-specific defects. Automated Android build, unit-test, lint and APK-size gates have passed. Do not treat the interface as visually verified until it has been checked on the target TV.
 
