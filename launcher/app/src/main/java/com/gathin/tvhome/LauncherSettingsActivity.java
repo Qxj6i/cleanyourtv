@@ -455,7 +455,7 @@ public final class LauncherSettingsActivity extends Activity {
         openOnStartChoice.setText(getString(R.string.open_on_start_state, openOnStartLabel()));
         int screenSize = ScreenArea.sizePercent(choices);
         int screenOffset = ScreenArea.offsetPercent(choices);
-        screenAreaChoice.setText(R.string.screen_area_row_label);
+        screenAreaChoice.setText(getString(R.string.screen_area_row_label));
         screenAreaChoice.setContentDescription(getString(R.string.screen_area_state, screenSize, screenOffset));
         screenAreaHint.setText(getString(R.string.screen_area_hint_state, screenSize, screenOffset));
         screenAreaChoice.setSelected(screenSize != ScreenArea.DEFAULT_SIZE_PERCENT
