@@ -19,6 +19,11 @@
             android:text="@string/launcher_settings" />
 
         <TextView
+            style="@style/SettingsSection"
+            android:layout_marginTop="28dp"
+            android:text="@string/settings_section_layout" />
+
+        <TextView
             android:id="@+id/reorderChoice"
             style="@style/SettingsRow"
             android:layout_marginTop="28dp"
@@ -93,6 +98,11 @@
         </LinearLayout>
 
         <TextView
+            style="@style/SettingsSection"
+            android:layout_marginTop="28dp"
+            android:text="@string/settings_section_display" />
+
+        <TextView
             android:id="@+id/screenAreaChoice"
             style="@style/SettingsRow"
             android:layout_marginTop="28dp" />
@@ -140,6 +150,11 @@
             android:text="@string/follow_theme_hint" />
 
         <TextView
+            style="@style/SettingsSection"
+            android:layout_marginTop="28dp"
+            android:text="@string/settings_section_system" />
+
+        <TextView
             android:id="@+id/defaultHomeChoice"
             style="@style/SettingsRow"
             android:layout_marginTop="28dp"
@@ -149,6 +164,12 @@
             style="@style/SettingsHint"
             android:layout_marginTop="7dp"
             android:text="@string/home_settings_help" />
+
+        <TextView
+            android:id="@+id/soundSettingsChoice"
+            style="@style/SettingsRow"
+            android:layout_marginTop="18dp"
+            android:text="@string/quick_sound" />
 
         <TextView
             android:id="@+id/tvSettingsChoice"
