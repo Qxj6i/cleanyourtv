@@ -71,6 +71,16 @@ jobs:
           size=$(stat -c %s launcher/app/build/outputs/apk/release/app-release.apk)
           echo "release APK: $((size / 1024)) KB"
           test "$size" -lt 655360 || { echo "APK is over 640 KB; the launcher targets 1 GB TVs, keep it small"; exit 1; }
+      - name: Haier release excludes Play Protect-sensitive helper services
+        run: |
+          apk=launcher/app/build/outputs/apk/release/app-release.apk
+          aapt="$ANDROID_HOME/build-tools/34.0.0/aapt"
+          "$aapt" dump xmltree "$apk" AndroidManifest.xml > /tmp/haier-one-manifest.txt
+          if grep -E 'GuardRevival|HomeKeyService|InputKeyService|BIND_NOTIFICATION_LISTENER_SERVICE|BIND_ACCESSIBILITY_SERVICE' /tmp/haier-one-manifest.txt; then
+            echo "::error::Haier release still declares an optional Notification Listener or Accessibility helper."
+            exit 1
+          fi
+          "$aapt" dump badging "$apk" | grep -F "application-label:'HAIER ONE'"
       - name: Upload release APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
