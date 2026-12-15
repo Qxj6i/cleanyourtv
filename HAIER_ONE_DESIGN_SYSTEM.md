@@ -190,3 +190,9 @@ The UI Design Brain skill is a pattern library for web interfaces. Its component
 - The reorder-mode glass tint is now a named `one_accent_reorder` semantic token, keeping its distinct lighter blue without embedding a raw color in activity logic.
 - The optional white-header mode resolves its date and divider colors through the shared white text role; popup separators use the shared subtle-border role.
 - These are resource-centralization changes only: reorder key handling, focus behavior, and header layout remain unchanged.
+
+
+## Home metadata and indicator roles
+
+- Hero recency metadata, selected/idle hero dots, race pager dots, and the upcoming race-session label use the shared white/muted text roles instead of local white literals.
+- This keeps the intended contrast hierarchy while leaving cinematic scrim/glow gradients, theme-provided accents, and extracted app-icon colors intentionally dynamic.
