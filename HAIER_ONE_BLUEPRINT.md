@@ -188,3 +188,8 @@ Reorder mode has a dedicated semantic accent token because its lighter blue is i
 ## CI activation checkpoint (2026-12-15)
 
 The launcher CI workflow is configured to run on pushes to `haier-one/**` and pull requests. Enabling GitHub Actions in repository settings does not retroactively create a run for an earlier push; a subsequent branch commit is the trigger. Release APK delivery remains gated on a successful `testReleaseUnitTest`, `lintRelease`, and `assembleRelease` workflow run.
+
+
+## Home indicator color audit
+
+Home metadata and pagination indicators now resolve their white/muted text colors through semantic resources. Dynamic artwork scrims, ambient gradients, and per-app icon colors remain locally computed by design; they are not static UI text roles and should not be flattened into the semantic palette.
