@@ -178,3 +178,8 @@ The semantic palette and interaction-state treatment now cover the module-card p
 ## App library and clock surfaces
 
 The app library's dynamic card styling and added-to-Home indicator now use named semantic resources, while retaining a separate positive-status green. The clock screensaver's canvas and text also use the shared palette. These changes are styling-only and do not alter app launch, library selection, screensaver timing or lifecycle behavior.
+
+
+## Reorder and header color roles
+
+Reorder mode has a dedicated semantic accent token because its lighter blue is intentionally distinct from the primary action blue. The optional white-header variant and popup separators now resolve their colors from shared semantic resources. No navigation, persistence, or HOME behavior is changed by this color-centralization pass.
