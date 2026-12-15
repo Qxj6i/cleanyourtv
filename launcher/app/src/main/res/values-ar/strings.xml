@@ -144,6 +144,7 @@
     <string name="wallpaper_applied">تم تغيير الخلفية</string>
     <string name="wallpaper_theme_default">خلفية السمة الافتراضية</string>
     <string name="quick_picture">الصورة والشاشة</string>
+    <string name="quick_sound">الصوت ومخارج الصوت</string>
     <string name="quick_network">الشبكة والاتصال</string>
     <string name="quick_apps">التطبيقات</string>
     <string name="quick_apps_hint">إعادة التفعيل</string>
