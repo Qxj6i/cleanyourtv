@@ -298,5 +298,15 @@
 
 ## 10. تحديث بعد إتمام CI #48
 - تأكدت لاحقاً أن جميع jobs في run #48 انتهت بنجاح، بما فيها Lists/tools/docs؛ إذن run #48 أخضر بالكامل.
-- فحص إضافي لموارد strings: 161 مفتاحاً في الإنجليزية و161 في العربية، بلا مفاتيح ناقصة أو زائدة. فحص placeholders أظهر اختلافاً واحداً ظاهرياً في plural `library_app_count` لأن العربية تحتوي six plural quantities والإنجليزية تحتوي one/other فقط؛ كل عنصر عربي يحمل placeholder `%1$d`. هذا ليس خطأ بحد ذاته، لكن يجب اختبار عرض الأعداد العربية على الجهاز.
+- فحص إضافي لموارد strings: initially 161 keys; after sound/settings additions, 165 keys in English and 165 in Arabic, with no missing or extra names. فحص placeholders أظهر اختلافاً واحداً ظاهرياً في plural `library_app_count` لأن العربية تحتوي six plural quantities والإنجليزية تحتوي one/other فقط؛ كل عنصر عربي يحمل placeholder `%1$d`. هذا ليس خطأ بحد ذاته، لكن يجب اختبار عرض الأعداد العربية على الجهاز.
 - آخر commit للملف نفسه هو `7637907cdfe5d318b5820f6a65e1c7d0b2c3d629`. هذا commit توثيقي فقط، لذلك أحدث APK صالح ما زال artifact run #48 المبني من `b7992b5...`.
+
+
+## 11. Sound/settings slice added after the initial handoff
+- Added `quick_sound` string in English and Arabic and a native vector speaker icon `ic_sound.xml`.
+- Added package-visibility query for `android.settings.SOUND_SETTINGS`.
+- Added an `ACTION_SOUND_SETTINGS` row to `QuickSettingsActivity`.
+- Added a sound row to the Home gear dropdown and long-press settings menu in `MainActivity`.
+- Grouped the launcher settings screen into Home layout, Display & motion, and TV system sections; added a dedicated sound settings row handled by `SystemSettings.intent(..., Settings.ACTION_SOUND_SETTINGS)`.
+- This is intentionally a truthful shortcut to the actual firmware settings page. It does not implement an in-app volume slider, sound mixer, output routing, equalizer, mute overlay, or volume-key interception.
+- Build verification for these latest code changes was pending at the time of this update; do not hand the new APK to Muhammad until the latest-head CI succeeds.
