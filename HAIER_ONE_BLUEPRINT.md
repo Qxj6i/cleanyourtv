@@ -125,3 +125,14 @@ A feature is not considered complete because it compiles. It must:
 - The focus path audit found an existing retargetable X/Y spring highlight, but default tile focus used a 260 ms zoom with overshoot. The Haier-oriented defaults now disable overshoot and use 180 ms focus-in, 140 ms focus-out, 160 ms label and 180 ms advanced-banner timings, with a unit-test budget.
 - Arabic now enables the existing explicit RTL app-grid and menu-bar paths; automatic global RTL mirroring remains disabled pending a full layout audit.
 - These are source-level changes only. HOME resolution, manifest permissions and TV package states remain untouched. GitHub Actions has not produced a run for the open draft PR, so build, lint and unit-test status remain unverified; no APK is ready.
+
+
+## Layered visual effects — implementation constraints
+
+The visual direction now includes principles from layered illustration, tactile motion and physically informed glass:
+- Separate hero artwork into a small, deliberate depth stack; keep the composition and focal hierarchy stable while adding restrained parallax.
+- Treat glass as a material with edge response, controlled reflection/highlight, shadow and readable content—not as a translucent rectangle with a blur.
+- Keep decorative rendering bounded to visible regions and stop it when offscreen or when the launcher is not active.
+- Precompute or cache any costly visual data away from the UI thread. Never block remote input while preparing the next visual state.
+- Prefer Android-native rendering primitives for the current Java launcher. WebGL2 raymarching, worker-based distance-field pipelines and browser animation loops are reference techniques, not dependencies to import into this low-memory Android TV build.
+- A visual effect must pass readability, focus-navigation, frame-pacing and memory checks on the target TV before adoption.
