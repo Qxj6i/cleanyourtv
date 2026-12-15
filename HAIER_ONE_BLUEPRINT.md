@@ -121,4 +121,4 @@ A feature is not considered complete because it compiles. It must:
 - The manifest requests network-state/Wi-Fi access, fine location, WRITE_SECURE_SETTINGS and boot permission. These require a feature-by-feature necessity review; no permission should be added just for convenience.
 - Existing build workflow runs unit tests, lint and release APK build. It also includes unrelated maintenance/debloat tooling in the repository; HAIER ONE CI and TV test instructions must never invoke those tools.
 - The current upstream launcher has a HOME intent filter. HAIER ONE testing must not make it the default HOME or disable the stock launcher automatically.
-- No source code has been changed yet. This document establishes scope and safety boundaries only.
+- Phase 1 has begun: the first resource-only visual foundation is committed on `haier-one/development` (semantic midnight palette, tile surface, glass panel, settings focus states and application canvas). No Java behavior, HOME resolver, permissions or device packages have been changed. Build validation is pending.
