@@ -176,3 +176,10 @@ The UI Design Brain skill is a pattern library for web interfaces. Its component
 - Input and module-card rows now distinguish pressed, focused and default surfaces; primary and secondary text selectors follow the same state so dark text is not left on a translucent dark pressed surface.
 - Connected status green is named as a semantic status token rather than an inline color.
 - The source-level color-reference audit for the reviewed popup/list files found no unresolved color references.
+
+
+## App library and screensaver alignment
+
+- The app-library dialog now consumes named palette roles for its header, counts, guidance, card surfaces, subtle border and added-to-Home status marker; its positive green status remains semantic rather than being mistaken for the global action accent.
+- The clock screensaver uses the same canvas and text roles as the rest of HAIER ONE instead of carrying a separate set of inline color literals.
+- The reviewed AppLibraryDialog, library-check vector and clock layout have no remaining inline hex colors or unresolved color-resource references.
