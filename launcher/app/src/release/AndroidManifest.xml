@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+        HAIER ONE's release APK targets the Haier Android TV remote, which sends the standard
+        HOME key and uses the firmware's native input switcher. The optional compatibility
+        helpers below are only needed on other vendors' firmware (Xiaomi, TCL, Google TV).
+        They are deliberately absent from this sideloadable Haier release: Play Protect treats
+        apps installed from browsers/file managers that declare Accessibility or Notification
+        Listener services as high risk and can hard-block installation.
+        Keep the generic helpers in the main manifest for development/debug builds and other
+        vendor experiments; do not enable these services in the Haier release.
+    -->
+    <application>
+        <service
+            android:name="com.gathin.tvhome.GuardRevival"
+            tools:node="remove" />
+        <service
+            android:name="com.gathin.tvhome.HomeKeyService"
+            tools:node="remove" />
+        <service
+            android:name="com.gathin.tvhome.InputKeyService"
+            tools:node="remove" />
+    </application>
+</manifest>
