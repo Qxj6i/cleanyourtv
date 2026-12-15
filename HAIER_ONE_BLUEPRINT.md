@@ -124,7 +124,7 @@ A feature is not considered complete because it compiles. It must:
 - Phase 1 implementation is underway on `haier-one/development`: semantic graphite/blue tokens are applied to the canvas, app tiles, glass, settings and top-bar focus states; Arabic locale uses native sans-serif mapping; the design-system specification records the visual and motion rules.
 - The focus path audit found an existing retargetable X/Y spring highlight, but default tile focus used a 260 ms zoom with overshoot. The Haier-oriented defaults now disable overshoot and use 180 ms focus-in, 140 ms focus-out, 160 ms label and 180 ms advanced-banner timings, with a unit-test budget.
 - Arabic now enables the existing explicit RTL app-grid and menu-bar paths; automatic global RTL mirroring remains disabled pending a full layout audit.
-- These are source-level changes only. HOME resolution, manifest permissions and TV package states remain untouched. GitHub Actions has not produced a run for the open draft PR, so build, lint and unit-test status remain unverified; no APK is ready.
+- These source-level changes leave HOME resolution, manifest permissions and TV package states untouched. GitHub Actions run #22 passed the current branch head, including Android build, unit tests, lint, README tables and repository/docs checks (4,153 tests, 84 skipped). A 613 KB release APK was uploaded; target-TV visual verification remains outstanding.
 
 
 ## Layered visual effects — implementation constraints
@@ -172,7 +172,7 @@ The first interaction-state pass now distinguishes transient remote activation f
 
 ## Popup and list visual consistency
 
-The semantic palette and interaction-state treatment now cover the module-card prompt, module-card list, input rows and connected-state dot in addition to Home, app tiles, settings choices and top-bar pills. Pressed list rows switch both their surface and text roles together to preserve contrast. This remains source-level work pending Android build/lint and target-TV verification.
+The semantic palette and interaction-state treatment now cover the module-card prompt, module-card list, input rows and connected-state dot in addition to Home, app tiles, settings choices and top-bar pills. Pressed list rows switch both their surface and text roles together to preserve contrast. The current head passes Android build/lint/unit tests and repository/docs CI; target-TV visual verification remains required.
 
 
 ## App library and clock surfaces
@@ -187,7 +187,7 @@ Reorder mode has a dedicated semantic accent token because its lighter blue is i
 
 ## CI activation checkpoint (2026-12-15)
 
-The launcher CI workflow is configured to run on pushes to `haier-one/**` and pull requests. Enabling GitHub Actions in repository settings does not retroactively create a run for an earlier push; a subsequent branch commit is the trigger. Release APK delivery remains gated on a successful `testReleaseUnitTest`, `lintRelease`, and `assembleRelease` workflow run.
+The launcher CI workflow runs on pushes to `haier-one/**` and pull requests. The latest fully green run (#22) validated the current branch head: Android unit tests, lint, release build, APK-size gate, README tables, and repository/docs checks all passed. The release APK is retained as a 14-day GitHub Actions artifact. CI success does not replace visual, remote-navigation, RTL or frame-pacing checks on the target TV.
 
 
 ## Home indicator color audit
