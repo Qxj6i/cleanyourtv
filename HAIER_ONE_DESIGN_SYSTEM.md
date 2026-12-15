@@ -30,6 +30,8 @@ The interface should feel calm at viewing distance, immediate with a remote, and
 | one_text_primary | Soft white #F5F5F7 |
 | one_text_secondary | Neutral gray #98989D |
 | one_accent | System blue #0A84FF |
+| one_accent_active | Active reorder blue with controlled translucency |
+| one_text_on_focus | Dark text on the light focused top-bar surface |
 | one_border_focus | Soft white focus edge |
 
 ## Typography and Arabic
@@ -43,12 +45,13 @@ The interface should feel calm at viewing distance, immediate with a remote, and
 ## Motion principles
 
 - Motion communicates focus and spatial continuity; it must not delay input.
-- D-pad navigation should feel immediate, with short settle times and no long decorative transitions.
-- Use one coherent focus response: scale/lift plus a matching highlight surface.
-- Avoid stacking scale, large blur, parallax and opacity effects on the same element.
-- Reduced-motion mode must remove overshoot and shorten transitions.
-- Cancel or reuse in-flight animations when focus changes rapidly.
-- Measure frame pacing and input response on the actual TV before tuning spring constants.
+- Treat D-pad navigation as a high-frequency interaction: no default bounce, no long transition, and no animation that blocks the next key.
+- Use one coherent focus response: restrained scale plus a matching highlight surface; keep the focus indicator and tile motion synchronized.
+- The glass highlight uses independent X/Y springs and retargets with `animateToFinalPosition`, so rapid focus changes continue from the current presentation rather than restarting a scripted keyframe.
+- Normal focus timings are bounded to 180 ms in, 140 ms out, and 160 ms for the label; advanced banner scaling is capped at 180 ms. Reduced motion remains capped at 90 ms.
+- Focus overshoot is now off by default for the Haier-oriented fork profile; it remains an explicit config/theme opt-in for later experimentation.
+- Avoid stacking scale, large blur, parallax and opacity effects on the same element. Avoid animating layout dimensions or adding a motion dependency.
+- Measure frame pacing and input response on the actual TV before any further spring tuning.
 
 ## Remote-first interaction
 
@@ -67,6 +70,9 @@ The interface should feel calm at viewing distance, immediate with a remote, and
 
 ## Current implementation
 
-- Added semantic graphite/blue tokens and applied them to the app canvas, app tiles, glass panel and settings focus background.
+- Added semantic graphite/blue tokens and applied them to the app canvas, app tiles, glass panel, settings focus background and top-bar focus/text states.
 - Added an Arabic-locale font resource mapping to native Android sans-serif families.
-- Remaining: audit global RTL behavior; rebuild the home composition; unify component spacing/radii; refine focus motion after measuring the current implementation; verify with build and device screenshots.
+- Audited the existing focus path: the highlight already uses separate, retargetable X/Y springs; tile focus previously used a 260 ms default zoom with overshoot enabled by default.
+- Changed the Haier-oriented default to no focus overshoot and bounded normal focus/label/banner timings to 180/140/160/180 ms. Added a unit test for the timing budget.
+- Build, lint and unit-test execution are still unverified because GitHub Actions has not started a run for the open draft PR.
+- Remaining: audit global RTL behavior; rebuild the home composition; unify component spacing/radii; verify Arabic rendering and focus behavior with device screenshots; obtain a successful CI build before any TV installation.
