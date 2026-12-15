@@ -160,6 +160,8 @@
     <string name="clock_format_24">24-hour</string>
 
     <string name="screen_area_title">Active screen area</string>
+    <string name="screen_area_row_label">Active screen area</string>
+    <string name="screen_area_hint_state">Current: %1$d%% · horizontal position: %2$d%%. Home only.</string>
     <string name="screen_area_scope_hint">Home only. Other apps, system menus and video playback are unchanged. The black margins are part of the picture; LCD pixels are not switched off, and scaling cannot restore lost detail.</string>
     <string name="screen_area_preview_label">Home preview</string>
     <string name="screen_area_size_value">Home size: %1$d%%</string>
@@ -167,5 +169,4 @@
     <string name="screen_area_state">Screen area: %1$d%% · X %2$d%%</string>
     <string name="screen_area_apply">Apply</string>
     <string name="screen_area_reset">Reset area</string>
-    <string name="screen_area_hint">Adjust the size and horizontal position of the Home interface only.</string>
 </resources>

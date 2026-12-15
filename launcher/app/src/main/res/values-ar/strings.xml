@@ -103,6 +103,8 @@
     <string name="clock_format_24">24 ساعة</string>
 
     <string name="screen_area_title">مساحة الشاشة النشطة</string>
+    <string name="screen_area_row_label">مساحة الشاشة النشطة</string>
+    <string name="screen_area_hint_state">الحجم الحالي: %1$d%% · الموضع الأفقي: %2$d%%. الواجهة الرئيسية فقط.</string>
     <string name="screen_area_scope_hint">يؤثر هذا الخيار على واجهة الرئيسية فقط؛ لا يغيّر التطبيقات الأخرى أو قوائم النظام أو تشغيل الفيديو. الهوامش السوداء جزء من الصورة، ولا تطفئ بكسلات LCD ولا تعيد التفاصيل المفقودة.</string>
     <string name="screen_area_preview_label">معاينة الشاشة الرئيسية</string>
     <string name="screen_area_size_value">حجم الرئيسية: %1$d%%</string>
@@ -110,5 +112,4 @@
     <string name="screen_area_state">مساحة الشاشة: %1$d%% · س %2$d%%</string>
     <string name="screen_area_apply">تطبيق</string>
     <string name="screen_area_reset">إعادة ضبط المساحة</string>
-    <string name="screen_area_hint">تعديل حجم واجهة الرئيسية وموضعها الأفقي فقط.</string>
 </resources>

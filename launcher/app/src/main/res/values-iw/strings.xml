@@ -152,4 +152,16 @@
     <string name="clock_format_system">מערכת</string>
     <string name="clock_format_12">12 שעות</string>
     <string name="clock_format_24">24 שעות</string>
+
+    <string name="screen_area_title">אזור מסך פעיל</string>
+    <string name="screen_area_row_label">אזור מסך פעיל</string>
+    <string name="screen_area_scope_hint">מסך הבית בלבד. אפליקציות אחרות, תפריטי מערכת והפעלת וידאו אינם משתנים. השוליים השחורים הם חלק מהתמונה; פיקסלים במסך LCD אינם נכבים, והקטנה אינה משחזרת פרטים שאבדו.</string>
+    <string name="screen_area_preview_label">תצוגה מקדימה של מסך הבית</string>
+    <string name="screen_area_size_value">גודל מסך הבית: %1$d%%</string>
+    <string name="screen_area_offset_value">מיקום אופקי: %1$d%%</string>
+    <string name="screen_area_state">אזור מסך: %1$d%% · X %2$d%%</string>
+    <string name="screen_area_hint_state">גודל נוכחי: %1$d%% · מיקום אופקי: %2$d%%. מסך הבית בלבד.</string>
+    <string name="screen_area_apply">החלה</string>
+    <string name="screen_area_reset">איפוס אזור</string>
+    <string name="screen_area_hint">התאמת הגודל והמיקום האופקי של מסך הבית בלבד.</string>
 </resources>

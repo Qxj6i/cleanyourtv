@@ -41,6 +41,7 @@ public final class LauncherSettingsActivity extends Activity {
     private final TextView[] clockChoices = new TextView[CLOCK_FORMATS.length];
     private TextView wallpaperChoice;
     private TextView screenAreaChoice;
+    private TextView screenAreaHint;
     private TextView animationsChoice;
     private TextView advancedChoice;
     private TextView followThemeChoice;
@@ -120,6 +121,7 @@ public final class LauncherSettingsActivity extends Activity {
             });
         }
         screenAreaChoice = findViewById(R.id.screenAreaChoice);
+        screenAreaHint = findViewById(R.id.screenAreaHint);
         screenAreaChoice.setOnClickListener(v -> showScreenAreaDialog());
         // Mirror text alignment without globally opting the launcher into RTL. Numeric rows
         // still need explicit ordering in Android's no-supportsRtl compatibility mode.
@@ -453,7 +455,9 @@ public final class LauncherSettingsActivity extends Activity {
         openOnStartChoice.setText(getString(R.string.open_on_start_state, openOnStartLabel()));
         int screenSize = ScreenArea.sizePercent(choices);
         int screenOffset = ScreenArea.offsetPercent(choices);
-        screenAreaChoice.setText(getString(R.string.screen_area_state, screenSize, screenOffset));
+        screenAreaChoice.setText(R.string.screen_area_row_label);
+        screenAreaChoice.setContentDescription(getString(R.string.screen_area_state, screenSize, screenOffset));
+        screenAreaHint.setText(getString(R.string.screen_area_hint_state, screenSize, screenOffset));
         screenAreaChoice.setSelected(screenSize != ScreenArea.DEFAULT_SIZE_PERCENT
                 || screenOffset != ScreenArea.DEFAULT_OFFSET_PERCENT);
         followThemeChoice.setSelected(!hasOnTvChoices());

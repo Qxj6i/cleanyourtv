@@ -98,9 +98,9 @@
             android:layout_marginTop="28dp" />
 
         <TextView
+            android:id="@+id/screenAreaHint"
             style="@style/SettingsHint"
-            android:layout_marginTop="7dp"
-            android:text="@string/screen_area_hint" />
+            android:layout_marginTop="7dp" />
 
         <TextView
             android:id="@+id/wallpaperChoice"
