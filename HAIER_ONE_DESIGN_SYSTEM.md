@@ -38,9 +38,10 @@ The interface should feel calm at viewing distance, immediate with a remote, and
 
 - Do not assume Outfit contains Arabic glyphs.
 - Arabic locale resources use Android native sans-serif so shaping and glyph fallback are handled by the device.
+- Arabic now explicitly enables the existing RTL app-grid and menu-bar paths, matching the project's tested Hebrew layout mechanism; global automatic RTL mirroring remains off until the rest of the layouts are audited.
 - Latin typeface selection remains open pending side-by-side rendering on the target TV.
 - Do not bundle Apple's SF fonts or other proprietary fonts without a valid redistribution license.
-- Arabic support is not complete until layout direction, punctuation, mixed Arabic/Latin strings, numerals, and D-pad traversal are visually tested. Font fallback alone does not establish RTL correctness.
+- Arabic support is not complete until punctuation, mixed Arabic/Latin strings, numerals, popups, and D-pad traversal are visually tested. Resource-direction flags are a source-level foundation, not proof of correct rendering.
 
 ## Motion principles
 
@@ -71,7 +72,7 @@ The interface should feel calm at viewing distance, immediate with a remote, and
 ## Current implementation
 
 - Added semantic graphite/blue tokens and applied them to the app canvas, app tiles, glass panel, settings focus background and top-bar focus/text states.
-- Added an Arabic-locale font resource mapping to native Android sans-serif families.
+- Added an Arabic-locale font resource mapping to native Android sans-serif families and enabled the existing explicit RTL menu/grid behavior for Arabic without turning on global automatic mirroring.
 - Audited the existing focus path: the highlight already uses separate, retargetable X/Y springs; tile focus previously used a 260 ms default zoom with overshoot enabled by default.
 - Changed the Haier-oriented default to no focus overshoot and bounded normal focus/label/banner timings to 180/140/160/180 ms. Added a unit test for the timing budget.
 - Build, lint and unit-test execution are still unverified because GitHub Actions has not started a run for the open draft PR.
