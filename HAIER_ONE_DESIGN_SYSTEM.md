@@ -72,6 +72,7 @@ The interface should feel calm at viewing distance, immediate with a remote, and
 ## Current implementation
 
 - Added semantic graphite/blue tokens and applied them to the app canvas, app tiles, glass panel, settings focus background and top-bar focus/text states.
+- Rebuilt the launcher-settings typography hierarchy with shared title, section, hint and choice styles; Arabic resolves those styles through the native-sans font mapping.
 - Added an Arabic-locale font resource mapping to native Android sans-serif families and enabled the existing explicit RTL menu/grid behavior for Arabic without turning on global automatic mirroring.
 - Audited the existing focus path: the highlight already uses separate, retargetable X/Y springs; tile focus previously used a 260 ms default zoom with overshoot enabled by default.
 - Changed the Haier-oriented default to no focus overshoot and bounded normal focus/label/banner timings to 180/140/160/180 ms. Added a unit test for the timing budget.
