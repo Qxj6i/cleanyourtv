@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">الرئيسية</string>
+    <string name="app_name">HAIER ONE</string>
     <string name="inputs">المدخلات</string>
     <string name="wifi">واي فاي</string>
     <string name="settings">الإعدادات</string>
@@ -117,4 +117,59 @@
     <string name="screen_area_confirm_message">هل تريد الإبقاء على إطار الرئيسية هذا؟ إذا لم تؤكد خلال %1$d ثانية، ستعود إلى الإعداد السابق.</string>
     <string name="screen_area_keep">الإبقاء</string>
     <string name="screen_area_revert">تراجع</string>
+
+    <string name="good_forenoon">أهلاً بك</string>
+    <string name="festival_dussehra_greeting">نتمنى لك يوماً سعيداً</string>
+    <string name="festival_diwali_greeting">نتمنى لك يوماً سعيداً</string>
+    <string name="festival_halloween_greeting">مرحباً بك</string>
+    <string name="date_format_home" translatable="false">@string/date_format</string>
+    <string name="shamsi_month_farvardin">فروردين</string>
+    <string name="shamsi_month_ordibehesht">أرديبهشت</string>
+    <string name="shamsi_month_khordad">خرداد</string>
+    <string name="shamsi_month_tir">تير</string>
+    <string name="shamsi_month_mordad">مرداد</string>
+    <string name="shamsi_month_shahrivar">شهريور</string>
+    <string name="shamsi_month_mehr">مهر</string>
+    <string name="shamsi_month_aban">آبان</string>
+    <string name="shamsi_month_azar">آذر</string>
+    <string name="shamsi_month_dey">دي</string>
+    <string name="shamsi_month_bahman">بهمن</string>
+    <string name="shamsi_month_esfand">اسفند</string>
+    <string name="storage_gb_whole">%1$.0f جيجابايت</string>
+    <string name="storage_gb_decimal">%1$.1f جيجابايت</string>
+    <string name="rows_below_dock_label">صفوف التطبيقات أسفل الشريط</string>
+    <string name="wallpaper_label">الخلفية</string>
+    <string name="wallpaper_state">الخلفية: %1$s</string>
+    <string name="wallpaper_none">بدون خلفية</string>
+    <string name="wallpaper_applied">تم تغيير الخلفية</string>
+    <string name="wallpaper_theme_default">خلفية السمة الافتراضية</string>
+    <string name="quick_picture">الصورة والشاشة</string>
+    <string name="quick_network">الشبكة والاتصال</string>
+    <string name="quick_apps">التطبيقات</string>
+    <string name="quick_apps_hint">إعادة التفعيل</string>
+    <string name="race_kicker">الجولة %1$d · %2$s · %3$s</string>
+    <string name="race_kicker_no_place">الجولة %1$d · %2$s</string>
+    <string name="race_next">‏%1$s خلال %2$s</string>
+    <string name="race_lights_out">بداية السباق خلال %1$s</string>
+    <string name="race_live">‏%1$s · مباشر</string>
+    <string name="race_finished">نهاية السباق</string>
+    <string name="race_practice_1">التجارب الحرة الأولى</string>
+    <string name="race_practice_2">التجارب الحرة الثانية</string>
+    <string name="race_practice_3">التجارب الحرة الثالثة</string>
+    <string name="race_sprint_qualifying">تصفيات السباق القصير</string>
+    <string name="race_sprint">السباق القصير</string>
+    <string name="race_qualifying">التصفيات</string>
+    <string name="race_race">السباق</string>
+    <string name="race_practice_1_short">ت ح 1</string>
+    <string name="race_practice_2_short">ت ح 2</string>
+    <string name="race_practice_3_short">ت ح 3</string>
+    <string name="race_sprint_qualifying_short">ت ق</string>
+    <string name="race_sprint_short">قصير</string>
+    <string name="race_qualifying_short">تصفيات</string>
+    <string name="race_race_short">سباق</string>
+    <string name="race_countdown_minutes">%1$d دقيقة</string>
+    <string name="race_countdown_hours">%1$d س %2$d د</string>
+    <string name="race_countdown_days">%1$d يوم %2$d س</string>
+    <string name="last_opened">آخر فتح: %1$s</string>
+
 </resources>
