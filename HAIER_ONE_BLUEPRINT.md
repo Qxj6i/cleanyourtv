@@ -183,3 +183,8 @@ The app library's dynamic card styling and added-to-Home indicator now use named
 ## Reorder and header color roles
 
 Reorder mode has a dedicated semantic accent token because its lighter blue is intentionally distinct from the primary action blue. The optional white-header variant and popup separators now resolve their colors from shared semantic resources. No navigation, persistence, or HOME behavior is changed by this color-centralization pass.
+
+
+## CI activation checkpoint (2026-12-15)
+
+The launcher CI workflow is configured to run on pushes to `haier-one/**` and pull requests. Enabling GitHub Actions in repository settings does not retroactively create a run for an earlier push; a subsequent branch commit is the trigger. Release APK delivery remains gated on a successful `testReleaseUnitTest`, `lintRelease`, and `assembleRelease` workflow run.
