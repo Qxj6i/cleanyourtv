@@ -173,3 +173,8 @@ The first interaction-state pass now distinguishes transient remote activation f
 ## Popup and list visual consistency
 
 The semantic palette and interaction-state treatment now cover the module-card prompt, module-card list, input rows and connected-state dot in addition to Home, app tiles, settings choices and top-bar pills. Pressed list rows switch both their surface and text roles together to preserve contrast. This remains source-level work pending Android build/lint and target-TV verification.
+
+
+## App library and clock surfaces
+
+The app library's dynamic card styling and added-to-Home indicator now use named semantic resources, while retaining a separate positive-status green. The clock screensaver's canvas and text also use the shared palette. These changes are styling-only and do not alter app launch, library selection, screensaver timing or lifecycle behavior.
