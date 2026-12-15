@@ -2142,7 +2142,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         String text = getString(R.string.last_opened, rel);
         SpannableString line = new SpannableString(text);
         int at = text.indexOf(rel);
-        if (at >= 0) line.setSpan(new ForegroundColorSpan(0xFFFFFFFF), at, at + rel.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (at >= 0) line.setSpan(new ForegroundColorSpan(getColor(R.color.one_text_white)), at, at + rel.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         heroMeta.setText(line);
         heroMeta.setVisibility(View.VISIBLE);
     }
@@ -2167,7 +2167,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         for (int i = 0; i < count; i++) {
             View dot = heroDots.getChildAt(rtlAppGrid ? count - 1 - i : i);
             boolean on = i == position;
-            ((GradientDrawable) dot.getBackground()).setColor(on ? 0xFFFFFFFF : 0x4DFFFFFF);
+            ((GradientDrawable) dot.getBackground()).setColor(on ? getColor(R.color.one_text_white) : getColor(R.color.one_text_muted));
             ViewGroup.LayoutParams lp = dot.getLayoutParams();
             int w = (int) ((on ? 20 : 6) * density);
             if (lp.width != w) {
@@ -2947,7 +2947,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 View dot = new View(this);
                 GradientDrawable d = new GradientDrawable();
                 d.setShape(GradientDrawable.OVAL);
-                d.setColor(0xFFFFFFFF);
+                d.setColor(getColor(R.color.one_text_white));
                 dot.setBackground(d);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
                 lp.setMarginEnd(size);
@@ -2995,7 +2995,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             switch (s.statuses.get(i)) {
                 case DONE: color = 0x47FFFFFF; break;
                 case LIVE: color = RACE_RED; break;
-                case NEXT: color = 0xFFFFFFFF; break;
+                case NEXT: color = getColor(R.color.one_text_white); break;
                 default: color = 0x99FFFFFF;
             }
             row.setSpan(new android.text.style.ForegroundColorSpan(color), start, row.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
