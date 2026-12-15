@@ -78,3 +78,22 @@ The interface should feel calm at viewing distance, immediate with a remote, and
 - Changed the Haier-oriented default to no focus overshoot and bounded normal focus/label/banner timings to 180/140/160/180 ms. Added a unit test for the timing budget.
 - Build, lint and unit-test execution are still unverified because GitHub Actions has not started a run for the open draft PR.
 - Remaining: audit global RTL behavior; rebuild the home composition; unify component spacing/radii; verify Arabic rendering and focus behavior with device screenshots; obtain a successful CI build before any TV installation.
+
+
+## Depth, glass and layered artwork
+
+- Glass is a material treatment, not a synonym for opacity or blur. A surface should retain readable content, a restrained edge highlight, a believable shadow and a clear relationship to the surface beneath it.
+- Prefer native Android elevation, tonal surface separation, gradients and lightweight edge strokes. Use blur only for a bounded, justified region; never apply continuous full-screen blur to the home screen.
+- Keep translucency subordinate to contrast: text, focus outlines and actionable controls must remain legible over changing artwork.
+- Layered artwork follows a stable depth order: background, atmospheric treatment, hero subject, foreground accents and interactive controls. Each layer must have a purpose and must not create accidental seams when motion occurs.
+- Use subtle parallax only for large decorative layers and only when it does not compete with D-pad focus. Interactive controls remain spatially stable and predictable.
+- Shape or scene transitions should preserve spatial continuity. Prefer morphing or coherent movement when a lightweight native implementation is practical; do not cross-fade duplicate heavy scenes just to imitate a material effect.
+- No WebGL/SDF renderer is planned for the native launcher unless profiling proves a specific user-visible benefit and the target device can sustain it within memory and frame-time budgets.
+
+## Motion and rendering efficiency
+
+- Decorative motion must be lifecycle-aware: stop or settle when the launcher is hidden, the display is off, or the view is detached.
+- Prepare expensive artwork before it is needed; never measure masks, decode large images, or perform avoidable geometry work on the UI thread during a focus transition.
+- Preserve crisp text outside any localized material effect. Any softening must be intentional, bounded and must not reduce label or focus clarity.
+- Keep day/night palette changes coherent across the stage, its surrounding surface and shadows; avoid visible seams between adjacent layers.
+- Validate at native output size and at enlarged crops, including corners and layer boundaries, before treating an effect as finished.
