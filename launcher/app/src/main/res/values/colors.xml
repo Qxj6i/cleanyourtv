@@ -27,4 +27,9 @@
     <!-- Brief remote-activation feedback, distinct from the persistent D-pad focus state. -->
     <color name="one_press_fill">#33FFFFFF</color>
     <color name="one_border_pressed">#80FFFFFF</color>
+    <!-- Popup/list semantics: readable focused rows, secondary metadata and connected status. -->
+    <color name="one_row_focus_fill">#F5FFFFFF</color>
+    <color name="one_text_secondary_on_focus">#E6111111</color>
+    <color name="one_text_muted">#73FFFFFF</color>
+    <color name="one_status_connected">#FF34C759</color>
 </resources>
