@@ -14,4 +14,14 @@
     <color name="one_border_subtle">#24FFFFFF</color>
     <color name="one_border_focus">#E6FFFFFF</color>
     <color name="one_focus_fill">#1AFFFFFF</color>
+    <!-- Named opacity roles for artwork-backed header and metadata text. -->
+    <color name="one_text_white">#FFFFFFFF</color>
+    <color name="one_text_high">#E6FFFFFF</color>
+    <color name="one_text_strong">#D9FFFFFF</color>
+    <color name="one_text_medium">#B3FFFFFF</color>
+    <color name="one_text_soft">#A6FFFFFF</color>
+    <color name="one_text_low">#99FFFFFF</color>
+    <color name="one_text_faint">#8CFFFFFF</color>
+    <color name="one_text_quiet">#80FFFFFF</color>
+    <color name="one_divider">#33FFFFFF</color>
 </resources>
