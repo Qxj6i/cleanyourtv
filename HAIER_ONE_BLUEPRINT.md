@@ -136,3 +136,16 @@ The visual direction now includes principles from layered illustration, tactile 
 - Precompute or cache any costly visual data away from the UI thread. Never block remote input while preparing the next visual state.
 - Prefer Android-native rendering primitives for the current Java launcher. WebGL2 raymarching, worker-based distance-field pipelines and browser animation loops are reference techniques, not dependencies to import into this low-memory Android TV build.
 - A visual effect must pass readability, focus-navigation, frame-pacing and memory checks on the target TV before adoption.
+
+
+## Apple design quality framework
+
+The Apple Design skill is adopted as a translated design-review framework, not as a mandate to reproduce iOS/macOS UI. HAIER ONE must remain native to Android TV:
+- Prioritize remote/D-pad reachability, persistent focus visibility, predictable Back behavior and logical focus order over touch-first patterns.
+- Design for living-room legibility and the actual television output mode; do not reuse Apple phone/desktop point sizes or touch-target dimensions without TV-specific validation.
+- Treat Arabic RTL and English LTR as separate audit cases; include mixed-direction strings, numerals, punctuation, dialogs and focus traversal.
+- Apply purpose, agency, responsibility, familiarity, flexibility, simplicity, craft and delight as review questions for each major screen.
+- Measure text contrast from actual semantic tokens in every appearance; never certify contrast by visual guess.
+- Use progressive disclosure, contextual feedback, reversible personalization and explicit confirmation/recovery for consequential system actions.
+- Review in this order: accessibility/remote operation, navigation, visual hierarchy, typography/RTL, motion/materials, craft.
+- Do not cite Apple HIG wording or claim current-HIG verification unless the specific reference page has been opened and checked.
