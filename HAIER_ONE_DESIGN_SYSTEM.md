@@ -97,3 +97,33 @@ The interface should feel calm at viewing distance, immediate with a remote, and
 - Preserve crisp text outside any localized material effect. Any softening must be intentional, bounded and must not reduce label or focus clarity.
 - Keep day/night palette changes coherent across the stage, its surrounding surface and shadows; avoid visible seams between adjacent layers.
 - Validate at native output size and at enlarged crops, including corners and layer boundaries, before treating an effect as finished.
+
+
+## Apple design principles translated for Android TV
+
+Apple's design principles are used as a quality framework, not as a source of iOS/macOS control conventions. HAIER ONE remains an Android TV launcher operated primarily by a remote and D-pad.
+
+- **Purpose:** the home screen prioritizes resume/continue, source and app access; every element must support a clear viewing or navigation task.
+- **Agency:** users can rearrange and personalize supported areas, undo reversible changes, and leave settings without losing context.
+- **Responsibility:** explain the effect of system-level actions; require confirmation for consequential changes and provide a recovery path.
+- **Familiarity:** preserve Android TV remote conventions, Back behavior, predictable D-pad traversal and expected focus feedback.
+- **Flexibility:** support Arabic RTL and English LTR deliberately, varied TV resolutions/densities, overscan-safe margins, and reduced-motion preferences.
+- **Simplicity:** keep one dominant visual focus, a small number of clear levels, and progressive disclosure for advanced settings.
+- **Craft:** use a coherent semantic token system, disciplined typography, consistent alignment and measured animation.
+- **Delight:** reserve expressive motion and artwork for a few meaningful moments; decoration must never compete with content or remote navigation.
+
+### TV-specific accessibility and interaction gates
+
+- Remote-only operation is mandatory: every actionable control must be reachable by D-pad, have an unmistakable focused state, and preserve a logical traversal order.
+- Focus must remain visible over bright, dark and moving artwork; never communicate selected/focused state by color alone.
+- Text and controls must be sized for a living-room viewing distance. Do not transplant Apple's point sizes or touch-target dimensions from phone/desktop guidance; validate legibility on the actual 55-inch 4K panel and the active output mode.
+- Arabic and English layouts must be audited independently, including mixed-direction labels, numerals, punctuation, dialogs and focus order. Keep global automatic RTL mirroring off until the complete layout audit passes.
+- Respect system font scaling where supported, high-contrast needs and reduced-motion settings. Motion must not carry information by itself.
+- Use semantic colors and measure actual contrast ratios for foreground/background pairs in every shipped appearance. Do not claim compliance from visual estimation.
+- Settings should be grouped by user goal, with safe defaults, concise descriptions and progressive disclosure for infrequent advanced controls.
+- Feedback should appear in context. Destructive or hard-to-reverse operations require a clear warning, Cancel and a recovery route; reversible personalization should prefer undo/reset.
+- Keep navigation and content visually distinct. Translucent materials belong on functional floating surfaces, not behind dense text or app artwork where they reduce legibility.
+
+### Design review sequence
+
+Review each screen in this order: accessibility and remote operation; navigation conventions; hierarchy and semantic color; typography and RTL; motion and materials; final craft. Record measurable defects separately from aesthetic judgments. Only cite a specific Apple guideline page when its text has actually been consulted; this project currently uses the supplied skill's principles as a translated design framework, not as verified quotations from Apple's live HIG.
