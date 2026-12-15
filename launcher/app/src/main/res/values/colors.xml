@@ -24,4 +24,7 @@
     <color name="one_text_faint">#8CFFFFFF</color>
     <color name="one_text_quiet">#80FFFFFF</color>
     <color name="one_divider">#33FFFFFF</color>
+    <!-- Brief remote-activation feedback, distinct from the persistent D-pad focus state. -->
+    <color name="one_press_fill">#33FFFFFF</color>
+    <color name="one_border_pressed">#80FFFFFF</color>
 </resources>
