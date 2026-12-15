@@ -127,3 +127,21 @@ Apple's design principles are used as a quality framework, not as a source of iO
 ### Design review sequence
 
 Review each screen in this order: accessibility and remote operation; navigation conventions; hierarchy and semantic color; typography and RTL; motion and materials; final craft. Record measurable defects separately from aesthetic judgments. Only cite a specific Apple guideline page when its text has actually been consulted; this project currently uses the supplied skill's principles as a translated design framework, not as verified quotations from Apple's live HIG.
+
+
+### Initial semantic-token contrast check
+
+Calculated from the current sRGB hex tokens using the WCAG relative-luminance contrast formula (token-pair check only; not a full-screen accessibility certification):
+
+| Foreground | Background | Contrast |
+|---|---|---:|
+| Primary text #F5F5F7 | Canvas #08080A | 18.38:1 |
+| Secondary text #98989D | Canvas #08080A | 6.97:1 |
+| Primary text #F5F5F7 | Surface #1C1C1E | 15.63:1 |
+| Secondary text #98989D | Surface #1C1C1E | 5.93:1 |
+| Primary text #F5F5F7 | Raised surface #2C2C2E | 12.80:1 |
+| Secondary text #98989D | Raised surface #2C2C2E | 4.85:1 |
+| Primary text #F5F5F7 | Selected surface #3A3A3C | 10.42:1 |
+| Secondary text #98989D | Selected surface #3A3A3C | 3.95:1 |
+
+The secondary-text/selected-surface pair is below 4.5:1 and must not be used for ordinary small text. Keep secondary labels off that combination or introduce a brighter selected-state secondary token before using it. The remaining pairs above exceed 4.5:1. Focus, disabled, translucent-over-artwork and other composed states still require separate measurement.
