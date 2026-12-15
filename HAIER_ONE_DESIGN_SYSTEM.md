@@ -145,3 +145,19 @@ Calculated from the current sRGB hex tokens using the WCAG relative-luminance co
 | Secondary text #98989D | Selected surface #3A3A3C | 3.95:1 |
 
 The secondary-text/selected-surface pair is below 4.5:1 and must not be used for ordinary small text. Keep secondary labels off that combination or introduce a brighter selected-state secondary token before using it. The remaining pairs above exceed 4.5:1. Focus, disabled, translucent-over-artwork and other composed states still require separate measurement.
+
+
+## UI Design Brain — component-pattern translation
+
+The UI Design Brain skill is a pattern library for web interfaces. Its component catalog is a reference for interaction intent and state completeness, not a mandate to import React, Tailwind or browser-specific behavior into this native Android TV launcher.
+
+- Select components by task: navigation for moving between destinations; cards/tiles for entities; dialogs for short focused decisions; drawers/panels for secondary detail; search for finding content; lists/tables for structured settings; toasts/snackbars for brief feedback; skeletons for genuinely asynchronous content.
+- Keep one clear primary action per functional region. Use verb-led action labels and distinguish primary, secondary and destructive actions.
+- Define every component's states before styling: default, focused (D-pad), selected, pressed, disabled, loading, empty, error and success as applicable. Never rely on hover as the only feedback.
+- Dialogs must have an explicit safe exit, preserve context on close and return focus to the invoking control. Avoid nested dialogs; use a dedicated settings/detail screen for complex flows.
+- Forms use persistent labels and explain validation errors close to the affected field. Do not make placeholder text carry the label.
+- Loading placeholders should match the final content geometry; use them only when the delay is meaningful. Avoid decorative skeletons for instant local content.
+- Avoid rainbow status colors, equal-weight actions, auto-advancing carousels, placeholder-only fields and tiny secondary text.
+- Preserve the skill's restraint, typographic hierarchy, deliberate asymmetry and spacing rhythm, but adapt its 8 px grid to the existing Android dimension system and TV viewing distance.
+- Do not transplant web-only rules such as 44 px mobile touch targets, Cmd/Ctrl+K, Escape-key behavior, hover states, or React/Tailwind stack defaults. Replace them with TV-specific D-pad focus, Back handling, remote activation, overscan-safe layout and living-room legibility.
+- Keep the component vocabulary consistent across Home, app library, quick settings and system settings; do not invent a new visual pattern for every screen.
