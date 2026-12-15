@@ -161,3 +161,10 @@ The UI Design Brain skill is a pattern library for web interfaces. Its component
 - Preserve the skill's restraint, typographic hierarchy, deliberate asymmetry and spacing rhythm, but adapt its 8 px grid to the existing Android dimension system and TV viewing distance.
 - Do not transplant web-only rules such as 44 px mobile touch targets, Cmd/Ctrl+K, Escape-key behavior, hover states, or React/Tailwind stack defaults. Replace them with TV-specific D-pad focus, Back handling, remote activation, overscan-safe layout and living-room legibility.
 - Keep the component vocabulary consistent across Home, app library, quick settings and system settings; do not invent a new visual pattern for every screen.
+
+
+## Remote activation state
+
+- Interactive pills and settings choices now define a short pressed state separately from persistent D-pad focus and persistent selection.
+- The pressed treatment uses a restrained translucent fill and edge, while focused controls retain the high-contrast focus treatment and selected choices retain the blue selection edge.
+- Selector ordering intentionally gives the brief press state priority only while the remote activation is down; it does not replace the saved selected state.
