@@ -299,15 +299,14 @@ public final class LauncherSettingsActivity extends Activity {
                 .setTitle(R.string.screen_area_title)
                 .setView(panel)
                 .setPositiveButton(R.string.screen_area_apply, (dialog, which) -> {
-                    choices.edit()
-                            .putInt(ScreenArea.SIZE_KEY, ScreenArea.MIN_SIZE_PERCENT + sizeBar.getProgress())
-                            .putInt(ScreenArea.OFFSET_X_KEY, ScreenArea.MIN_OFFSET_PERCENT + offsetBar.getProgress())
-                            .apply();
+                    ScreenArea.stage(choices,
+                            ScreenArea.MIN_SIZE_PERCENT + sizeBar.getProgress(),
+                            ScreenArea.MIN_OFFSET_PERCENT + offsetBar.getProgress());
                     changed();
                     refresh();
                 })
                 .setNeutralButton(R.string.screen_area_reset, (dialog, which) -> {
-                    choices.edit().remove(ScreenArea.SIZE_KEY).remove(ScreenArea.OFFSET_X_KEY).apply();
+                    ScreenArea.stage(choices, ScreenArea.DEFAULT_SIZE_PERCENT, ScreenArea.DEFAULT_OFFSET_PERCENT);
                     changed();
                     refresh();
                 })

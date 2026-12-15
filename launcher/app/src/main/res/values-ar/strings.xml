@@ -112,4 +112,9 @@
     <string name="screen_area_state">مساحة الشاشة: %1$d%% · س %2$d%%</string>
     <string name="screen_area_apply">تطبيق</string>
     <string name="screen_area_reset">إعادة ضبط المساحة</string>
+
+    <string name="screen_area_confirm_title">الإبقاء على مساحة الشاشة؟</string>
+    <string name="screen_area_confirm_message">هل تريد الإبقاء على إطار الرئيسية هذا؟ إذا لم تؤكد خلال %1$d ثانية، ستعود إلى الإعداد السابق.</string>
+    <string name="screen_area_keep">الإبقاء</string>
+    <string name="screen_area_revert">تراجع</string>
 </resources>

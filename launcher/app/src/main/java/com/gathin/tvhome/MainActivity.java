@@ -3,6 +3,7 @@ package com.gathin.tvhome;
 import android.animation.ArgbEvaluator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
@@ -374,6 +375,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private RecyclerView.OnScrollListener pendingFocusScroll;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private AlertDialog screenAreaConfirmDialog;
+    private Runnable screenAreaConfirmRunnable;
+    private boolean screenAreaConfirmShowing;
     /** Refreshes the network pill when the connection changes: at boot Wi-Fi often connects after Home is shown. */
     private final ConnectivityManager.NetworkCallback networkCallback = new ConnectivityManager.NetworkCallback() {
         @Override
@@ -518,7 +522,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         coocaaSources = cfg.coocaaSources;
 
         root = findViewById(R.id.root);
-        ScreenArea.apply(root, getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE));
+        SharedPreferences screenAreaPrefs = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
+        ScreenArea.recoverIfExpired(screenAreaPrefs);
+        ScreenArea.apply(root, screenAreaPrefs);
         root.setBackgroundColor(cfg.backgroundColor);
         // root fills the window with an opaque colour (Config keeps background_color opaque), so the window's own
         // black under it is a second full-screen fill on every frame for nothing. The starting window still uses
@@ -1187,6 +1193,51 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 handler.postDelayed(this::playPetalShower, 450);
             }
         }
+        maybeConfirmScreenArea();
+    }
+
+    private void maybeConfirmScreenArea() {
+        SharedPreferences preferences = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
+        if (!ScreenArea.isPending(preferences) || screenAreaConfirmShowing) return;
+        long remaining = ScreenArea.remainingConfirmationMs(preferences);
+        if (remaining <= 0L) {
+            ScreenArea.revert(preferences);
+            ScreenArea.apply(root, preferences);
+            return;
+        }
+        screenAreaConfirmShowing = true;
+        int seconds = (int) Math.max(1L, (remaining + 999L) / 1000L);
+        screenAreaConfirmDialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.screen_area_confirm_title)
+                .setMessage(getString(R.string.screen_area_confirm_message, seconds))
+                .setPositiveButton(R.string.screen_area_keep, (dialog, which) ->
+                        finishScreenAreaConfirmation(true))
+                .setNegativeButton(R.string.screen_area_revert, (dialog, which) ->
+                        finishScreenAreaConfirmation(false))
+                .create();
+        screenAreaConfirmDialog.setOnCancelListener(dialog -> finishScreenAreaConfirmation(false));
+        screenAreaConfirmRunnable = () -> finishScreenAreaConfirmation(false);
+        screenAreaConfirmDialog.show();
+        handler.postDelayed(screenAreaConfirmRunnable, remaining);
+    }
+
+    private void finishScreenAreaConfirmation(boolean keep) {
+        if (screenAreaConfirmRunnable != null) {
+            handler.removeCallbacks(screenAreaConfirmRunnable);
+            screenAreaConfirmRunnable = null;
+        }
+        SharedPreferences preferences = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
+        if (keep) {
+            ScreenArea.confirm(preferences);
+        } else {
+            ScreenArea.revert(preferences);
+            ScreenArea.apply(root, preferences);
+        }
+        screenAreaConfirmShowing = false;
+        if (screenAreaConfirmDialog != null && screenAreaConfirmDialog.isShowing()) {
+            screenAreaConfirmDialog.dismiss();
+        }
+        screenAreaConfirmDialog = null;
     }
 
     /** Launcher settings' change count (Config.SETTINGS_REVISION_KEY); onResume rebuilds Home when it moved. */
@@ -1439,6 +1490,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     @Override
     protected void onDestroy() {
+        if (screenAreaConfirmRunnable != null) handler.removeCallbacks(screenAreaConfirmRunnable);
+        if (screenAreaConfirmDialog != null && screenAreaConfirmDialog.isShowing()) screenAreaConfirmDialog.dismiss();
+        screenAreaConfirmDialog = null;
+        screenAreaConfirmRunnable = null;
         super.onDestroy();
         ViewTreeObserver tree = getWindow().getDecorView().getViewTreeObserver();
         if (tree.isAlive()) tree.removeOnGlobalFocusChangeListener(glassFocusListener);

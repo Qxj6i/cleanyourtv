@@ -1,6 +1,7 @@
 package com.gathin.tvhome;
 
 import android.content.SharedPreferences;
+import android.os.SystemClock;
 import android.view.View;
 
 /**
@@ -10,6 +11,10 @@ import android.view.View;
 final class ScreenArea {
     static final String SIZE_KEY = "screen_area_size_percent";
     static final String OFFSET_X_KEY = "screen_area_offset_x_percent";
+    private static final String PENDING_KEY = "screen_area_pending_confirmation";
+    private static final String PREVIOUS_SIZE_KEY = "screen_area_previous_size_percent";
+    private static final String PREVIOUS_OFFSET_KEY = "screen_area_previous_offset_x_percent";
+    private static final String PENDING_AT_KEY = "screen_area_pending_at_elapsed_ms";
 
     static final int MIN_SIZE_PERCENT = 50;
     static final int MAX_SIZE_PERCENT = 100;
@@ -17,6 +22,7 @@ final class ScreenArea {
     static final int MIN_OFFSET_PERCENT = -100;
     static final int MAX_OFFSET_PERCENT = 100;
     static final int DEFAULT_OFFSET_PERCENT = 0;
+    static final long CONFIRM_TIMEOUT_MS = 20_000L;
 
     private ScreenArea() {
     }
@@ -49,6 +55,63 @@ final class ScreenArea {
         float scale = scaleForPercent(sizePercent);
         float freeMargin = Math.max(0, widthPx) * (1f - scale) / 2f;
         return freeMargin * clampOffsetPercent(offsetPercent) / 100f;
+    }
+
+    static void stage(SharedPreferences preferences, int sizePercent, int offsetPercent) {
+        int previousSize = sizePercent(preferences);
+        int previousOffset = offsetPercent(preferences);
+        preferences.edit()
+                .putInt(PREVIOUS_SIZE_KEY, previousSize)
+                .putInt(PREVIOUS_OFFSET_KEY, previousOffset)
+                .putInt(SIZE_KEY, clampSizePercent(sizePercent))
+                .putInt(OFFSET_X_KEY, clampOffsetPercent(offsetPercent))
+                .putLong(PENDING_AT_KEY, SystemClock.elapsedRealtime())
+                .putBoolean(PENDING_KEY, true)
+                .apply();
+    }
+
+    static boolean isPending(SharedPreferences preferences) {
+        return preferences.getBoolean(PENDING_KEY, false);
+    }
+
+    static long remainingConfirmationMs(SharedPreferences preferences) {
+        return remainingConfirmationMs(
+                preferences.getLong(PENDING_AT_KEY, 0L), SystemClock.elapsedRealtime());
+    }
+
+    static long remainingConfirmationMs(long pendingAtMs, long nowMs) {
+        long elapsed = nowMs - pendingAtMs;
+        if (elapsed < 0L || elapsed >= CONFIRM_TIMEOUT_MS) return 0L;
+        return CONFIRM_TIMEOUT_MS - elapsed;
+    }
+
+    static void confirm(SharedPreferences preferences) {
+        preferences.edit()
+                .remove(PENDING_KEY)
+                .remove(PREVIOUS_SIZE_KEY)
+                .remove(PREVIOUS_OFFSET_KEY)
+                .remove(PENDING_AT_KEY)
+                .apply();
+    }
+
+    static void revert(SharedPreferences preferences) {
+        if (!isPending(preferences)) return;
+        int previousSize = clampSizePercent(preferences.getInt(PREVIOUS_SIZE_KEY, DEFAULT_SIZE_PERCENT));
+        int previousOffset = clampOffsetPercent(preferences.getInt(PREVIOUS_OFFSET_KEY, DEFAULT_OFFSET_PERCENT));
+        preferences.edit()
+                .putInt(SIZE_KEY, previousSize)
+                .putInt(OFFSET_X_KEY, previousOffset)
+                .remove(PENDING_KEY)
+                .remove(PREVIOUS_SIZE_KEY)
+                .remove(PREVIOUS_OFFSET_KEY)
+                .remove(PENDING_AT_KEY)
+                .apply();
+    }
+
+    static void recoverIfExpired(SharedPreferences preferences) {
+        if (isPending(preferences) && remainingConfirmationMs(preferences) == 0L) {
+            revert(preferences);
+        }
     }
 
     static void apply(View homeRoot, SharedPreferences preferences) {

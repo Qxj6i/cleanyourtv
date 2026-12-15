@@ -169,4 +169,9 @@
     <string name="screen_area_state">Screen area: %1$d%% · X %2$d%%</string>
     <string name="screen_area_apply">Apply</string>
     <string name="screen_area_reset">Reset area</string>
+
+    <string name="screen_area_confirm_title">Keep this screen area?</string>
+    <string name="screen_area_confirm_message">Keep this Home framing? If you do not confirm within %1$d seconds, it will return to the previous setting.</string>
+    <string name="screen_area_keep">Keep</string>
+    <string name="screen_area_revert">Revert</string>
 </resources>

@@ -91,7 +91,7 @@ The fork is the starting point, not the product boundary. Preserve proven TV com
 ### Phase 3 — Active Screen Area
 - Deliver launcher-level safe-area calibration with profiles and rollback.
 - Research genuine system-wide display/overscan controls separately; implement only if Haier exposes a verified supported interface.
-- Initial safe implementation: Home-only uniform scaling (50–100%) with a bounded horizontal offset, live preview, apply/reset and clear scope disclosure. It does not affect other apps or video playback and makes no claim about LCD pixel power or restoring lost detail.
+- Initial safe implementation: Home-only uniform scaling (50–100%) with a bounded horizontal offset, live preview, apply/reset, a 20-second Home confirmation and automatic rollback on timeout. It does not affect other apps or video playback and makes no claim about LCD pixel power or restoring lost detail.
 
 ### Phase 4 — Intelligence and polish
 - Opt-in contextual assistance, automation and HAIER Intelligence with permission boundaries.

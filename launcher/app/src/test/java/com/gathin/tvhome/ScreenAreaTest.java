@@ -32,4 +32,20 @@ public class ScreenAreaTest {
     public void horizontalOffsetIsClamped() {
         assertEquals(384f, ScreenArea.horizontalOffsetPx(1920, 60, 150), 0.001f);
     }
+
+    @Test
+    public void confirmationWindowStartsAtTwentySeconds() {
+        assertEquals(20_000L, ScreenArea.remainingConfirmationMs(1_000L, 1_000L));
+    }
+
+    @Test
+    public void confirmationWindowCountsDownFromTheStagedTime() {
+        assertEquals(5_000L, ScreenArea.remainingConfirmationMs(1_000L, 16_000L));
+    }
+
+    @Test
+    public void expiredOrResetElapsedClockTriggersImmediateRevert() {
+        assertEquals(0L, ScreenArea.remainingConfirmationMs(1_000L, 21_000L));
+        assertEquals(0L, ScreenArea.remainingConfirmationMs(10_000L, 9_000L));
+    }
 }

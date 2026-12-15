@@ -163,4 +163,9 @@
     <string name="screen_area_hint_state">גודל נוכחי: %1$d%% · מיקום אופקי: %2$d%%. מסך הבית בלבד.</string>
     <string name="screen_area_apply">החלה</string>
     <string name="screen_area_reset">איפוס אזור</string>
+
+    <string name="screen_area_confirm_title">לשמור את אזור המסך?</string>
+    <string name="screen_area_confirm_message">להשאיר את מסגור מסך הבית הזה? אם לא תאשר בתוך %1$d שניות, ההגדרה תחזור לערך הקודם.</string>
+    <string name="screen_area_keep">שמירה</string>
+    <string name="screen_area_revert">שחזור</string>
 </resources>
