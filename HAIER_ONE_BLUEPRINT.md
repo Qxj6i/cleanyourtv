@@ -168,3 +168,8 @@ Use the UI Design Brain component catalog as a pattern reference for the launche
 ## Component-state implementation note
 
 The first interaction-state pass now distinguishes transient remote activation from D-pad focus and persistent selection in the top-bar pills and launcher-settings choices. This is a visual feedback refinement only; it does not change focus traversal, selection persistence, key handling or HOME behavior. Validation on the target remote remains required.
+
+
+## Popup and list visual consistency
+
+The semantic palette and interaction-state treatment now cover the module-card prompt, module-card list, input rows and connected-state dot in addition to Home, app tiles, settings choices and top-bar pills. Pressed list rows switch both their surface and text roles together to preserve contrast. This remains source-level work pending Android build/lint and target-TV verification.
