@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- HAIER ONE foundational design tokens: quiet midnight surfaces, cool neutral text, restrained blue focus. -->
-    <color name="one_canvas">#090C14</color>
-    <color name="one_surface">#141A24</color>
-    <color name="one_surface_raised">#1B2431</color>
-    <color name="one_surface_selected">#29384B</color>
-    <color name="one_text_primary">#F5F7FA</color>
-    <color name="one_text_secondary">#AAB5C4</color>
-    <color name="one_accent">#9FC5FF</color>
-    <color name="one_accent_soft">#558AB8F5</color>
-    <color name="one_border_subtle">#28FFFFFF</color>
-    <color name="one_border_focus">#FF9FC5FF</color>
-    <color name="one_focus_fill">#3D9FC5FF</color>
+    <!-- HAIER ONE: restrained tvOS-inspired graphite surfaces and a minimal system-blue accent. -->
+    <color name="one_canvas">#08080A</color>
+    <color name="one_surface">#1C1C1E</color>
+    <color name="one_surface_raised">#2C2C2E</color>
+    <color name="one_surface_selected">#3A3A3C</color>
+    <color name="one_text_primary">#F5F5F7</color>
+    <color name="one_text_secondary">#98989D</color>
+    <color name="one_accent">#0A84FF</color>
+    <color name="one_accent_soft">#330A84FF</color>
+    <color name="one_border_subtle">#24FFFFFF</color>
+    <color name="one_border_focus">#E6FFFFFF</color>
+    <color name="one_focus_fill">#1AFFFFFF</color>
 </resources>
