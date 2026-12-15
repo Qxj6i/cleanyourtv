@@ -15,11 +15,8 @@
         android:paddingBottom="38dp">
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/launcher_settings"
-            android:textColor="@color/one_text_primary"
-            android:textSize="34sp" />
+            style="@style/SettingsTitle"
+            android:text="@string/launcher_settings" />
 
         <TextView
             android:id="@+id/reorderChoice"
@@ -29,12 +26,9 @@
             android:visibility="gone" />
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/SettingsSection"
             android:layout_marginTop="28dp"
-            android:text="@string/columns_label"
-            android:textColor="@color/one_text_primary"
-            android:textSize="20sp" />
+            android:text="@string/columns_label" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -49,12 +43,9 @@
         </LinearLayout>
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/SettingsSection"
             android:layout_marginTop="18dp"
-            android:text="@string/rows_below_dock_label"
-            android:textColor="@color/one_text_primary"
-            android:textSize="20sp" />
+            android:text="@string/rows_below_dock_label" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -69,12 +60,9 @@
         </LinearLayout>
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/SettingsSection"
             android:layout_marginTop="18dp"
-            android:text="@string/dock_opacity_label"
-            android:textColor="@color/one_text_primary"
-            android:textSize="20sp" />
+            android:text="@string/dock_opacity_label" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -89,12 +77,9 @@
         </LinearLayout>
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/SettingsSection"
             android:layout_marginTop="18dp"
-            android:text="@string/dream_name"
-            android:textColor="@color/one_text_primary"
-            android:textSize="20sp" />
+            android:text="@string/dream_name" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -123,12 +108,9 @@
             android:layout_marginTop="10dp" />
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/SettingsHint"
             android:layout_marginTop="8dp"
-            android:text="@string/advanced_effects_warning"
-            android:textColor="@color/one_text_secondary"
-            android:textSize="14sp" />
+            android:text="@string/advanced_effects_warning" />
 
         <TextView
             android:id="@+id/openOnStartChoice"
@@ -143,12 +125,9 @@
             android:text="@string/follow_theme" />
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/SettingsHint"
             android:layout_marginTop="7dp"
-            android:text="@string/follow_theme_hint"
-            android:textColor="@color/one_text_secondary"
-            android:textSize="14sp" />
+            android:text="@string/follow_theme_hint" />
 
         <TextView
             android:id="@+id/defaultHomeChoice"
@@ -157,12 +136,9 @@
             android:text="@string/home_settings" />
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/SettingsHint"
             android:layout_marginTop="7dp"
-            android:text="@string/home_settings_help"
-            android:textColor="@color/one_text_secondary"
-            android:textSize="14sp" />
+            android:text="@string/home_settings_help" />
 
         <TextView
             android:id="@+id/tvSettingsChoice"
