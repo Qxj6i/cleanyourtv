@@ -32,4 +32,11 @@
     <color name="one_text_secondary_on_focus">#E6111111</color>
     <color name="one_text_muted">#73FFFFFF</color>
     <color name="one_status_connected">#FF34C759</color>
+    <!-- App-library card and status roles. -->
+    <color name="one_text_emphasis">#BBFFFFFF</color>
+    <color name="one_library_added_fill">#1475BBA4</color>
+    <color name="one_library_idle_fill">#0CFFFFFF</color>
+    <color name="one_library_border">#18FFFFFF</color>
+    <color name="one_status_added">#FF70D9A0</color>
+    <color name="one_status_added_deep">#246E58</color>
 </resources>
