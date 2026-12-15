@@ -5,13 +5,18 @@ import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.GradientDrawable;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.LinearLayout;
+import android.widget.FrameLayout;
+import android.widget.SeekBar;
 import android.widget.Toast;
 
 import java.io.File;
@@ -35,6 +40,7 @@ public final class LauncherSettingsActivity extends Activity {
     private static final String[] CLOCK_FORMATS = {"system", "12", "24"};
     private final TextView[] clockChoices = new TextView[CLOCK_FORMATS.length];
     private TextView wallpaperChoice;
+    private TextView screenAreaChoice;
     private TextView animationsChoice;
     private TextView advancedChoice;
     private TextView followThemeChoice;
@@ -113,6 +119,8 @@ public final class LauncherSettingsActivity extends Activity {
                 refresh();
             });
         }
+        screenAreaChoice = findViewById(R.id.screenAreaChoice);
+        screenAreaChoice.setOnClickListener(v -> showScreenAreaDialog());
         // Mirror text alignment without globally opting the launcher into RTL. Numeric rows
         // still need explicit ordering in Android's no-supportsRtl compatibility mode.
         if (getResources().getBoolean(R.bool.rtl_menu_bar))
@@ -157,7 +165,8 @@ public final class LauncherSettingsActivity extends Activity {
             if (!hasOnTvChoices()) return;
             choices.edit().remove("columns").remove(Config.ROWS_BELOW_DOCK_KEY).remove("animations")
                     .remove("advanced_effects").remove(Config.WALLPAPER_CHOICE_KEY)
-                    .remove(Config.DOCK_OPACITY_KEY).remove(Config.CLOCK_FORMAT_KEY).remove(OpenOnStart.KEY).commit();
+                    .remove(Config.DOCK_OPACITY_KEY).remove(Config.CLOCK_FORMAT_KEY).remove(OpenOnStart.KEY)
+                    .remove(ScreenArea.SIZE_KEY).remove(ScreenArea.OFFSET_X_KEY).commit();
             Config current = Config.load(this);
             columns = current.columns;
             rowsBelowDock = current.rowsBelowDock;
@@ -181,6 +190,131 @@ public final class LauncherSettingsActivity extends Activity {
         LinearLayout row = (LinearLayout) views[0].getParent();
         row.removeAllViews();
         for (int i = views.length - 1; i >= 0; i--) row.addView(views[i]);
+    }
+
+    private void showScreenAreaDialog() {
+        int initialSize = ScreenArea.sizePercent(choices);
+        int initialOffset = ScreenArea.offsetPercent(choices);
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(22), dp(8), dp(22), dp(4));
+        TextView scope = new TextView(this);
+        scope.setText(R.string.screen_area_scope_hint);
+        scope.setTextColor(getColor(R.color.one_text_secondary));
+        scope.setTextSize(14);
+        panel.addView(scope, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        FrameLayout previewCanvas = new FrameLayout(this);
+        previewCanvas.setBackgroundColor(getColor(R.color.one_canvas));
+        previewCanvas.setClipChildren(true);
+        previewCanvas.setClipToPadding(true);
+        LinearLayout.LayoutParams previewParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(124));
+        previewParams.topMargin = dp(14);
+        previewParams.bottomMargin = dp(8);
+        panel.addView(previewCanvas, previewParams);
+        FrameLayout previewContent = new FrameLayout(this);
+        previewContent.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{getColor(R.color.one_surface_raised), getColor(R.color.one_surface)}));
+        FrameLayout.LayoutParams contentParams = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        contentParams.setMargins(dp(12), dp(8), dp(12), dp(8));
+        previewCanvas.addView(previewContent, contentParams);
+        TextView previewTitle = new TextView(this);
+        previewTitle.setText(R.string.screen_area_preview_label);
+        previewTitle.setTextColor(getColor(R.color.one_text_primary));
+        previewTitle.setTextSize(16);
+        previewTitle.setPadding(dp(12), dp(8), dp(12), dp(4));
+        previewContent.addView(previewTitle, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout previewCards = new LinearLayout(this);
+        previewCards.setOrientation(LinearLayout.HORIZONTAL);
+        FrameLayout.LayoutParams cardsParams = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(42), android.view.Gravity.BOTTOM);
+        cardsParams.setMargins(dp(12), 0, dp(12), dp(10));
+        previewContent.addView(previewCards, cardsParams);
+        for (int i = 0; i < 4; i++) {
+            View card = new View(this);
+            GradientDrawable shape = new GradientDrawable();
+            shape.setColor(getColor(i == 0 ? R.color.one_accent_soft : R.color.one_surface_selected));
+            shape.setCornerRadius(dp(8));
+            card.setBackground(shape);
+            LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(0, dp(34), 1f);
+            if (i > 0) cardParams.setMarginStart(dp(8));
+            previewCards.addView(card, cardParams);
+        }
+        TextView sizeValue = new TextView(this);
+        sizeValue.setTextColor(getColor(R.color.one_text_primary));
+        sizeValue.setTextSize(15);
+        sizeValue.setPadding(0, dp(4), 0, 0);
+        panel.addView(sizeValue);
+        SeekBar sizeBar = new SeekBar(this);
+        sizeBar.setMax(ScreenArea.MAX_SIZE_PERCENT - ScreenArea.MIN_SIZE_PERCENT);
+        sizeBar.setProgress(initialSize - ScreenArea.MIN_SIZE_PERCENT);
+        sizeBar.setProgressTintList(ColorStateList.valueOf(getColor(R.color.one_accent)));
+        sizeBar.setThumbTintList(ColorStateList.valueOf(getColor(R.color.one_text_primary)));
+        sizeBar.setProgressBackgroundTintList(ColorStateList.valueOf(getColor(R.color.one_border_subtle)));
+        sizeBar.setFocusable(true);
+        panel.addView(sizeBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
+        TextView offsetValue = new TextView(this);
+        offsetValue.setTextColor(getColor(R.color.one_text_primary));
+        offsetValue.setTextSize(15);
+        offsetValue.setPadding(0, dp(8), 0, 0);
+        panel.addView(offsetValue);
+        SeekBar offsetBar = new SeekBar(this);
+        offsetBar.setMax(ScreenArea.MAX_OFFSET_PERCENT - ScreenArea.MIN_OFFSET_PERCENT);
+        offsetBar.setProgress(initialOffset - ScreenArea.MIN_OFFSET_PERCENT);
+        offsetBar.setProgressTintList(ColorStateList.valueOf(getColor(R.color.one_accent)));
+        offsetBar.setThumbTintList(ColorStateList.valueOf(getColor(R.color.one_text_primary)));
+        offsetBar.setProgressBackgroundTintList(ColorStateList.valueOf(getColor(R.color.one_border_subtle)));
+        offsetBar.setFocusable(true);
+        panel.addView(offsetBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
+        Runnable updatePreview = () -> {
+            int size = ScreenArea.MIN_SIZE_PERCENT + sizeBar.getProgress();
+            int offset = ScreenArea.MIN_OFFSET_PERCENT + offsetBar.getProgress();
+            sizeValue.setText(getString(R.string.screen_area_size_value, size));
+            offsetValue.setText(getString(R.string.screen_area_offset_value, offset));
+            previewContent.post(() -> {
+                int width = previewContent.getWidth();
+                int height = previewContent.getHeight();
+                if (width <= 0 || height <= 0) return;
+                float scale = ScreenArea.scaleForPercent(size);
+                previewContent.setPivotX(width / 2f);
+                previewContent.setPivotY(height / 2f);
+                previewContent.setScaleX(scale);
+                previewContent.setScaleY(scale);
+                previewContent.setTranslationX(ScreenArea.horizontalOffsetPx(width, size, offset));
+            });
+        };
+        sizeBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) { updatePreview.run(); }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) { }
+            @Override public void onStopTrackingTouch(SeekBar seekBar) { }
+        });
+        offsetBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) { updatePreview.run(); }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) { }
+            @Override public void onStopTrackingTouch(SeekBar seekBar) { }
+        });
+        previewContent.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> updatePreview.run());
+        updatePreview.run();
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.screen_area_title)
+                .setView(panel)
+                .setPositiveButton(R.string.screen_area_apply, (dialog, which) -> {
+                    choices.edit()
+                            .putInt(ScreenArea.SIZE_KEY, ScreenArea.MIN_SIZE_PERCENT + sizeBar.getProgress())
+                            .putInt(ScreenArea.OFFSET_X_KEY, ScreenArea.MIN_OFFSET_PERCENT + offsetBar.getProgress())
+                            .apply();
+                    changed();
+                    refresh();
+                })
+                .setNeutralButton(R.string.screen_area_reset, (dialog, which) -> {
+                    choices.edit().remove(ScreenArea.SIZE_KEY).remove(ScreenArea.OFFSET_X_KEY).apply();
+                    changed();
+                    refresh();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     private void showWallpaperPicker() {
@@ -317,6 +451,11 @@ public final class LauncherSettingsActivity extends Activity {
                         : wallpaperCurrent != null ? wallpaperCurrent
                         : getString(R.string.wallpaper_theme_default)));
         openOnStartChoice.setText(getString(R.string.open_on_start_state, openOnStartLabel()));
+        int screenSize = ScreenArea.sizePercent(choices);
+        int screenOffset = ScreenArea.offsetPercent(choices);
+        screenAreaChoice.setText(getString(R.string.screen_area_state, screenSize, screenOffset));
+        screenAreaChoice.setSelected(screenSize != ScreenArea.DEFAULT_SIZE_PERCENT
+                || screenOffset != ScreenArea.DEFAULT_OFFSET_PERCENT);
         followThemeChoice.setSelected(!hasOnTvChoices());
     }
 
@@ -324,7 +463,8 @@ public final class LauncherSettingsActivity extends Activity {
         return choices.contains("columns") || choices.contains(Config.ROWS_BELOW_DOCK_KEY)
                 || choices.contains("animations") || choices.contains("advanced_effects")
                 || choices.contains(Config.WALLPAPER_CHOICE_KEY) || choices.contains(Config.DOCK_OPACITY_KEY)
-                || choices.contains(Config.CLOCK_FORMAT_KEY) || choices.contains(OpenOnStart.KEY);
+                || choices.contains(Config.CLOCK_FORMAT_KEY) || choices.contains(OpenOnStart.KEY)
+                || choices.contains(ScreenArea.SIZE_KEY) || choices.contains(ScreenArea.OFFSET_X_KEY);
     }
 
     private void open(Intent intent) {

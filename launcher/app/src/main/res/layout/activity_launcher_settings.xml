@@ -93,6 +93,16 @@
         </LinearLayout>
 
         <TextView
+            android:id="@+id/screenAreaChoice"
+            style="@style/SettingsRow"
+            android:layout_marginTop="28dp" />
+
+        <TextView
+            style="@style/SettingsHint"
+            android:layout_marginTop="7dp"
+            android:text="@string/screen_area_hint" />
+
+        <TextView
             android:id="@+id/wallpaperChoice"
             style="@style/SettingsRow"
             android:layout_marginTop="28dp" />
