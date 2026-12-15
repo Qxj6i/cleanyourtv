@@ -7,8 +7,10 @@
     <color name="one_surface_selected">#3A3A3C</color>
     <color name="one_text_primary">#F5F5F7</color>
     <color name="one_text_secondary">#98989D</color>
+    <color name="one_text_on_focus">#08080A</color>
     <color name="one_accent">#0A84FF</color>
     <color name="one_accent_soft">#330A84FF</color>
+    <color name="one_accent_active">#596EC1FF</color>
     <color name="one_border_subtle">#24FFFFFF</color>
     <color name="one_border_focus">#E6FFFFFF</color>
     <color name="one_focus_fill">#1AFFFFFF</color>
