@@ -183,3 +183,10 @@ The UI Design Brain skill is a pattern library for web interfaces. Its component
 - The app-library dialog now consumes named palette roles for its header, counts, guidance, card surfaces, subtle border and added-to-Home status marker; its positive green status remains semantic rather than being mistaken for the global action accent.
 - The clock screensaver uses the same canvas and text roles as the rest of HAIER ONE instead of carrying a separate set of inline color literals.
 - The reviewed AppLibraryDialog, library-check vector and clock layout have no remaining inline hex colors or unresolved color-resource references.
+
+
+## Reorder and dynamic header accents
+
+- The reorder-mode glass tint is now a named `one_accent_reorder` semantic token, keeping its distinct lighter blue without embedding a raw color in activity logic.
+- The optional white-header mode resolves its date and divider colors through the shared white text role; popup separators use the shared subtle-border role.
+- These are resource-centralization changes only: reorder key handling, focus behavior, and header layout remain unchanged.
