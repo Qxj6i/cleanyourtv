@@ -27,8 +27,8 @@ It is off by default. With `app_library_selection` also on, selection mode wins.
 ## Standard behavior
 
 Set `"app_library": true` in a theme’s `config.json`, or enable the `app_library`
-bool in `config.xml`. HAIER ONE ships with the library enabled by default. A small
-glass pill appears after the last row of Home apps.
+bool in `config.xml`. HAIER ONE ships with the library enabled by default. Its round top-bar button is
+the entry point; the bottom pill is hidden to keep the Home grid uncluttered.
 
 The horizontal library lists installed apps with a TV or ordinary Android launch
 activity, preferring the TV entry when both exist. It excludes services and apps
