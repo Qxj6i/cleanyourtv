@@ -4,7 +4,7 @@
 
 Set `"app_library_selection": true` along with `"app_library": true` in a theme,
 or enable both booleans in `config.xml`, to use the library as a Home visibility
-picker. It is off by default and the standard behavior below is unchanged.
+picker. Selection mode is off by default and the standard behavior below is unchanged.
 
 In selection mode, OK toggles the green checkmark. Checked apps come first; both
 groups are alphabetized by displayed name using the TV's locale. After hiding an
@@ -24,8 +24,8 @@ default, and with `app_library_selection` also on, selection mode wins.
 ## Standard behavior
 
 Set `"app_library": true` in a theme’s `config.json`, or enable the `app_library`
-bool in `config.xml`. It is off by default. A small glass pill appears after the
-last row of Home apps.
+bool in `config.xml`. HAIER ONE ships with the library enabled by default. A small
+glass pill appears after the last row of Home apps.
 
 The horizontal library lists installed apps with a TV or ordinary Android launch
 activity, preferring the TV entry when both exist. It excludes services and apps
