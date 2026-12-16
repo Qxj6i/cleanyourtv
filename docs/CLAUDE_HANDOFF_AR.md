@@ -310,3 +310,30 @@
 - Grouped the launcher settings screen into Home layout, Display & motion, and TV system sections; added a dedicated sound settings row handled by `SystemSettings.intent(..., Settings.ACTION_SOUND_SETTINGS)`.
 - This is intentionally a truthful shortcut to the actual firmware settings page. It does not implement an in-app volume slider, sound mixer, output routing, equalizer, mute overlay, or volume-key interception.
 - Build verification for these latest code changes was pending at the time of this update; do not hand the new APK to Muhammad until the latest-head CI succeeds.
+
+
+## 12. تحديث HAIER ONE — 16 ديسمبر 2026
+
+تمت مراجعة فشل CI بعد تغيير القيم الافتراضية، وتبين أن هناك تعارضاً حقيقياً بين القيم التي شُحنت في `config.xml` وبين جدول مفاتيح الثيم وصفحة App Library. لا يصح اعتبار ذلك مجرد فشل CI عابر؛ الوثائق كانت تصف سلوكاً مختلفاً عن سلوك التطبيق.
+
+### ملف HAIER ONE الافتراضي الحالي
+- تفعيل `cinematic_home` مع تركيز أبيض، دون dots أو ambient glow.
+- `cinematic_scrim=92` و`cinematic_art=38`.
+- Dock زجاجي مع padding متوازن.
+- أزرار Wi-Fi / Settings / Inputs أيقونية، مع Settings مباشر إلى إعدادات HAIER ONE.
+- App Library مفعّلة، وزرها العلوي هو مدخلها؛ الشريط السفلي مخفي حتى لا يزدحم Home.
+- شاشة الساعة تظهر بعد 10 دقائق من الخمول.
+- Advanced effects معطلة، وreduced motion غير مفعل؛ أي أن الحركة الأساسية ما زالت تعمل.
+
+### إصلاحات الاتساق والاختبارات
+- تم تحديث قيم 13 صفاً في `themes/README.md` لتطابق القيم الفعلية التي يقرأها `Config.java` من `config.xml`.
+- تم تحديث `docs/app-library.md` لتمييز App Library المفعلة افتراضياً في HAIER ONE عن وضعي الاختيار وفتح كل التطبيقات الاختياريين.
+- تم تعديل اختبار توثيق App Library حتى لا يخلط بين إيقاف الوضع الاختياري وإيقاف المكتبة الأساسية.
+- تمت إضافة اختبار profile خاص بـ HAIER ONE، واختبار يمنع عرض حزم قوائم المصنع المعروفة `com.cvte.*` و`*.factorymenu.*` في App Library.
+
+### حالة التحقق
+- CI #80/#81 على commit `8ad19c5` فشل: اختبار الوثائق كشف تعارض القيم المذكور أعلاه، كما تعذر تنزيل عدة dependencies من Maven Central بسبب HTTP 429 (Too Many Requests). لم ينتج عن ذلك APK صالح للتسليم.
+- تم تصحيح الوثائق والاختبارات، والتحقق آلياً من عدم وجود قيم افتراضية متعارضة في جدول Themes.
+- أحدث CI يجب فحصه حسب HEAD الحالي؛ لا تعتمد على #80/#81 ولا تعتبر الـ APK مبنياً حتى تنجح جميع jobs.
+- لم يتم اختبار الشكل بصرياً على جهاز Haier بعد، ولم يتم تغيير HOME resolver أو حالة أي حزمة على التلفزيون.
+
