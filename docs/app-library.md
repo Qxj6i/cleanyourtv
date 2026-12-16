@@ -4,7 +4,9 @@
 
 Set `"app_library_selection": true` along with `"app_library": true` in a theme,
 or enable both booleans in `config.xml`, to use the library as a Home visibility
-picker. Selection mode is off by default and the standard behavior below is unchanged.
+picker.
+
+Selection mode is off by default and the standard behavior below is unchanged.
 
 In selection mode, OK toggles the green checkmark. Checked apps come first; both
 groups are alphabetized by displayed name using the TV's locale. After hiding an
@@ -18,8 +20,9 @@ Home shortcuts and never uninstalls apps.
 Set `"library_ok_opens": true` along with `"app_library": true` when the library is where you open the
 apps a theme keeps off Home with `hidden_apps`. OK then opens every app, not only the ones on Home. Hold
 OK for Add to Home or Remove from Home, as before. Cards that are not on Home drop their "Add to Home"
-line (a new app keeps its green dot), and the hint reads "Press to open" for every app. It is off by
-default, and with `app_library_selection` also on, selection mode wins.
+line (a new app keeps its green dot), and the hint reads "Press to open" for every app.
+
+It is off by default. With `app_library_selection` also on, selection mode wins.
 
 ## Standard behavior
 
