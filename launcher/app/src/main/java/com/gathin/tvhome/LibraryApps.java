@@ -110,7 +110,10 @@ final class LibraryApps {
     /** A package on library_excluded_apps (config.xml): never offered in the catalogue, unlike hidden_apps,
      *  which only keeps a package off Home while the catalogue still lists it. */
     static boolean excludedFromCatalog(Set<String> excludedApps, String pkg) {
-        return excludedApps.contains(pkg);
+        if (pkg == null) return true;
+        // Never expose manufacturer factory/production menus in the owner-facing app catalogue.
+        // This guard is independent of the optional exact-match library_excluded_apps list.
+        return excludedApps.contains(pkg) || pkg.startsWith("com.cvte.") || pkg.contains(".factorymenu.");
     }
 
     /** OK on a library card opens the app (true) or changes its Home shortcut. app_library_selection's OK always
