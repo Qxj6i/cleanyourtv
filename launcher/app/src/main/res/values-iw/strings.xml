@@ -85,6 +85,10 @@
     <string name="card_state_new_key">מפתח חדש</string>
     <string name="card_state_new_label">שם חדש</string>
     <string name="quick_picture">תצוגה</string>
+    <string name="quick_sound">צליל ופלט שמע</string>
+    <string name="settings_section_layout">פריסת מסך הבית</string>
+    <string name="settings_section_display">תצוגה ותנועה</string>
+    <string name="settings_section_system">מערכת הטלוויזיה</string>
     <string name="quick_network">רשת</string>
     <string name="quick_apps">אפליקציות</string>
     <string name="quick_apps_hint">הפעלת אפליקציות שהושבתו</string>
