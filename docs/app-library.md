@@ -22,7 +22,7 @@ apps a theme keeps off Home with `hidden_apps`. OK then opens every app, not onl
 OK for Add to Home or Remove from Home, as before. Cards that are not on Home drop their "Add to Home"
 line (a new app keeps its green dot), and the hint reads "Press to open" for every app.
 
-It is off by default. With `app_library_selection` also on, selection mode wins.
+`library_ok_opens` is off by default. With `app_library_selection` also on, selection mode wins.
 
 ## Standard behavior
 
