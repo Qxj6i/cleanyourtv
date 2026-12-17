@@ -40,3 +40,28 @@ After configuration, the release metadata file in each push artifact reports the
 ## Recovery warning
 
 Losing the keystore or either password can permanently prevent updates over the installed HAIER ONE package. Keep an offline backup in a place controlled by the device owner. Do not rotate the key for an installed package; a deliberate package replacement would require a separately planned migration and backup.
+
+
+## Phone-only key creation (Termux)
+
+The owner can create the persistent key from an Android phone; a PC is not inherently required if Termux and its Java package are available. Keep the keystore in Termux's private home, not shared storage.
+
+```sh
+pkg update
+pkg install openjdk-21
+mkdir -p "$HOME/.haier-one-keys"
+chmod 700 "$HOME/.haier-one-keys"
+keytool -genkeypair -v \
+  -keystore "$HOME/.haier-one-keys/haier-one-release.jks" \
+  -alias haier-one -keyalg RSA -keysize 2048 -validity 10000
+chmod 600 "$HOME/.haier-one-keys/haier-one-release.jks"
+base64 -w 0 "$HOME/.haier-one-keys/haier-one-release.jks" > "$HOME/.haier-one-keys/keystore.base64"
+```
+
+Use the password prompts interactively; do not put passwords in shell command history. Keep two secure backups of the original `.jks` file. Never send the keystore, Base64 value, or passwords in a ChatGPT message, issue, commit, or PR.
+
+Open the repository in a trusted browser session on the phone. In **Settings → Secrets and variables → Actions**, create the four repository secrets listed above. Paste the Base64 file contents only into `HAIER_ONE_KEYSTORE_BASE64`; enter the two passwords and alias in their matching fields. GitHub does not show secret values again after saving. Do not put any of these values in Variables, workflow YAML, or repository files.
+
+After saving, push a normal commit to `haier-one/development` (or use a trusted workflow run) and inspect `HAIER-ONE-RELEASE.txt`. The line must say `owner-managed persistent keystore`. Record the certificate SHA-256 fingerprint in a private place and confirm it remains identical on every subsequent release.
+
+**Important migration gate:** this repository's current CI artifacts are signed with the runner's temporary debug key because `HAIER_ONE_KEYSTORE_BASE64` was empty in the latest trusted push. Do not install a persistent-key APK over an already-installed HAIER ONE until its installed signing certificate has been compared and a migration path is agreed. Do not uninstall or clear app data merely to get past a signature mismatch.

@@ -447,3 +447,25 @@
 - التنبيهات/مواقيت الصلاة فوق HDMI أو التطبيقات.
 - أي تحكم فعلي في panel resolution أو sharpness أو LCD pixels.
 تُدرس كل ميزة منفردة، وتُحدد واجهات Android/Haier المتاحة، ثم تُنفذ مع اختبارات قبول مستقلة؛ لا تُخلط مع تنظيف الأساس الحالي.
+
+
+---
+
+## تحديث الحالة المؤكد — 17 ديسمبر 2026
+
+### آخر نقطة موثوقة
+- فرع التطوير: `haier-one/development`.
+- HEAD: `3923f28d0da13fad1738818e054025d4e96b680b`.
+- CI run [50142061550](https://github.com/Qxj6i/cleanyourtv/actions/runs/50142061550) مكتمل بنجاح في كل الوظائف:
+  - Launcher build, unit tests, lint, APK size and manifest/security release gates — success.
+  - Lists, tools and docs — success.
+  - README tables — skipped حسب إعداد workflow للـ branch، وليس failure.
+- APK بحجم 631 KB، SHA-256: `713ebc08806ca4d0a934c8f9c42b9248709687721084fb7d5c10755ef5fdd537`.
+- بصمة شهادة التوقيع: `9cfa2dba7e86704d9c48c6c8ccb1818d99948a6558d148f29dddb315c5c7455c`.
+- سجل CI يثبت أن `HAIER_ONE_KEYSTORE_BASE64` كان فارغاً؛ إذن البناء موقّع بمفتاح Gradle debug مؤقت من runner، وليس مفتاحاً دائماً يملكه محمد.
+- لا تثبّت artifact الحالي كتحديث فوق نسخة مثبتة ما لم تتم مقارنة شهادة التطبيق المثبتة وإثبات التطابق. لا تحذف التطبيق أو بياناته لحل تعارض التوقيع.
+- لم يتم أي اختبار حي للريموت أو HDMI أو Sleep/Wake أو Reboot أو المظهر على لوحة التلفزيون في هذه الجولة. هذه العناصر ما زالت "غير مختبرة"، وليست ناجحة.
+- أُضيفت وثيقة `docs/haier-one-device-validation.md` بمصفوفة اختبار كاملة وآمنة، بما فيها D-pad/OK/Back/Home/Volume/Inputs/HDMI/دورة الطاقة وActive Screen Area والتقييم البصري، مع أوامر ADB قراءة فقط.
+- تم توسيع `docs/haier-one-signing.md` بمسار إنشاء مفتاح من هاتف Android باستخدام Termux، وإضافة أسرار GitHub. يجب أن ينشئ محمد المفتاح بنفسه ويحتفظ بنسختين احتياطيتين ويضيف الأسرار الأربعة. لا تضع أي سر في المحادثة أو الملفات أو commits.
+- يبقى HAIER ONE تطبيق Launcher Android TV. لا يغير firmware أو kernel أو دقة اللوحة أو sharpness الهاردوير. ميزة Active Screen Area حالياً تحجيم لنافذة Home فقط.
+- لا تغيّر `main` ولا تدمج PR #1 تلقائياً. لا تغيّر HOME resolver ولا تعطّل واجهة Haier الأصلية.
