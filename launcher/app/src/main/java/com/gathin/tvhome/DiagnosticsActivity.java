@@ -219,7 +219,7 @@ public final class DiagnosticsActivity extends Activity {
         List<String> lines = new ArrayList<>();
         try (BufferedReader reader = new BufferedReader(new FileReader("/proc/meminfo"))) {
             for (String line; (line = reader.readLine()) != null; ) lines.add(line);
-        } catch (IOException ignored) {
+        } catch (IOException | SecurityException ignored) {
             return null;
         }
         return MemInfo.usedOfTotalMb(lines);
@@ -236,7 +236,7 @@ public final class DiagnosticsActivity extends Activity {
         try {
             StatFs stat = new StatFs(Environment.getDataDirectory().getPath());
             return new long[]{stat.getAvailableBytes(), stat.getTotalBytes()};
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | SecurityException e) {
             return null;
         }
     }
@@ -277,11 +277,12 @@ public final class DiagnosticsActivity extends Activity {
             String[] parts = line.trim().split("\\s+");
             if (parts.length < 5) return null;
             long total = 0;
-            for (int i = 1; i < parts.length; i++) total += Long.parseLong(parts[i]);
+            // /proc/stat's guest and guest_nice fields are already included in user/nice; stop at steal.
+            for (int i = 1; i < Math.min(parts.length, 9); i++) total += Long.parseLong(parts[i]);
             long idle = Long.parseLong(parts[4]);
             if (parts.length > 5) idle += Long.parseLong(parts[5]);
             return new long[]{total, idle};
-        } catch (IOException | NumberFormatException e) {
+        } catch (IOException | NumberFormatException | SecurityException e) {
             return null;
         }
     }
