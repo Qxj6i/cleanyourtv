@@ -63,6 +63,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
       - name: Unit tests, lint and release build
         working-directory: launcher
+        env:
+          # Signing secrets are available only to trusted pushes, never pull-request builds.
+          HAIER_ONE_KEYSTORE_BASE64: ${{ github.event_name == 'push' && secrets.HAIER_ONE_KEYSTORE_BASE64 || '' }}
+          HAIER_ONE_STORE_PASSWORD: ${{ github.event_name == 'push' && secrets.HAIER_ONE_STORE_PASSWORD || '' }}
+          HAIER_ONE_KEY_ALIAS: ${{ github.event_name == 'push' && secrets.HAIER_ONE_KEY_ALIAS || '' }}
+          HAIER_ONE_KEY_PASSWORD: ${{ github.event_name == 'push' && secrets.HAIER_ONE_KEY_PASSWORD || '' }}
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon testReleaseUnitTest lintRelease assembleRelease
@@ -82,6 +88,8 @@ jobs:
           fi
           "$aapt" dump badging "$apk" | grep -F "application-label:'HAIER ONE'"
       - name: Verify and identify release APK
+        env:
+          HAIER_ONE_KEYSTORE_BASE64: ${{ github.event_name == 'push' && secrets.HAIER_ONE_KEYSTORE_BASE64 || '' }}
         run: |
           apk=launcher/app/build/outputs/apk/release/app-release.apk
           build_tools="$ANDROID_HOME/build-tools/34.0.0"
@@ -91,13 +99,18 @@ jobs:
           apk_sha=$(sha256sum "$apk" | cut -d ' ' -f 1)
           cert_sha=$(awk -F ': ' '/Signer #1 certificate SHA-256 digest:/ {print $2; exit}' /tmp/haier-one-cert.txt)
           test -n "$cert_sha" || { echo "::error::Could not read the APK signing certificate fingerprint"; exit 1; }
+          if [ -n "${HAIER_ONE_KEYSTORE_BASE64:-}" ]; then
+            signing_mode="owner-managed persistent keystore"
+          else
+            signing_mode="ephemeral Gradle debug key generated on the CI runner"
+          fi
           {
             echo "HAIER ONE release artifact"
             echo "Commit: $GITHUB_SHA"
             echo "APK: app-release.apk"
             echo "APK SHA-256: $apk_sha"
             echo "Signing certificate SHA-256: $cert_sha"
-            echo "Signing mode: Gradle debug key generated on the CI runner; fingerprints may change between runs."
+            echo "Signing mode: $signing_mode"
             echo
             echo "Package metadata:"
             grep -E "^(package:|application-label:)" /tmp/haier-one-badging.txt
@@ -112,7 +125,10 @@ jobs:
             printf '%s\n' "- Commit: $GITHUB_SHA"
             printf '%s\n' "- APK SHA-256: $apk_sha"
             printf '%s\n' "- Signing certificate SHA-256: $cert_sha"
-            printf '%s\n' "- Signing mode: ephemeral Gradle debug key; this APK is not guaranteed to update-install over a build signed by another CI run."
+            printf '%s\n' "- Signing mode: $signing_mode"
+            if [ -z "${HAIER_ONE_KEYSTORE_BASE64:-}" ]; then
+              printf '%s\n' "- Update installs across CI runs are not guaranteed because the debug signing key may change."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload release APK and verification metadata
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
