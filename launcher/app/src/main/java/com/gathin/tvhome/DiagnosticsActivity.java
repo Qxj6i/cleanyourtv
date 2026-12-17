@@ -28,6 +28,7 @@ import java.util.Locale;
 public final class DiagnosticsActivity extends Activity {
     private LinearLayout systemRows;
     private LinearLayout performanceRows;
+    private LinearLayout intelligenceRows;
     private TextView refresh;
     private final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
     private int generation;
@@ -74,6 +75,7 @@ public final class DiagnosticsActivity extends Activity {
 
         systemRows = panel(page, R.string.diagnostics_device_section);
         performanceRows = panel(page, R.string.diagnostics_performance_section);
+        intelligenceRows = panel(page, R.string.intelligence_title);
 
         refresh = new TextView(this);
         refresh.setText(R.string.diagnostics_refresh);
@@ -122,6 +124,7 @@ public final class DiagnosticsActivity extends Activity {
         int token = ++generation;
         systemRows.removeAllViews();
         performanceRows.removeAllViews();
+        intelligenceRows.removeAllViews();
         addRow(systemRows, R.string.diagnostics_model, Build.MANUFACTURER + " " + Build.MODEL);
         addRow(systemRows, R.string.diagnostics_android, Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
         addRow(systemRows, R.string.diagnostics_build, Build.DISPLAY == null || Build.DISPLAY.isEmpty()
@@ -135,18 +138,31 @@ public final class DiagnosticsActivity extends Activity {
         addRow(performanceRows, R.string.diagnostics_ram, readRam());
         addRow(performanceRows, R.string.diagnostics_storage, readStorage());
         refresh.setText(R.string.diagnostics_reading);
+        Config config = Config.load(this);
+        int screenSize = ScreenArea.sizePercent(getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE));
 
         Thread worker = new Thread(() -> {
             int cpu = sampleCpu();
             String cpuText = cpu < 0 ? getString(R.string.diagnostics_unavailable)
                     : getString(R.string.diagnostics_percent, cpu);
-            String ram = readRam();
-            String storage = readStorage();
+            long[] ramValues = readRamValues();
+            String ram = ramValues == null ? getString(R.string.diagnostics_unavailable)
+                    : getString(R.string.diagnostics_mb_of_mb, ramValues[0], ramValues[1]);
+            long[] storageValues = readStorageBytes();
+            String storage = storageValues == null ? getString(R.string.diagnostics_unavailable)
+                    : getString(R.string.diagnostics_gb_free_of_total,
+                            formatGb(storageValues[0]), formatGb(storageValues[1]));
+            long totalRam = ramValues == null ? -1 : ramValues[1];
+            long freeStorageMb = storageValues == null ? -1 : storageValues[0] / (1024L * 1024L);
+            List<Integer> advice = HaierIntelligence.recommendations(totalRam, freeStorageMb,
+                    cpu, screenSize, config.animations, config.advancedEffects);
             main.post(() -> {
                 if (isFinishing() || token != generation) return;
                 replaceValue(performanceRows, R.string.diagnostics_cpu, cpuText);
                 replaceValue(performanceRows, R.string.diagnostics_ram, ram);
                 replaceValue(performanceRows, R.string.diagnostics_storage, storage);
+                intelligenceRows.removeAllViews();
+                for (int message : advice) addAdvice(intelligenceRows, message);
                 refresh.setText(R.string.diagnostics_refresh);
             });
         }, "haier-one-diagnostics");
@@ -198,28 +214,47 @@ public final class DiagnosticsActivity extends Activity {
         }
     }
 
-    private String readRam() {
+    private long[] readRamValues() {
         List<String> lines = new ArrayList<>();
         try (BufferedReader reader = new BufferedReader(new FileReader("/proc/meminfo"))) {
             for (String line; (line = reader.readLine()) != null; ) lines.add(line);
         } catch (IOException ignored) {
-            return getString(R.string.diagnostics_unavailable);
+            return null;
         }
-        long[] used = MemInfo.usedOfTotalMb(lines);
+        return MemInfo.usedOfTotalMb(lines);
+    }
+
+    private String readRam() {
+        long[] used = readRamValues();
         if (used == null) return getString(R.string.diagnostics_unavailable);
         return getString(R.string.diagnostics_mb_of_mb, used[0], used[1]);
     }
 
-    private String readStorage() {
+    /** {available bytes, total bytes}; null when Android cannot stat the data volume. */
+    private long[] readStorageBytes() {
         try {
             StatFs stat = new StatFs(Environment.getDataDirectory().getPath());
-            long total = stat.getTotalBytes();
-            long free = stat.getAvailableBytes();
-            return getString(R.string.diagnostics_gb_free_of_total,
-                    formatGb(free), formatGb(total));
+            return new long[]{stat.getAvailableBytes(), stat.getTotalBytes()};
         } catch (IllegalArgumentException e) {
-            return getString(R.string.diagnostics_unavailable);
+            return null;
         }
+    }
+
+    private String readStorage() {
+        long[] values = readStorageBytes();
+        if (values == null) return getString(R.string.diagnostics_unavailable);
+        return getString(R.string.diagnostics_gb_free_of_total, formatGb(values[0]), formatGb(values[1]));
+    }
+
+    private void addAdvice(LinearLayout parent, int messageId) {
+        TextView advice = new TextView(this);
+        advice.setText(messageId);
+        advice.setTextColor(getColor(R.color.one_text_primary));
+        advice.setTextSize(16);
+        advice.setPadding(0, dp(8), 0, dp(8));
+        advice.setTextDirection(View.TEXT_DIRECTION_LOCALE);
+        parent.addView(advice, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 
     private static int sampleCpu() {
