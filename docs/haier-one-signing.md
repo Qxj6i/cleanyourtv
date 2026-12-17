@@ -11,6 +11,16 @@ The release APK is signed so Android can verify updates. Every update must be si
 
 Generate one private keystore and keep a secure backup. Do not commit it, upload it as a workflow artifact, or paste its passwords into chat.
 
+A helper script is provided at `tools/haier-one-create-signing-key.sh`. It is designed for a phone running Termux or a computer with Java `keytool`; it creates the key in the user's private home directory, refuses to overwrite an existing key, applies restrictive file permissions, and writes a separate Base64 file without printing the secret.
+
+Run it from a trusted checkout:
+
+```sh
+bash tools/haier-one-create-signing-key.sh
+```
+
+Then inspect the generated Base64 file locally and paste its contents directly into the GitHub secret field. Do not paste it into ChatGPT, a GitHub issue, a commit, or a chat.
+
 Example using a local Java `keytool` installation:
 
 ```sh
