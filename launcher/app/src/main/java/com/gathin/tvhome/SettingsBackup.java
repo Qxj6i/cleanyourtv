@@ -93,8 +93,8 @@ final class SettingsBackup {
         return editor.commit();
     }
 
-    private static boolean validValue(String key, Object value) {
-        if (value == null || value == JSONObject.NULL) return false;
+    static boolean validValue(String key, Object value) {
+        if (value == null) return false;
         switch (key) {
             case "columns":
                 return integerIn(value, 4, 7);
