@@ -201,4 +201,13 @@
     <string name="diagnostics_mb_value">%1$d MB</string>
     <string name="diagnostics_refresh">Refresh diagnostics</string>
     <string name="quick_control_center_title">Control Center</string>
+
+    <string name="intelligence_title">HAIER Intelligence</string>
+    <string name="intelligence_disable_effects">This TV has limited memory. Keep advanced visual effects off for steadier navigation.</string>
+    <string name="intelligence_light_profile">The TV has limited memory. Keep motion short and use static or lightweight wallpapers.</string>
+    <string name="intelligence_low_storage">Internal storage is low. Review large apps and unused downloads in Android Settings.</string>
+    <string name="intelligence_high_cpu">CPU load is high in this sample. Repeat the check after closing active apps.</string>
+    <string name="intelligence_screen_scaling">Home is scaled below 100%. Scaling can soften fine detail; restore 100% if text or icons look less sharp.</string>
+    <string name="intelligence_balanced_motion">The current readings look balanced. Keep the short, interruptible motion profile.</string>
+    <string name="intelligence_balanced_static">The current readings look balanced. The static motion profile is active.</string>
 </resources>
