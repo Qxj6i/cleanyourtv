@@ -48,8 +48,8 @@ final class SettingsBackup {
         settings.put(Config.DOCK_OPACITY_KEY, config.dockOpacity);
         settings.put(Config.CLOCK_FORMAT_KEY, config.clockFormat);
         settings.put("animations", config.animations);
-        settings.put("advanced_effects", values.containsKey("advanced_effects")
-                ? values.get("advanced_effects") : config.advancedEffects);
+        Object advanced = values.get("advanced_effects");
+        settings.put("advanced_effects", advanced instanceof Boolean ? advanced : config.advancedEffects);
         settings.put(ScreenArea.SIZE_KEY, ScreenArea.sizePercent(preferences));
         settings.put(ScreenArea.OFFSET_X_KEY, ScreenArea.offsetPercent(preferences));
 
