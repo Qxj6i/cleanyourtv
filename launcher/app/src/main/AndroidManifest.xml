@@ -9,11 +9,6 @@
 
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-    <!-- Needed since Android 10 to read the Wi-Fi network name for the network pill. Never requested at
-         runtime: build-and-install grants it with pm grant, so lint's Android 12 "ask for COARSE with
-         FINE" rule does not apply here. -->
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"
-        tools:ignore="CoarseFineLocation" />
     <!-- Puts the remote's accessibility helpers back after a force stop of this app took them off the enabled
          list (ServiceRepair). Granted with pm grant by build-and-install when a helper is enabled. -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
@@ -251,28 +246,14 @@
              which the remote's accessibility helpers need after a restart, only when the app is switched on in
              Device Assistant > App Manager > Self-launched applications, and that screen lists only apps with a
              BOOT_COMPLETED receiver that the manifest declares enabled; the state an app sets at run time does not
-             count (#3304). So it is disabled in every build but one made with BOOT_LISTING=1 (build-and-install),
-             and changes nothing on other TVs. -->
+             count (#3304). So it is disabled in every build but one made with BOOT_LISTING=1 (build-and-install.sh). -->
         <receiver
             android:name=".BootListing"
-            android:enabled="${bootListing}"
-            android:exported="false">
+            android:enabled="false"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
-
-        <service
-            android:name=".InputKeyService"
-            android:exported="false"
-            android:label="@string/app_name"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/input_key_service" />
-        </service>
     </application>
 </manifest>
