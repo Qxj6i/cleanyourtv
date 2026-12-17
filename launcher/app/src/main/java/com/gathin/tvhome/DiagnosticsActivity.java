@@ -54,7 +54,7 @@ public final class DiagnosticsActivity extends Activity {
         page.setOrientation(LinearLayout.VERTICAL);
         page.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
         page.setPadding(dp(68), dp(34), dp(68), dp(44));
-        scroll.addView(page, new ScrollView.LayoutParams(
+        scroll.addView(page, new android.widget.FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView title = new TextView(this);
