@@ -26,6 +26,7 @@ final class VolumeOverlay {
     private final FrameLayout panel;
     private final TextView percent;
     private final View fill;
+    private final int trackWidthPx;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable hide = this::hide;
     private boolean closed;
@@ -33,6 +34,7 @@ final class VolumeOverlay {
     VolumeOverlay(Context context, FrameLayout root) {
         audio = context.getSystemService(AudioManager.class);
         float density = context.getResources().getDisplayMetrics().density;
+        trackWidthPx = Math.round(270 * density);
 
         panel = new FrameLayout(context);
         panel.setFocusable(false);
@@ -49,6 +51,7 @@ final class VolumeOverlay {
 
         LinearLayout content = new LinearLayout(context);
         content.setOrientation(LinearLayout.VERTICAL);
+        content.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
         content.setPadding(Math.round(20 * density), Math.round(14 * density),
                 Math.round(20 * density), Math.round(16 * density));
         panel.addView(content, new FrameLayout.LayoutParams(
@@ -57,6 +60,7 @@ final class VolumeOverlay {
         LinearLayout heading = new LinearLayout(context);
         heading.setGravity(Gravity.CENTER_VERTICAL);
         heading.setOrientation(LinearLayout.HORIZONTAL);
+        heading.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
         ImageView icon = new ImageView(context);
         icon.setImageResource(R.drawable.ic_sound);
         icon.setColorFilter(0xFFF5F5F7);
@@ -85,6 +89,7 @@ final class VolumeOverlay {
         trackBackground.setColor(0x38FFFFFF);
         trackBackground.setCornerRadius(4f * density);
         track.setBackground(trackBackground);
+        track.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
         LinearLayout.LayoutParams trackParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Math.max(4, Math.round(5 * density)));
         trackParams.topMargin = Math.round(14 * density);
@@ -148,20 +153,13 @@ final class VolumeOverlay {
         int level = audio.getStreamVolume(AudioManager.STREAM_MUSIC);
         int value = percent(level, maximum);
         percent.setText(panel.getContext().getString(R.string.volume_percent, value));
-        int width = panel.getWidth();
-        if (width <= 0) {
-            panel.post(() -> updateFill(value));
-        } else {
-            updateFill(value);
-        }
+        updateFill(value);
     }
 
     private void updateFill(int value) {
-        if (closed || panel.getWidth() <= 0) return;
-        View track = (View) fill.getParent();
-        int available = track.getWidth();
+        if (closed) return;
         ViewGroup.LayoutParams params = fill.getLayoutParams();
-        params.width = Math.round(available * value / 100f);
+        params.width = Math.round(trackWidthPx * value / 100f);
         fill.setLayoutParams(params);
     }
 
