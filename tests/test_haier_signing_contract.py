@@ -37,6 +37,7 @@ class HaierSigningContractTest(unittest.TestCase):
                 self.assertIn(secret, GUIDE)
         self.assertIn("Losing the keystore", GUIDE)
         self.assertIn("Pull-request builds never receive these secrets", GUIDE)
+        self.assertIn("configuring a persistent key does not make it match", GUIDE)
 
 
 if __name__ == "__main__":
