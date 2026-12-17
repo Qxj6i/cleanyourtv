@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# Keep only the newest validation run for a branch; rapid design commits should not queue stale APK builds.
+concurrency:
+  group: haier-one-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   lists-and-tools:
     name: Lists, tools and docs
