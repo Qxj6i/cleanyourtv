@@ -210,4 +210,12 @@
     <string name="intelligence_screen_scaling">Home is scaled below 100%. Scaling can soften fine detail; restore 100% if text or icons look less sharp.</string>
     <string name="intelligence_balanced_motion">The current readings look balanced. Keep the short, interruptible motion profile.</string>
     <string name="intelligence_balanced_static">The current readings look balanced. The static motion profile is active.</string>
+
+    <string name="backup_title">Settings backup</string>
+    <string name="backup_scope">Export or restore HAIER ONE layout and appearance preferences as a JSON file. No app data, accounts or system settings are included.</string>
+    <string name="backup_export">Export settings</string>
+    <string name="backup_import">Import settings</string>
+    <string name="backup_export_success">Settings backup saved.</string>
+    <string name="backup_import_success">Settings restored. Home will refresh when you return.</string>
+    <string name="backup_failed">The backup could not be read or saved.</string>
 </resources>
