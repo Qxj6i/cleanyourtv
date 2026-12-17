@@ -111,6 +111,7 @@ public final class SettingsBackupActivity extends Activity {
         launchPicker(intent, REQUEST_IMPORT);
     }
 
+    @SuppressWarnings("deprecation")
     private void launchPicker(Intent intent, int request) {
         try {
             startActivityForResult(intent, request);
