@@ -216,4 +216,5 @@
     <string name="backup_export_success">تم حفظ نسخة الإعدادات.</string>
     <string name="backup_import_success">تمت استعادة الإعدادات. ستتحدث الرئيسية عند الرجوع.</string>
     <string name="backup_failed">تعذرت قراءة النسخة أو حفظها.</string>
+    <string name="intelligence_unavailable">النظام يحجب قراءات الأداء؛ لم يتم تغيير أي إعداد.</string>
 </resources>
