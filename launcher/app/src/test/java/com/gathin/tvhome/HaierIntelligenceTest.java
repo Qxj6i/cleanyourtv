@@ -29,6 +29,13 @@ public class HaierIntelligenceTest {
     }
 
     @Test
+    public void unavailableReadingsAreNotPresentedAsAHealthyResult() {
+        List<Integer> advice = HaierIntelligence.recommendations(-1, -1, -1, 100, true, false);
+        assertEquals(1, advice.size());
+        assertEquals(Integer.valueOf(R.string.intelligence_unavailable), advice.get(0));
+    }
+
+    @Test
     public void balancedDeviceGetsOneNonIntrusiveRecommendation() {
         List<Integer> advice = HaierIntelligence.recommendations(4096, 4096, 20, 100, true, false);
         assertEquals(1, advice.size());
