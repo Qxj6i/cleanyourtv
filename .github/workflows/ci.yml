@@ -81,10 +81,43 @@ jobs:
             exit 1
           fi
           "$aapt" dump badging "$apk" | grep -F "application-label:'HAIER ONE'"
-      - name: Upload release APK
+      - name: Verify and identify release APK
+        run: |
+          apk=launcher/app/build/outputs/apk/release/app-release.apk
+          build_tools="$ANDROID_HOME/build-tools/34.0.0"
+          "$build_tools/apksigner" verify --verbose "$apk"
+          "$build_tools/aapt" dump badging "$apk" > /tmp/haier-one-badging.txt
+          "$build_tools/apksigner" verify --print-certs "$apk" > /tmp/haier-one-cert.txt
+          apk_sha=$(sha256sum "$apk" | cut -d ' ' -f 1)
+          cert_sha=$(awk -F ': ' '/Signer #1 certificate SHA-256 digest:/ {print $2; exit}' /tmp/haier-one-cert.txt)
+          test -n "$cert_sha" || { echo "::error::Could not read the APK signing certificate fingerprint"; exit 1; }
+          {
+            echo "HAIER ONE release artifact"
+            echo "Commit: $GITHUB_SHA"
+            echo "APK: app-release.apk"
+            echo "APK SHA-256: $apk_sha"
+            echo "Signing certificate SHA-256: $cert_sha"
+            echo "Signing mode: Gradle debug key generated on the CI runner; fingerprints may change between runs."
+            echo
+            echo "Package metadata:"
+            grep -E "^(package:|application-label:)" /tmp/haier-one-badging.txt
+            echo
+            echo "Signature verification:"
+            cat /tmp/haier-one-cert.txt
+          } > launcher/app/build/outputs/apk/release/HAIER-ONE-RELEASE.txt
+          {
+            echo "## HAIER ONE release artifact"
+            echo "- Commit: `$GITHUB_SHA`"
+            echo "- APK SHA-256: `$apk_sha`"
+            echo "- Signing certificate SHA-256: `$cert_sha`"
+            echo "- Signing mode: ephemeral Gradle debug key; this APK is not guaranteed to update-install over a build signed by another CI run."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload release APK and verification metadata
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: haier-one-release-apk
-          path: launcher/app/build/outputs/apk/release/app-release.apk
+          path: |
+            launcher/app/build/outputs/apk/release/app-release.apk
+            launcher/app/build/outputs/apk/release/HAIER-ONE-RELEASE.txt
           if-no-files-found: error
           retention-days: 14
