@@ -52,6 +52,13 @@ class HaierSettingsLayoutTest(unittest.TestCase):
                 return node
         return None
 
+    def test_settings_typography_and_focus_targets_are_tv_readable(self):
+        styles = (ROOT / "launcher/app/src/main/res/values/styles.xml").read_text(encoding="utf-8")
+        self.assertIn('<item name="android:layout_height">58dp</item>', styles)
+        self.assertIn('<item name="android:textSize">36sp</item>', styles)
+        self.assertIn('<item name="android:textSize">21sp</item>', styles)
+        self.assertIn('<item name="android:textSize">16sp</item>', styles)
+
 
 if __name__ == "__main__":
     unittest.main()
