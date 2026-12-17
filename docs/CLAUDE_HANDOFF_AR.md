@@ -359,7 +359,7 @@
 - كان release يستخدم `signingConfigs.debug` على GitHub-hosted runners؛ لذلك تتغير شهادة التوقيع بين تشغيل وآخر. أمثلة فعلية: artifact #112 بصمة الشهادة `8199c33ec744f7ed84878dbbcc789995e765f41c4cb024974df8e2c818282cc8`، وartifact #116 بصمة `6e8cbee5a1d8cd0e7af5730cac57da9a32a67623568ad10cfa3471733a00b4ad`.
 - أضيف دعم اختياري لمفتاح مالك دائم عبر GitHub Actions secrets الأربعة: `HAIER_ONE_KEYSTORE_BASE64`, `HAIER_ONE_STORE_PASSWORD`, `HAIER_ONE_KEY_ALIAS`, `HAIER_ONE_KEY_PASSWORD`.
 - لا تصل هذه الأسرار إلى pull_request builds؛ تُمرر فقط إلى push على `haier-one/development`. إذا لم تُضبط الأسرار الأربعة كلها، يستخدم البناء debug key كالمعتاد. التكوين الجزئي يفشل بدلاً من التحول الصامت إلى توقيع آخر.
-- الدليل: `docs/haier-one-signing.md`. لا تحفظ keystore في Git أو artifact أو المحادثة؛ ولا تطلب من المستخدم إرسال كلمات المرور.
+- الدليل: [شرح إعداد التوقيع الدائم](haier-one-signing.md). لا تحفظ keystore في Git أو artifact أو المحادثة؛ ولا تطلب من المستخدم إرسال كلمات المرور.
 - **تحذير انتقال حاسم:** المفتاح الدائم الجديد لن يطابق تلقائياً APK مثبتاً سابقاً بتوقيع debug مختلف. يجب مقارنة بصمة التطبيق المثبت مع artifact الجديد قبل أي محاولة تحديث. إذا اختلفت البصمتان، لا تحذف التطبيق ولا تمسح بياناته؛ خطط للانتقال بموافقة المستخدم فقط.
 
 ### الحالة المحمية
