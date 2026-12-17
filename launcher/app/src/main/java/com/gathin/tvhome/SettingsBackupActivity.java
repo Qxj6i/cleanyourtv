@@ -22,6 +22,7 @@ import java.util.Map;
 
 /** User-controlled import/export of the launcher's non-sensitive appearance and layout preferences. */
 public final class SettingsBackupActivity extends Activity {
+    private TextView exportAction;
     private static final int REQUEST_EXPORT = 41;
     private static final int REQUEST_IMPORT = 42;
 
@@ -34,6 +35,7 @@ public final class SettingsBackupActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(createContent());
+        exportAction.post(() -> exportAction.requestFocus());
     }
 
     private View createContent() {
@@ -65,12 +67,12 @@ public final class SettingsBackupActivity extends Activity {
         descriptionParams.topMargin = dp(10);
         page.addView(description, descriptionParams);
 
-        TextView export = action(R.string.backup_export);
-        export.setOnClickListener(v -> chooseExport());
+        exportAction = action(R.string.backup_export);
+        exportAction.setOnClickListener(v -> chooseExport());
         LinearLayout.LayoutParams actionParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(58));
         actionParams.topMargin = dp(24);
-        page.addView(export, actionParams);
+        page.addView(exportAction, actionParams);
 
         TextView importBackup = action(R.string.backup_import);
         importBackup.setOnClickListener(v -> chooseImport());
@@ -78,7 +80,6 @@ public final class SettingsBackupActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(58));
         importParams.topMargin = dp(12);
         page.addView(importBackup, importParams);
-        export.requestFocus();
         return scroll;
     }
 
