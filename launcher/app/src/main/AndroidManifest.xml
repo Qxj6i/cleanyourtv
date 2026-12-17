@@ -246,14 +246,28 @@
              which the remote's accessibility helpers need after a restart, only when the app is switched on in
              Device Assistant > App Manager > Self-launched applications, and that screen lists only apps with a
              BOOT_COMPLETED receiver that the manifest declares enabled; the state an app sets at run time does not
-             count (#3304). So it is disabled in every build but one made with BOOT_LISTING=1 (build-and-install.sh). -->
+             count (#3304). So it is disabled in every build but one made with BOOT_LISTING=1 (build-and-install),
+             and changes nothing on other TVs. -->
         <receiver
             android:name=".BootListing"
-            android:enabled="false"
-            android:exported="true">
+            android:enabled="${bootListing}"
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+
+        <service
+            android:name=".InputKeyService"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/input_key_service" />
+        </service>
     </application>
 </manifest>
