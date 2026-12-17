@@ -32,7 +32,9 @@ public class AppLaunchActivity extends Activity {
             if (intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())
                     || data == null || !"market".equals(data.getScheme())
                     || !"launch".equals(data.getHost()) || data.getPort() != -1
-                    || data.getUserInfo() != null || (data.getPath() != null && !data.getPath().isEmpty())
+                    || data.getUserInfo() != null || data.getFragment() != null
+                    || (data.getPath() != null && !data.getPath().isEmpty())
+                    || !data.getQueryParameterNames().equals(java.util.Collections.singleton("id"))
                     || data.getQueryParameters("id").size() != 1) {
                 return;
             }
