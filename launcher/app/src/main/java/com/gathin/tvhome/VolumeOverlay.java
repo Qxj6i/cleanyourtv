@@ -176,6 +176,13 @@ final class VolumeOverlay {
         }).start();
     }
 
+    void dismiss() {
+        handler.removeCallbacks(hide);
+        panel.animate().cancel();
+        panel.setAlpha(0f);
+        panel.setVisibility(View.GONE);
+    }
+
     void close() {
         closed = true;
         handler.removeCallbacks(hide);
