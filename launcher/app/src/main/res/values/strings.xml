@@ -180,4 +180,24 @@
     <string name="screen_area_revert">Revert</string>
     <string name="volume_label">Volume</string>
     <string name="volume_percent">%1$d%%</string>
+
+    <string name="diagnostics_title">System diagnostics</string>
+    <string name="diagnostics_scope">Read-only device and performance information. No network access or system settings are changed.</string>
+    <string name="diagnostics_device_section">Device</string>
+    <string name="diagnostics_performance_section">Performance</string>
+    <string name="diagnostics_model">Device</string>
+    <string name="diagnostics_android">Android</string>
+    <string name="diagnostics_build">Firmware build</string>
+    <string name="diagnostics_resolution">Display</string>
+    <string name="diagnostics_app_memory">HAIER ONE memory</string>
+    <string name="diagnostics_cpu">CPU load</string>
+    <string name="diagnostics_ram">System RAM</string>
+    <string name="diagnostics_storage">Internal storage</string>
+    <string name="diagnostics_reading">Reading…</string>
+    <string name="diagnostics_unavailable">Not available</string>
+    <string name="diagnostics_percent">%1$d%%</string>
+    <string name="diagnostics_mb_of_mb">%1$d / %2$d MB used</string>
+    <string name="diagnostics_gb_free_of_total">%1$s free of %2$s</string>
+    <string name="diagnostics_mb_value">%1$d MB</string>
+    <string name="diagnostics_refresh">Refresh diagnostics</string>
 </resources>
