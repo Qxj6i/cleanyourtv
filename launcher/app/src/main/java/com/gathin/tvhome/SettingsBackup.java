@@ -37,12 +37,25 @@ final class SettingsBackup {
 
     private SettingsBackup() { }
 
-    static String exportJson(SharedPreferences preferences) throws JSONException {
+    static String exportJson(SharedPreferences preferences, Config config) throws JSONException {
         JSONObject settings = new JSONObject();
         Map<String, ?> values = preferences.getAll();
-        for (String key : KEYS) {
-            Object value = values.get(key);
-            if (validValue(key, value)) settings.put(key, value);
+
+        // Store effective values for core controls, not only explicitly overridden preferences, so a
+        // backup remains faithful if a later HAIER ONE version changes its defaults.
+        settings.put("columns", config.columns);
+        settings.put(Config.ROWS_BELOW_DOCK_KEY, config.rowsBelowDock);
+        settings.put(Config.DOCK_OPACITY_KEY, config.dockOpacity);
+        settings.put(Config.CLOCK_FORMAT_KEY, config.clockFormat);
+        settings.put("animations", config.animations);
+        settings.put("advanced_effects", values.containsKey("advanced_effects")
+                ? values.get("advanced_effects") : config.advancedEffects);
+        settings.put(ScreenArea.SIZE_KEY, ScreenArea.sizePercent(preferences));
+        settings.put(ScreenArea.OFFSET_X_KEY, ScreenArea.offsetPercent(preferences));
+
+        for (String optional : new String[]{Config.WALLPAPER_CHOICE_KEY, OpenOnStart.KEY}) {
+            Object value = values.get(optional);
+            if (validValue(optional, value)) settings.put(optional, value);
         }
         JSONObject root = new JSONObject();
         root.put("format", FORMAT);
