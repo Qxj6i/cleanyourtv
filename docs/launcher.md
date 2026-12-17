@@ -106,6 +106,15 @@ The launcher's own page has these rows, top to bottom:
 - **Sound and audio output** opens the TV firmware's sound settings page.
 - **Choose default home** opens Android's home picker, and **TV system settings** the TV's own settings
   page.
+- **System diagnostics** shows read-only device, CPU, RAM, storage and display information, plus local
+  HAIER Intelligence recommendations. Metrics the firmware does not expose are shown as unavailable.
+- **Settings backup** exports or restores the launcher's layout and appearance preferences through Android's
+  document picker. The JSON backup is size-limited and validated; it does not include app data, accounts,
+  Android system settings or the wallpaper image files.
+
+
+
+**Quick control panel.** The remote's Settings button can open a compact HAIER ONE panel with shortcuts to TV settings, picture, sound, network, apps, launcher settings, diagnostics and settings backup. The panel is local to Home; system-owned settings pages remain Android/OEM screens. Volume Up/Down on Home shows HAIER ONE's own volume HUD; inside another app the native system volume UI remains in control.
 
 **Change the default home:** Launcher settings and the optional Default-home tile
 (`show_home_settings_shortcut`) open Android's home picker. Choose the original launcher to stop using
