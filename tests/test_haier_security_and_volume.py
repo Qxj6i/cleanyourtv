@@ -47,6 +47,17 @@ class HaierSecurityAndVolumeTest(unittest.TestCase):
         self.assertNotIn("WindowManager", source)
         self.assertNotIn("SYSTEM_ALERT_WINDOW", source)
 
+    def test_diagnostics_screen_is_private_and_read_only(self):
+        manifest = MANIFEST.read_text(encoding="utf-8")
+        source = (ROOT / "launcher/app/src/main/java/com/gathin/tvhome/DiagnosticsActivity.java").read_text(encoding="utf-8")
+        self.assertIn('android:name=".DiagnosticsActivity"', manifest)
+        self.assertIn('android:exported="false"', manifest[manifest.find('android:name=".DiagnosticsActivity"'):])
+        self.assertIn('Read-only, offline diagnostics', source)
+        self.assertIn('new FileReader("/proc/stat")', source)
+        self.assertIn('new FileReader("/proc/meminfo")', source)
+        self.assertNotIn("startActivity", source)
+        self.assertNotIn("Settings.Global.put", source)
+
 
 if __name__ == "__main__":
     unittest.main()
