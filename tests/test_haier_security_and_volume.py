@@ -74,6 +74,7 @@ class HaierSecurityAndVolumeTest(unittest.TestCase):
         self.assertIn("new Intent(Intent.ACTION_OPEN_DOCUMENT)", activity)
         self.assertIn("SettingsBackup.parse(json)", activity)
         self.assertIn("SettingsBackup.exportJson(preferences, Config.load(this))", activity)
+        self.assertIn("OpenOnStart.skipThisBoot(this)", activity)
         self.assertIn('for (String required : new String[]', source)
         self.assertNotIn("MANAGE_EXTERNAL_STORAGE", manifest)
         self.assertNotIn("WRITE_EXTERNAL_STORAGE", manifest)
