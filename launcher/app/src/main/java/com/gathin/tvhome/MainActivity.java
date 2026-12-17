@@ -2089,7 +2089,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 setAmbient(color);
                 ambient.setAlpha(1f);
             } else if (ambientGlow && color != ambientColor) {
-                ambient.animate().alpha(0.35f).setDuration(Motion.HERO_SWAP_IN_MS).withEndAction(() -> {
+                ambient.animate().alpha(0.35f).setDuration(Motion.AMBIENT_DIP_MS).withEndAction(() -> {
                     setAmbient(color);
                     ambient.animate().alpha(1f).setDuration(Motion.AMBIENT_SETTLE_MS).start();
                 }).start();
