@@ -94,6 +94,11 @@ final class SettingsBackup {
 
     static boolean apply(SharedPreferences preferences, Map<String, Object> values) {
         if (values == null) return false;
+        for (String required : new String[]{"columns", Config.ROWS_BELOW_DOCK_KEY,
+                Config.DOCK_OPACITY_KEY, Config.CLOCK_FORMAT_KEY, "animations", "advanced_effects",
+                ScreenArea.SIZE_KEY, ScreenArea.OFFSET_X_KEY}) {
+            if (!values.containsKey(required)) return false;
+        }
         for (Map.Entry<String, Object> entry : values.entrySet()) {
             if (!KEYS.contains(entry.getKey()) || !validValue(entry.getKey(), entry.getValue())) return false;
         }
