@@ -18,11 +18,11 @@ Two things make the gap worth a test rather than a review habit:
   permission it merges in is judged here as soon as someone adds it to the source manifest too.
 - **The rule erodes one switch at a time.** A Bluetooth or storage grant is small on its own and the
   promise is what the project is judged on, so the second half here is the permissions the launcher
-  declares at all: the seven it ships (`ACCESS_NETWORK_STATE` and `ACCESS_WIFI_STATE` for the pill,
-  `ACCESS_FINE_LOCATION` for the Wi-Fi name on Android 10+, `WRITE_SECURE_SETTINGS` for the remote-key
-  helper the install script grants, `RECEIVE_BOOT_COMPLETED` for Hisense's launcher listing,
-  `MODIFY_AUDIO_SETTINGS` for the foreground Home volume HUD, and YaOS's `ACCESS_TV_SOURCE` for its
-  live TV app). Each permission is listed here with its reason, not added silently.
+  declares at all: the six it ships (`ACCESS_NETWORK_STATE` and `ACCESS_WIFI_STATE` for the pill,
+  `WRITE_SECURE_SETTINGS` for the remote-key helper the install script grants,
+  `RECEIVE_BOOT_COMPLETED` for Hisense's launcher listing, `MODIFY_AUDIO_SETTINGS` for the foreground
+  Home volume HUD, and YaOS's `ACCESS_TV_SOURCE` for its live TV app). Each permission is listed here
+  with its reason, not added silently.
 
 The third part is the code half of the same promise: no Java source in `launcher/` reaches for a
 socket, `java.net`, or a web view. `NET_CAPABILITY_INTERNET` is the one `INTERNET`-shaped name the
@@ -53,7 +53,6 @@ SHIPPED = {
     "android.permission.ACCESS_NETWORK_STATE",
     "android.permission.ACCESS_WIFI_STATE",
     "android.permission.MODIFY_AUDIO_SETTINGS",
-    "android.permission.ACCESS_FINE_LOCATION",
     "android.permission.WRITE_SECURE_SETTINGS",
     "yandex.tv.permission.ACCESS_TV_SOURCE",
     # Hisense's Launch Management lists only apps that request it (#3304); BootListing does nothing at boot.
