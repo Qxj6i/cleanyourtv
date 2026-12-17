@@ -19,7 +19,7 @@ class HebrewResourcesTest(unittest.TestCase):
     def test_hebrew_strings_cover_default_and_keep_format_arguments(self):
         default = ET.parse(RES / "values/strings.xml").getroot()
         hebrew = {v.attrib["name"]: v for v in ET.parse(RES / "values-iw/strings.xml").getroot()}
-        placeholders = re.compile(r"%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[a-zA-Z]")
+        placeholders = re.compile(r'%(?:\d+\$)?[-#+0,(]*\d*(?:\.\d+)?[a-zA-Z%]')
         for value in default:
             if value.tag not in ("string", "plurals") or value.get("translatable") == "false":
                 continue
