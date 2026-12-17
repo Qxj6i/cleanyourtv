@@ -60,7 +60,7 @@ class ArabicResourcesTest(unittest.TestCase):
             if key[0] != "plurals":
                 continue
             with self.subTest(resource=key[1]):
-                expected = set(placeholders(item.text) for item in english_node.findall("item"))
+                expected = set(tuple(placeholders(item.text)) for item in english_node.findall("item"))
                 actual = plural_placeholders(self.arabic[key])
                 self.assertTrue(actual, f"Arabic plural {key[1]} has no quantity items")
                 for item_placeholders in actual:
