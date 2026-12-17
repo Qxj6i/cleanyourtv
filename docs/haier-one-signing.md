@@ -5,7 +5,7 @@ The release APK is signed so Android can verify updates. Every update must be si
 ## Supported modes
 
 - **No signing secrets configured:** local and pull-request builds use Gradle's debug key. GitHub-hosted runners generate that key independently, so fingerprints can change between runs. Treat these APKs as test builds, not guaranteed in-place updates.
-- **Owner-managed key configured:** trusted pushes to this repository use the persistent keystore supplied through GitHub Actions secrets. Pull-request builds never receive these secrets.
+- **Owner-managed key configured:** pushes to `haier-one/development` use the persistent keystore supplied through GitHub Actions secrets. Pull-request builds never receive these secrets.
 
 ## Configure a persistent key
 
