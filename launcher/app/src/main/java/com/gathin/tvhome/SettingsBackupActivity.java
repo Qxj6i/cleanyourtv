@@ -153,6 +153,10 @@ public final class SettingsBackupActivity extends Activity {
             if (!SettingsBackup.apply(getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE), values)) {
                 throw new IOException("Could not save preferences");
             }
+            Object startPackage = values.get(OpenOnStart.KEY);
+            if (startPackage instanceof String && !((String) startPackage).isEmpty()) {
+                OpenOnStart.skipThisBoot(this);
+            }
             setResult(RESULT_OK);
             Toast.makeText(this, R.string.backup_import_success, Toast.LENGTH_LONG).show();
         } catch (IOException | JSONException | SecurityException e) {
