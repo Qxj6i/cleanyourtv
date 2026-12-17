@@ -35,15 +35,21 @@ class HaierSettingsLayoutTest(unittest.TestCase):
         }
         self.assertEqual(expected, actual)
 
+    def find_id(self, name):
+        for node in self.root.iter():
+            if node.get(ANDROID + "id") == "@+id/" + name:
+                return node
+        return None
+
     def test_numeric_choice_rows_remain_horizontal_for_dpad_navigation(self):
         for first, last in (("columns4", "columns7"), ("rows0", "rows3"),
                             ("dock100", "dock30"), ("clockSystem", "clock24")):
             with self.subTest(first=first):
-                first_node = self.root.find(f".//*[@{ANDROID}id='@+id/{first}']")
-                last_node = self.root.find(f".//*[@{ANDROID}id='@+id/{last}']")
+                first_node = self.find_id(first)
+                last_node = self.find_id(last)
                 self.assertIsNotNone(first_node)
-                self.assertIs(first_node.getparent() if hasattr(first_node, "getparent") else
-                              self._parent_of(first_node), self._parent_of(last_node))
+                self.assertIsNotNone(last_node)
+                self.assertIs(self._parent_of(first_node), self._parent_of(last_node))
                 self.assertEqual(self._parent_of(first_node).get(ANDROID + "orientation"), "horizontal")
 
     def _parent_of(self, target):
