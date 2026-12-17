@@ -48,6 +48,8 @@ public final class QuickSettingsActivity extends Activity {
                 SystemSettings.intent(this, Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS));
         addRow(rows, R.drawable.ic_settings, R.string.diagnostics_title, 0,
                 new Intent(this, DiagnosticsActivity.class));
+        addRow(rows, R.drawable.ic_settings, R.string.backup_title, 0,
+                new Intent(this, SettingsBackupActivity.class));
         // Through Home, so it rebuilds with the new choices when Launcher settings closes.
         addRow(rows, R.drawable.ic_home_settings, R.string.launcher_settings, 0,
                 new Intent(this, MainActivity.class).setAction(MainActivity.ACTION_LAUNCHER_SETTINGS));
