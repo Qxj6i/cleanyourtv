@@ -14,7 +14,6 @@
 
 ## 2. لوحة الألوان
 
-<|-- Tokens below mirror launcher/app/src/main/res/values/colors.xml --|>
 
 | Token | القيمة | الاستخدام |
 |---|---|---|
