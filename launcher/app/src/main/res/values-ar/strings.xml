@@ -198,4 +198,5 @@
     <string name="diagnostics_gb_free_of_total">المتاح %1$s من %2$s</string>
     <string name="diagnostics_mb_value">%1$d ميجابايت</string>
     <string name="diagnostics_refresh">تحديث التشخيص</string>
+    <string name="quick_control_center_title">مركز التحكم</string>
 </resources>
