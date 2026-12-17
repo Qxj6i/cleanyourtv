@@ -10,6 +10,10 @@ final class HaierIntelligence {
     static List<Integer> recommendations(long totalRamMb, long freeStorageMb, int cpuPercent,
             int screenSizePercent, boolean animations, boolean advancedEffects) {
         List<Integer> advice = new ArrayList<>();
+        if (totalRamMb < 0 && freeStorageMb < 0 && cpuPercent < 0) {
+            advice.add(R.string.intelligence_unavailable);
+            return advice;
+        }
         if (totalRamMb > 0 && totalRamMb <= 2048) {
             advice.add(advancedEffects ? R.string.intelligence_disable_effects
                     : R.string.intelligence_light_profile);
