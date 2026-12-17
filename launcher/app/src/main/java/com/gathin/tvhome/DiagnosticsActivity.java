@@ -120,6 +120,7 @@ public final class DiagnosticsActivity extends Activity {
         return rows;
     }
 
+    @SuppressWarnings("deprecation")
     private void refresh() {
         int token = ++generation;
         systemRows.removeAllViews();
