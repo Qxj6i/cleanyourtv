@@ -1,7 +1,6 @@
 package com.gathin.tvhome;
 
 import android.app.Activity;
-import android.app.ActivityManager;
 import android.content.Context;
 import android.graphics.Typeface;
 import android.os.Build;
@@ -14,13 +13,11 @@ import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.io.BufferedReader;
-import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -48,12 +45,13 @@ public final class DiagnosticsActivity extends Activity {
     }
 
     private View createContent() {
-        float d = getResources().getDisplayMetrics().density;
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
+        scroll.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
         scroll.setBackgroundColor(getColor(R.color.one_canvas));
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
+        page.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
         page.setPadding(dp(68), dp(34), dp(68), dp(44));
         scroll.addView(page, new ScrollView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -74,8 +72,8 @@ public final class DiagnosticsActivity extends Activity {
         subtitleParams.topMargin = dp(8);
         page.addView(subtitle, subtitleParams);
 
-        systemRows = panel(page, R.string.diagnostics_device_section, d);
-        performanceRows = panel(page, R.string.diagnostics_performance_section, d);
+        systemRows = panel(page, R.string.diagnostics_device_section);
+        performanceRows = panel(page, R.string.diagnostics_performance_section);
 
         refresh = new TextView(this);
         refresh.setText(R.string.diagnostics_refresh);
@@ -90,10 +88,11 @@ public final class DiagnosticsActivity extends Activity {
         refreshParams.topMargin = dp(16);
         page.addView(refresh, refreshParams);
         refresh.setOnClickListener(v -> refresh());
+        refresh.requestFocus();
         return scroll;
     }
 
-    private LinearLayout panel(LinearLayout page, int heading, float density) {
+    private LinearLayout panel(LinearLayout page, int heading) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(22), dp(18), dp(22), dp(18));
@@ -158,6 +157,7 @@ public final class DiagnosticsActivity extends Activity {
     private void addRow(LinearLayout parent, int labelId, String value) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(0, dp(10), 0, dp(10));
 
