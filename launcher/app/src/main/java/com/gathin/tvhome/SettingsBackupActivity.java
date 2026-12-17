@@ -132,8 +132,9 @@ public final class SettingsBackupActivity extends Activity {
 
     private void exportTo(Uri uri) {
         try {
-            String json = SettingsBackup.exportJson(
-                    getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE));
+            android.content.SharedPreferences preferences =
+                    getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
+            String json = SettingsBackup.exportJson(preferences, Config.load(this));
             try (OutputStream output = getContentResolver().openOutputStream(uri, "w")) {
                 if (output == null) throw new IOException("No output stream");
                 output.write(json.getBytes(StandardCharsets.UTF_8));
