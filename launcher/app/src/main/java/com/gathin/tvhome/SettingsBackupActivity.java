@@ -133,7 +133,7 @@ public final class SettingsBackupActivity extends Activity {
         try {
             String json = SettingsBackup.exportJson(
                     getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE));
-            try (OutputStream output = getContentResolver().openOutputStream(uri, "wt")) {
+            try (OutputStream output = getContentResolver().openOutputStream(uri, "w")) {
                 if (output == null) throw new IOException("No output stream");
                 output.write(json.getBytes(StandardCharsets.UTF_8));
                 output.flush();
