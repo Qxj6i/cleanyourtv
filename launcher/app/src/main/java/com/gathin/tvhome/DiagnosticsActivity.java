@@ -73,10 +73,6 @@ public final class DiagnosticsActivity extends Activity {
         subtitleParams.topMargin = dp(8);
         page.addView(subtitle, subtitleParams);
 
-        systemRows = panel(page, R.string.diagnostics_device_section);
-        performanceRows = panel(page, R.string.diagnostics_performance_section);
-        intelligenceRows = panel(page, R.string.intelligence_title);
-
         refresh = new TextView(this);
         refresh.setText(R.string.diagnostics_refresh);
         refresh.setTextColor(getColor(R.color.one_text_primary));
@@ -90,6 +86,10 @@ public final class DiagnosticsActivity extends Activity {
         refreshParams.topMargin = dp(16);
         page.addView(refresh, refreshParams);
         refresh.setOnClickListener(v -> refresh());
+
+        systemRows = panel(page, R.string.diagnostics_device_section);
+        performanceRows = panel(page, R.string.diagnostics_performance_section);
+        intelligenceRows = panel(page, R.string.intelligence_title);
         refresh.requestFocus();
         return scroll;
     }
