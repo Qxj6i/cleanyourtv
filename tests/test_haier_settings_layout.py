@@ -26,7 +26,7 @@ class HaierSettingsLayoutTest(unittest.TestCase):
             "screenAreaChoice", "screenAreaHint", "wallpaperChoice",
             "animationsChoice", "advancedChoice", "openOnStartChoice",
             "followThemeChoice", "defaultHomeChoice", "soundSettingsChoice",
-            "tvSettingsChoice",
+            "tvSettingsChoice", "diagnosticsChoice", "backupChoice",
         }
         actual = {
             node.get(ANDROID + "id", "").rsplit("/", 1)[-1]
