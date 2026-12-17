@@ -127,7 +127,12 @@ final class VolumeOverlay {
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
             int direction = event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_UP
                     ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER;
-            audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, 0);
+            try {
+                audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, 0);
+            } catch (SecurityException unavailable) {
+                dismiss();
+                return false;
+            }
             show();
         } else if (event.getAction() == KeyEvent.ACTION_UP) {
             update();
