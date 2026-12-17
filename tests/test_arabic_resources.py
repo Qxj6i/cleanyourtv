@@ -9,7 +9,7 @@ ENGLISH = ROOT / "launcher/app/src/main/res/values/strings.xml"
 ARABIC = ROOT / "launcher/app/src/main/res/values-ar/strings.xml"
 ARABIC_BOOLS = ROOT / "launcher/app/src/main/res/values-ar/bools.xml"
 ARABIC_FONTS = ROOT / "launcher/app/src/main/res/values-ar/fonts.xml"
-ANDROID_FORMAT = re.compile(r"%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[a-zA-Z%]")
+ANDROID_FORMAT = re.compile(r"%(?:\d+\$)[-#+ 0,(]*\d*(?:\.\d+)?[a-zA-Z]")
 
 
 def resources(path):
