@@ -187,9 +187,25 @@ public final class LauncherSettingsActivity extends Activity {
                 open(SystemSettings.intent(this, Settings.ACTION_SETTINGS)));
         findViewById(R.id.diagnosticsChoice).setOnClickListener(v ->
                 open(new Intent(this, DiagnosticsActivity.class)));
+        findViewById(R.id.backupChoice).setOnClickListener(v ->
+                open(new Intent(this, SettingsBackupActivity.class)));
         refresh();
         if (config.launcherSettingsButton) reorderChoice.requestFocus();
         else columnChoices[Math.max(0, Math.min(columns - 4, 3))].requestFocus();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (choices == null) return;
+        Config current = Config.load(this);
+        columns = current.columns;
+        rowsBelowDock = current.rowsBelowDock;
+        dockOpacity = current.dockOpacity;
+        clockFormat = current.clockFormat;
+        animations = current.animations;
+        advancedEffects = current.animations && current.advancedEffects;
+        refresh();
     }
 
     private void reverseRow(TextView[] views) {
