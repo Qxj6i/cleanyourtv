@@ -35,6 +35,8 @@ All four values are required. A partial configuration fails the build instead of
 
 After configuration, the release metadata file in each push artifact reports the APK SHA-256 and signing-certificate SHA-256. Confirm the certificate fingerprint remains identical between builds before installing an update.
 
+**Migration from an already-installed debug build:** configuring a persistent key does not make it match an APK previously signed by a runner-generated debug key. Compare the installed app's signing certificate with the new artifact first. If the fingerprints differ, Android will reject an in-place update. Do not uninstall the installed app or clear its data as a workaround; plan that migration separately and only with the owner's explicit approval.
+
 ## Recovery warning
 
 Losing the keystore or either password can permanently prevent updates over the installed HAIER ONE package. Keep an offline backup in a place controlled by the device owner. Do not rotate the key for an installed package; a deliberate package replacement would require a separately planned migration and backup.
