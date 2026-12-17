@@ -177,6 +177,8 @@ public final class DiagnosticsActivity extends Activity {
         row.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(0, dp(10), 0, dp(10));
+        row.setFocusable(true);
+        row.setBackgroundResource(R.drawable.settings_choice_bg);
 
         TextView label = new TextView(this);
         label.setText(labelId);
