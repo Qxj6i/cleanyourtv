@@ -42,6 +42,7 @@ public final class DiagnosticsActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(createContent());
+        refresh.post(() -> refresh.requestFocus());
         refresh();
     }
 
@@ -90,7 +91,6 @@ public final class DiagnosticsActivity extends Activity {
         systemRows = panel(page, R.string.diagnostics_device_section);
         performanceRows = panel(page, R.string.diagnostics_performance_section);
         intelligenceRows = panel(page, R.string.intelligence_title);
-        refresh.requestFocus();
         return scroll;
     }
 
