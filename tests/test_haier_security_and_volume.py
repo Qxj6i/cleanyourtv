@@ -42,7 +42,7 @@ class HaierSecurityAndVolumeTest(unittest.TestCase):
         source = VOLUME.read_text(encoding="utf-8")
         activity = MAIN.read_text(encoding="utf-8")
         self.assertIn("root.addView(panel, panelParams)", source)
-        self.assertIn("audio.adjustVolume(direction, 0)", source)
+        self.assertIn("audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, 0)", source)
         self.assertIn("volumeOverlay.handle(event)", activity)
         self.assertNotIn("WindowManager", source)
         self.assertNotIn("SYSTEM_ALERT_WINDOW", source)
