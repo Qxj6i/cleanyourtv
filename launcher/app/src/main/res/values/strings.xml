@@ -200,4 +200,5 @@
     <string name="diagnostics_gb_free_of_total">%1$s free of %2$s</string>
     <string name="diagnostics_mb_value">%1$d MB</string>
     <string name="diagnostics_refresh">Refresh diagnostics</string>
+    <string name="quick_control_center_title">Control Center</string>
 </resources>
