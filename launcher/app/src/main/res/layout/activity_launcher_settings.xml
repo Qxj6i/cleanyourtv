@@ -203,6 +203,12 @@
                 style="@style/SettingsRow"
                 android:layout_marginTop="14dp"
                 android:text="@string/tv_settings" />
+
+            <TextView
+                android:id="@+id/diagnosticsChoice"
+                style="@style/SettingsRow"
+                android:layout_marginTop="14dp"
+                android:text="@string/diagnostics_title" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>
