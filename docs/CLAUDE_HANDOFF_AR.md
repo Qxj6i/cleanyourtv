@@ -337,3 +337,32 @@
 - أحدث CI يجب فحصه حسب HEAD الحالي؛ لا تعتمد على #80/#81 ولا تعتبر الـ APK مبنياً حتى تنجح جميع jobs.
 - لم يتم اختبار الشكل بصرياً على جهاز Haier بعد، ولم يتم تغيير HOME resolver أو حالة أي حزمة على التلفزيون.
 
+
+
+## 13. تحديث هندسي — 17 ديسمبر 2026
+
+### حالة CI والبناء
+- CI #96 اكتمل بنجاح على commit `82b153defde49dffeeef92706b29835c174914df`، ونجحت الوظائف الثلاث: Lists/tools/docs، Launcher build/unit tests، وREADME tables.
+- PR workflow #97 على الـ commit نفسه نجح في البناء والاختبارات وفحوصات الوثائق؛ وظيفة README tables متخطاة فيه حسب تصميم workflow.
+- أضيف فحص توقيع APK وملف `HAIER-ONE-RELEASE.txt` إلى artifact. يحتوي الملف على commit، SHA-256 للـ APK، SHA-256 لشهادة التوقيع، package/version، واسم التطبيق.
+- تحققنا فعلياً من artifact #112 على commit `74d96536b17e8259076cab6eecc141e3f915b058`: APK حجمه 625,213 bytes، package `com.gathin.tvhome`، versionCode 16 / versionName 3.7، label `HAIER ONE`. الملف المرفق يطابق SHA-256 للـ APK.
+- artifact #116 على commit `525b942c5894b5ef7699fbe7fa7ffcd879facfa4` بنى ونجح في Android build, unit tests, lint, APK-size gate, compiled release-manifest gate, signature verification, ورفع artifact. بقيت وظيفة Lists/tools/docs قيد التشغيل وقت التحديث؛ لذلك لا تصف CI #116 بأنه أخضر بالكامل.
+- أحدث head وقت هذا التحديث: `08de7e936b7ea2062e79a5141113a9aad2726ed9`. CI #122 بدأ/كان في قائمة الانتظار؛ يجب التحقق من جميع الوظائف قبل تسليم artifact.
+
+### إصلاحات واختبارات حماية جديدة
+- `tests/test_haier_home_contract.py`: يتحقق من أن `MainActivity` ما زال exported، وأن فلتر HOME يحتوي MAIN + HOME + DEFAULT معاً، وأن التطبيق ما زال يظهر في Android TV app discovery عبر LEANBACK_LAUNCHER.
+- `tests/test_arabic_resources.py`: يتحقق من تطابق أسماء string/plurals الإنجليزية والعربية، وحفظ format placeholders، ووجود RTL flags العربية.
+- تحقق مستقل من محتوى الموارد وجد 165 اسماً بالإنجليزية و165 بالعربية، بلا أسماء ناقصة أو زائدة أو اختلاف placeholders. هذا لا يثبت جودة الترجمة ولا صحة العرض البصري على التلفزيون.
+- `tests/test_haier_signing_contract.py`: يحمي وجود متطلبات التوقيع الأربعة، وقصر أسرار التوقيع على push موثوق إلى فرع التطوير، ووجود تحذير الانتقال من debug signing.
+
+### التوقيع الدائم
+- كان release يستخدم `signingConfigs.debug` على GitHub-hosted runners؛ لذلك تتغير شهادة التوقيع بين تشغيل وآخر. أمثلة فعلية: artifact #112 بصمة الشهادة `8199c33ec744f7ed84878dbbcc789995e765f41c4cb024974df8e2c818282cc8`، وartifact #116 بصمة `6e8cbee5a1d8cd0e7af5730cac57da9a32a67623568ad10cfa3471733a00b4ad`.
+- أضيف دعم اختياري لمفتاح مالك دائم عبر GitHub Actions secrets الأربعة: `HAIER_ONE_KEYSTORE_BASE64`, `HAIER_ONE_STORE_PASSWORD`, `HAIER_ONE_KEY_ALIAS`, `HAIER_ONE_KEY_PASSWORD`.
+- لا تصل هذه الأسرار إلى pull_request builds؛ تُمرر فقط إلى push على `haier-one/development`. إذا لم تُضبط الأسرار الأربعة كلها، يستخدم البناء debug key كالمعتاد. التكوين الجزئي يفشل بدلاً من التحول الصامت إلى توقيع آخر.
+- الدليل: `docs/haier-one-signing.md`. لا تحفظ keystore في Git أو artifact أو المحادثة؛ ولا تطلب من المستخدم إرسال كلمات المرور.
+- **تحذير انتقال حاسم:** المفتاح الدائم الجديد لن يطابق تلقائياً APK مثبتاً سابقاً بتوقيع debug مختلف. يجب مقارنة بصمة التطبيق المثبت مع artifact الجديد قبل أي محاولة تحديث. إذا اختلفت البصمتان، لا تحذف التطبيق ولا تمسح بياناته؛ خطط للانتقال بموافقة المستخدم فقط.
+
+### الحالة المحمية
+- `main` لم يتغير؛ PR #1 ما زال Draft ومفتوحاً وغير مدمج.
+- لم يتم تغيير HOME resolver أو تعطيل/حذف أي package على التلفزيون.
+- لا يوجد تحقق بصري جديد على جهاز Haier من هذه التغييرات؛ CI يثبت البناء والعقود المصدرية فقط، لا جودة العرض أو استجابة الريموت.
