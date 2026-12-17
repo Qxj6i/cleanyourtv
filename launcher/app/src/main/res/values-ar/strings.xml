@@ -176,4 +176,6 @@
     <string name="race_countdown_days">%1$d يوم %2$d س</string>
     <string name="last_opened">آخر فتح: %1$s</string>
 
+    <string name="volume_label">الصوت</string>
+    <string name="volume_percent">%1$d%%</string>
 </resources>
