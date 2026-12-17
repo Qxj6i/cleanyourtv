@@ -9,7 +9,7 @@ ENGLISH = ROOT / "launcher/app/src/main/res/values/strings.xml"
 ARABIC = ROOT / "launcher/app/src/main/res/values-ar/strings.xml"
 ARABIC_BOOLS = ROOT / "launcher/app/src/main/res/values-ar/bools.xml"
 ARABIC_FONTS = ROOT / "launcher/app/src/main/res/values-ar/fonts.xml"
-ANDROID_FORMAT = re.compile(r"%(?:\d+\$)?[-#+0,(]*\d*(?:\.\d+)?[a-zA-Z%]")
+ANDROID_FORMAT = re.compile(r"%(?:\\d+\\$)?[-#+ 0,(<]*\\d*(?:\\.\\d+)?(?:[tT][a-zA-Z]|[bBhHsScCdoxXeEfgGaA%n])")
 
 
 def resources(path):
@@ -37,6 +37,12 @@ class ArabicResourcesTest(unittest.TestCase):
     def setUpClass(cls):
         cls.english = resources(ENGLISH)
         cls.arabic = resources(ARABIC)
+
+    def test_format_placeholder_parser_accepts_valid_flags_and_ignores_literal_percent_text(self):
+        self.assertEqual(["% 5d"], placeholders("value: % 5d"))
+        self.assertEqual(["%1$tY"], placeholders("year: %1$tY"))
+        self.assertEqual(["%%"], placeholders("literal percent: %%"))
+        self.assertEqual([], placeholders("100% if the setting is enabled"))
 
     def test_arabic_resource_names_match_english(self):
         self.assertEqual(

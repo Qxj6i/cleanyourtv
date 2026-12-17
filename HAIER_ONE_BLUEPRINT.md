@@ -119,7 +119,7 @@ A feature is not considered complete because it compiles. It must:
 - The project is a native Java Android application, compile/target SDK 34, min SDK 26, Java 17, with AndroidX RecyclerView and DynamicAnimation.
 - Existing UI already has a dock, app grid, ambient glow, spring motion, themes/config overlays, app library, inputs, quick settings, screensaver and Arabic string resources.
 - Existing font resources are Outfit variants; Arabic glyph coverage and fallback quality need visual verification before choosing the final Arabic typeface.
-- The manifest requests network-state/Wi-Fi access, fine location, WRITE_SECURE_SETTINGS and boot permission. These require a feature-by-feature necessity review; no permission should be added just for convenience.
+- The generic source manifest declares six reviewed permissions: `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `MODIFY_AUDIO_SETTINGS`, `WRITE_SECURE_SETTINGS`, `RECEIVE_BOOT_COMPLETED` and YaOS's `ACCESS_TV_SOURCE`. The Haier release overlay strips the three compatibility-only grants (`WRITE_SECURE_SETTINGS`, `RECEIVE_BOOT_COMPLETED`, `ACCESS_TV_SOURCE`); CI checks the compiled APK also has no `INTERNET` permission. The Home volume HUD retains `MODIFY_AUDIO_SETTINGS`, and the network pill retains network-state visibility only.
 - Existing build workflow runs unit tests, lint and release APK build. It also includes unrelated maintenance/debloat tooling in the repository; HAIER ONE CI and TV test instructions must never invoke those tools.
 - The current upstream launcher has a HOME intent filter. HAIER ONE testing must not make it the default HOME or disable the stock launcher automatically.
 - Phase 1 implementation is underway on `haier-one/development`: semantic graphite/blue tokens are applied to the canvas, app tiles, glass, settings and top-bar focus states; Arabic locale uses native sans-serif mapping; the design-system specification records the visual and motion rules.
@@ -194,3 +194,13 @@ The launcher CI workflow runs on pushes to `haier-one/**` and pull requests. The
 ## Home indicator color audit
 
 Home metadata and pagination indicators now resolve their white/muted text colors through semantic resources. Dynamic artwork scrims, ambient gradients, and per-app icon colors remain locally computed by design; they are not static UI text roles and should not be flattened into the semantic palette.
+
+
+## Baseline validation checkpoint — 2026-12-17
+
+- Branch: `haier-one/development`; source head before this hardening pass: `2cb834708a1917be06a011825e91a29e451d5f04`.
+- GitHub Actions run [#50131251843](https://github.com/Qxj6i/cleanyourtv/actions/runs/50131251843) completed successfully in all three jobs: Android build/unit tests/lint/release gates, README tables, and lists/tools/docs.
+- The resulting APK was 646,765 bytes against the 655,360-byte CI ceiling (8,595 bytes of remaining headroom). Keep future resources and dependencies lean; avoid adding bundled font families or heavyweight visual assets before measuring.
+- The artifact was signed with an ephemeral CI debug key, not a persistent owner-managed key. It is a validation artifact only and must not be treated as a safe in-place update.
+- CI success proves build-time and source-level checks, not target-TV behavior. D-pad/remote behavior, actual Arabic shaping, couch-distance readability, frame pacing, Home resolver behavior and sleep/wake/reboot still require controlled validation on the FF Pro while the stock Haier launcher remains enabled.
+- New security hardening added after this checkpoint must pass a fresh CI run before its APK is considered validated.

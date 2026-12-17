@@ -12,7 +12,13 @@
         Keep the generic helpers in the main manifest for development/debug builds and other
         vendor experiments; do not enable these services in the Haier release.
     -->
+    <!-- Compatibility-only permissions are not needed by the Haier release profile. -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:node="remove" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" tools:node="remove" />
+    <uses-permission android:name="yandex.tv.permission.ACCESS_TV_SOURCE" tools:node="remove" />
+
     <application>
+        <receiver android:name="com.gathin.tvhome.BootListing" tools:node="remove" />
         <service
             android:name="com.gathin.tvhome.GuardRevival"
             tools:node="remove" />
