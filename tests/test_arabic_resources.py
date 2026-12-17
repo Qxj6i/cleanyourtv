@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ENGLISH = ROOT / "launcher/app/src/main/res/values/strings.xml"
 ARABIC = ROOT / "launcher/app/src/main/res/values-ar/strings.xml"
 ARABIC_BOOLS = ROOT / "launcher/app/src/main/res/values-ar/bools.xml"
+ARABIC_FONTS = ROOT / "launcher/app/src/main/res/values-ar/fonts.xml"
 ANDROID_FORMAT = re.compile(r"%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[a-zA-Z%]")
 
 
@@ -76,6 +77,18 @@ class ArabicResourcesTest(unittest.TestCase):
             node = root.find(f"./bool[@name='{name}']")
             self.assertIsNotNone(node, f"Missing Arabic RTL flag {name}")
             self.assertEqual((node.text or "").strip(), "true")
+
+    def test_arabic_display_fonts_avoid_thin_weights(self):
+        root = ET.parse(ARABIC_FONTS).getroot()
+        for name in ("font_light", "font_extralight"):
+            with self.subTest(font=name):
+                node = root.find(f"./string[@name='{name}']")
+                self.assertIsNotNone(node, f"Missing Arabic font mapping {name}")
+                self.assertEqual(
+                    (node.text or "").strip(),
+                    "sans-serif",
+                    f"Arabic {name} should not use a thin system weight at TV viewing distance",
+                )
 
 
 if __name__ == "__main__":
