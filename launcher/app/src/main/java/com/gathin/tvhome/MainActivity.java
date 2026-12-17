@@ -961,7 +961,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             for (View button : pills) {
                 button.setOnFocusChangeListener((view, focused) -> view.animate()
                         .scaleX(focused ? 1.04f : 1f).scaleY(focused ? 1.04f : 1f)
-                        .setDuration(reducedMotion ? Motion.REDUCED_MS : 160).start());
+                        .setDuration(reducedMotion ? Motion.REDUCED_MS : Motion.FOCUS_ENTER_MS).start());
             }
         }
         if (festive) applyFestiveSkin((TextView) btnInputs, (TextView) btnSettings);
@@ -2068,19 +2068,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             fillHero(position, label);
             hero.setY(y);
             hero.setTranslationX(0f);
-            hero.animate().alpha(1f).setDuration(260).start();
+            hero.animate().alpha(1f).setDuration(Motion.HERO_ENTER_MS).start();
             if (ambientGlow) {
                 setAmbient(color);
-                ambient.animate().alpha(1f).setDuration(600).start();
+                ambient.animate().alpha(1f).setDuration(Motion.AMBIENT_SETTLE_MS).start();
             }
             heroShown = true;
         } else if (changed) {
             if (advancedEffects) hero.animate().cancel();
-            hero.animate().alpha(0f).translationX(-12 * density).setDuration(120).withEndAction(() -> {
+            hero.animate().alpha(0f).translationX(-12 * density).setDuration(Motion.HERO_SWAP_OUT_MS).withEndAction(() -> {
                 fillHero(position, label);
                 hero.setY(y);
                 hero.setTranslationX(12 * density);
-                hero.animate().alpha(1f).translationX(0f).setDuration(200).start();
+                hero.animate().alpha(1f).translationX(0f).setDuration(Motion.HERO_SWAP_IN_MS).start();
             }).start();
             if (ambientGlow && advancedEffects) {
                 transitionAmbient(color);
@@ -2089,18 +2089,18 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 setAmbient(color);
                 ambient.setAlpha(1f);
             } else if (ambientGlow && color != ambientColor) {
-                ambient.animate().alpha(0.35f).setDuration(200).withEndAction(() -> {
+                ambient.animate().alpha(0.35f).setDuration(Motion.HERO_SWAP_IN_MS).withEndAction(() -> {
                     setAmbient(color);
-                    ambient.animate().alpha(1f).setDuration(500).start();
+                    ambient.animate().alpha(1f).setDuration(Motion.AMBIENT_SETTLE_MS).start();
                 }).start();
             }
         } else {
             hero.setY(y);
             // onPause cancels the fade-ins, and a second Home during one lands on the same tile, which starts none:
             // finish them, or the shelf and the glow stay dim until focus moves to another app.
-            if (hero.getAlpha() < 1f) hero.animate().alpha(1f).setDuration(260).start();
+            if (hero.getAlpha() < 1f) hero.animate().alpha(1f).setDuration(Motion.HERO_ENTER_MS).start();
             if (ambientGlow && color == ambientColor && ambient.getAlpha() < 1f) {
-                ambient.animate().alpha(1f).setDuration(600).start();
+                ambient.animate().alpha(1f).setDuration(Motion.AMBIENT_SETTLE_MS).start();
             }
         }
     }
@@ -2164,7 +2164,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (key == null) return;
         heroArt.animate().cancel();
         if (key.equals(heroArtKey)) {
-            fadeHeroArt(420);
+            fadeHeroArt(Motion.HERO_ART_FADE_MS);
             return;
         }
         Bitmap art = heroArtCache.get(key);
@@ -2176,12 +2176,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         final Bitmap next = art;
         if (!animations || reducedMotion || heroArt.getAlpha() == 0f) {
             heroArt.setImageBitmap(next);
-            fadeHeroArt(600);
+            fadeHeroArt(Motion.HERO_ART_FADE_MS);
             return;
         }
         heroArt.animate().alpha(0f).setDuration(140).withEndAction(() -> {
             heroArt.setImageBitmap(next);
-            heroArt.animate().alpha(heroArtAlpha).setDuration(420).start();
+            heroArt.animate().alpha(heroArtAlpha).setDuration(Motion.HERO_ART_FADE_MS).start();
         }).start();
     }
 
@@ -2301,7 +2301,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         ambient.animate().alpha(1f).setDuration(180).start();
         ambientAnimator = ValueAnimator.ofObject(new ArgbEvaluator(), ambientColor, color);
-        ambientAnimator.setDuration(360);
+        ambientAnimator.setDuration(Motion.AMBIENT_COLOR_MS);
         ambientAnimator.addUpdateListener(animation -> setAmbient((int) animation.getAnimatedValue()));
         ambientAnimator.start();
     }
@@ -2333,7 +2333,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             return;
         }
         if (color == ambientColor && ambient.getBackground() != null) {
-            ambient.animate().alpha(1f).setDuration(300).start();
+            ambient.animate().alpha(1f).setDuration(Motion.AMBIENT_FADE_MS).start();
             return;
         }
         if (glowSnap) {
@@ -2342,9 +2342,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             return;
         }
         // The same dip-and-swap as the dock's top shelf.
-        ambient.animate().alpha(0.35f).setDuration(ambient.getAlpha() > 0.35f ? 200 : 0).withEndAction(() -> {
+        ambient.animate().alpha(0.35f).setDuration(ambient.getAlpha() > 0.35f ? Motion.AMBIENT_DIP_MS : 0).withEndAction(() -> {
             setAmbient(color);
-            ambient.animate().alpha(1f).setDuration(500).start();
+            ambient.animate().alpha(1f).setDuration(Motion.AMBIENT_SETTLE_MS).start();
         }).start();
     }
 
@@ -2357,8 +2357,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         heroShown = false;
         if (animations && !reducedMotion) {
             hero.animate().alpha(0f).setDuration(160).start();
-            if (ambientGlow) ambient.animate().alpha(0f).setDuration(300).start();
-            heroArt.animate().alpha(0f).setDuration(300).start();
+            if (ambientGlow) ambient.animate().alpha(0f).setDuration(Motion.AMBIENT_FADE_MS).start();
+            heroArt.animate().alpha(0f).setDuration(Motion.AMBIENT_FADE_MS).start();
         } else {
             hero.setAlpha(0f);
             ambient.setAlpha(0f);
