@@ -58,6 +58,20 @@ class HaierSecurityAndVolumeTest(unittest.TestCase):
         self.assertNotIn("startActivity", source)
         self.assertNotIn("Settings.Global.put", source)
 
+    def test_settings_backup_uses_scoped_storage_picker_and_strict_allowlist(self):
+        manifest = MANIFEST.read_text(encoding="utf-8")
+        source = (ROOT / "launcher/app/src/main/java/com/gathin/tvhome/SettingsBackup.java").read_text(encoding="utf-8")
+        activity = (ROOT / "launcher/app/src/main/java/com/gathin/tvhome/SettingsBackupActivity.java").read_text(encoding="utf-8")
+        self.assertIn('android:name=".SettingsBackupActivity"', manifest)
+        self.assertIn("static final int MAX_BYTES = 32 * 1024", source)
+        self.assertIn("if (!KEYS.contains(key))", source)
+        self.assertIn("integerIn(value, ScreenArea.MIN_SIZE_PERCENT", source)
+        self.assertIn("new Intent(Intent.ACTION_CREATE_DOCUMENT)", activity)
+        self.assertIn("new Intent(Intent.ACTION_OPEN_DOCUMENT)", activity)
+        self.assertIn("SettingsBackup.parse(json)", activity)
+        self.assertNotIn("MANAGE_EXTERNAL_STORAGE", manifest)
+        self.assertNotIn("WRITE_EXTERNAL_STORAGE", manifest)
+
 
 if __name__ == "__main__":
     unittest.main()
