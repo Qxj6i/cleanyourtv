@@ -43,6 +43,8 @@ class HaierSecurityAndVolumeTest(unittest.TestCase):
         activity = MAIN.read_text(encoding="utf-8")
         self.assertIn("root.addView(panel, panelParams)", source)
         self.assertIn("audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, 0)", source)
+        self.assertIn('android.permission.MODIFY_AUDIO_SETTINGS', MANIFEST.read_text(encoding="utf-8"))
+        self.assertIn("catch (SecurityException unavailable)", source)
         self.assertIn("volumeOverlay.handle(event)", activity)
         self.assertIn("volumeOverlay.dismiss()", activity)
         self.assertIn("void dismiss()", source)
