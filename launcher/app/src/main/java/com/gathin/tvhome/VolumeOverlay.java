@@ -1,7 +1,6 @@
 package com.gathin.tvhome;
 
 import android.content.Context;
-import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.media.AudioManager;
 import android.os.Handler;
@@ -134,6 +133,7 @@ final class VolumeOverlay {
 
     private void show() {
         handler.removeCallbacks(hide);
+        panel.animate().cancel();
         update();
         if (panel.getVisibility() != View.VISIBLE) {
             panel.setVisibility(View.VISIBLE);
