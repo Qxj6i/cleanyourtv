@@ -1,4 +1,5 @@
 """Keep the phone-friendly signing helper safe and non-destructive."""
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -26,6 +27,10 @@ class HaierSigningHelperTest(unittest.TestCase):
         self.assertNotIn('cat "$BASE64_FILE"', source)
         self.assertNotIn("echo \"$BASE64", source)
         self.assertNotIn("STORE_PASSWORD=", source)
+
+    def test_helper_has_valid_bash_syntax(self):
+        result = subprocess.run(["bash", "-n", str(SCRIPT)], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_helper_creates_a_pkcs12_key_with_the_documented_alias(self):
         source = SCRIPT.read_text(encoding="utf-8")
