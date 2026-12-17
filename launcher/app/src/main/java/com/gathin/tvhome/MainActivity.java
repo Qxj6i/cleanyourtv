@@ -145,6 +145,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private AppAdapter adapter;
     private RecyclerView grid;
     private FrameLayout root;
+    /** In-launcher volume HUD; other apps continue to use Android's native volume UI. */
+    private VolumeOverlay volumeOverlay;
     private WallpaperPlayer wallpaperPlayer;
     private GlassView glass;
     private View ambient;
@@ -522,6 +524,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         coocaaSources = cfg.coocaaSources;
 
         root = findViewById(R.id.root);
+        volumeOverlay = new VolumeOverlay(this, root);
         SharedPreferences screenAreaPrefs = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
         ScreenArea.recoverIfExpired(screenAreaPrefs);
         ScreenArea.apply(root, screenAreaPrefs);
@@ -1492,6 +1495,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     @Override
     protected void onDestroy() {
+        if (volumeOverlay != null) volumeOverlay.close();
         if (screenAreaConfirmRunnable != null) handler.removeCallbacks(screenAreaConfirmRunnable);
         if (screenAreaConfirmDialog != null && screenAreaConfirmDialog.isShowing()) screenAreaConfirmDialog.dismiss();
         screenAreaConfirmDialog = null;
@@ -1553,6 +1557,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     public boolean dispatchKeyEvent(KeyEvent event) {
         // A real key, not onUserInteraction: that also runs when the firmware starts Live TV over Home at power-on.
         if (event.getAction() == KeyEvent.ACTION_DOWN) HomeKeyService.keyOnHome();
+        // Keep Home's volume feedback in the HAIER ONE visual system; never intercept keys in other apps.
+        if (volumeOverlay != null && volumeOverlay.handle(event)) return true;
         if (homeIgnoreChannelKeys && RemoteKeys.isChannelKey(event.getKeyCode())) return true;
         // Vendor keys (TCL Netflix button, 4062) never reach the key services, only the focused window, so their
         // "hold:" entries run here too or nowhere. Only while resumed: onPause releases Home's holds, and a DOWN
