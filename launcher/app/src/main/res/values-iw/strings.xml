@@ -204,7 +204,7 @@
     <string name="intelligence_light_profile">לזיכרון הטלוויזיה יש קיבולת מוגבלת. מומלץ להשתמש בתנועה קצרה ובטפטים סטטיים או קלים.</string>
     <string name="intelligence_low_storage">שטח האחסון הפנימי נמוך. בדקו אפליקציות גדולות והורדות שאינן בשימוש בהגדרות Android.</string>
     <string name="intelligence_high_cpu">עומס המעבד גבוה במדידה זו. חזרו על הבדיקה לאחר סגירת האפליקציות הפעילות.</string>
-    <string name="intelligence_screen_scaling">מסך הבית מוקטן מתחת ל־100%. ההקטנה עלולה לרכך פרטים עדינים; החזירו ל־100% אם הטקסט או הסמלים נראים פחות חדים.</string>
+    <string name="intelligence_screen_scaling" formatted="false">מסך הבית מוקטן מתחת ל־100%. ההקטנה עלולה לרכך פרטים עדינים; החזירו ל־100% אם הטקסט או הסמלים נראים פחות חדים.</string>
     <string name="intelligence_balanced_motion">המדדים הנוכחיים נראים מאוזנים. השאירו את פרופיל התנועה הקצרה שניתן להפסיק בכל עת.</string>
     <string name="intelligence_balanced_static">המדדים הנוכחיים נראים מאוזנים. פרופיל התנועה הסטטית פעיל.</string>
 

@@ -205,7 +205,7 @@
     <string name="intelligence_light_profile">ذاكرة التلفزيون محدودة؛ حافظ على حركة قصيرة واستخدم خلفيات ثابتة أو خفيفة.</string>
     <string name="intelligence_low_storage">مساحة التخزين الداخلية منخفضة؛ راجع التطبيقات الكبيرة والتنزيلات غير المستخدمة من إعدادات أندرويد.</string>
     <string name="intelligence_high_cpu">استخدام المعالج مرتفع في هذه القراءة؛ أعد الفحص بعد إغلاق التطبيقات النشطة.</string>
-    <string name="intelligence_screen_scaling">حجم واجهة الرئيسية أقل من 100٪؛ قد يقلل التصغير من حدة التفاصيل. أعد الحجم إلى 100٪ إذا لاحظت نعومة في النصوص أو الأيقونات.</string>
+    <string name="intelligence_screen_scaling" formatted="false">حجم واجهة الرئيسية أقل من 100٪؛ قد يقلل التصغير من حدة التفاصيل. أعد الحجم إلى 100٪ إذا لاحظت نعومة في النصوص أو الأيقونات.</string>
     <string name="intelligence_balanced_motion">القراءات الحالية متوازنة؛ حافظ على الحركة القصيرة القابلة للمقاطعة.</string>
     <string name="intelligence_balanced_static">القراءات الحالية متوازنة؛ وضع الحركة الثابتة مفعّل.</string>
 
