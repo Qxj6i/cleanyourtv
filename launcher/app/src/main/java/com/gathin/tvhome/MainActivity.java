@@ -3119,13 +3119,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 steady = true;
             } else if (wifi) {
                 WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+                // Keep the network pill to connection type and signal only. Reading the SSID exposes
+                // the user's private network name and required a location permission the launcher does not need.
                 WifiInfo info = wm != null ? wm.getConnectionInfo() : null;
-                String ssid = info != null ? info.getSSID() : null;
                 flame = info != null ? Math.max(1, Math.min(4, WifiManager.calculateSignalLevel(info.getRssi(), 5))) : 3;
-                if (ssid != null) {
-                    ssid = ssid.replace("\"", "").trim();
-                    if (!ssid.isEmpty() && !ssid.contains("unknown") && !ssid.equals("0x")) text = ssid;
-                }
             }
         } catch (Exception ignored) {
         }
