@@ -178,4 +178,24 @@
 
     <string name="volume_label">الصوت</string>
     <string name="volume_percent">%1$d%%</string>
+
+    <string name="diagnostics_title">تشخيص النظام</string>
+    <string name="diagnostics_scope">معلومات قراءة فقط عن الجهاز والأداء. لا يتصل بالإنترنت ولا يغيّر إعدادات النظام.</string>
+    <string name="diagnostics_device_section">الجهاز</string>
+    <string name="diagnostics_performance_section">الأداء</string>
+    <string name="diagnostics_model">الجهاز</string>
+    <string name="diagnostics_android">إصدار أندرويد</string>
+    <string name="diagnostics_build">إصدار النظام</string>
+    <string name="diagnostics_resolution">دقة الشاشة</string>
+    <string name="diagnostics_app_memory">استهلاك HAIER ONE</string>
+    <string name="diagnostics_cpu">استخدام المعالج</string>
+    <string name="diagnostics_ram">ذاكرة RAM</string>
+    <string name="diagnostics_storage">التخزين الداخلي</string>
+    <string name="diagnostics_reading">جارٍ القراءة…</string>
+    <string name="diagnostics_unavailable">غير متاح</string>
+    <string name="diagnostics_percent">%1$d%%</string>
+    <string name="diagnostics_mb_of_mb">استخدام %1$d من %2$d ميجابايت</string>
+    <string name="diagnostics_gb_free_of_total">المتاح %1$s من %2$s</string>
+    <string name="diagnostics_mb_value">%1$d ميجابايت</string>
+    <string name="diagnostics_refresh">تحديث التشخيص</string>
 </resources>
