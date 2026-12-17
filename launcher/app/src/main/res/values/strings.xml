@@ -178,4 +178,6 @@
     <string name="screen_area_confirm_message">Keep this Home framing? If you do not confirm within %1$d seconds, it will return to the previous setting.</string>
     <string name="screen_area_keep">Keep</string>
     <string name="screen_area_revert">Revert</string>
+    <string name="volume_label">Volume</string>
+    <string name="volume_percent">%1$d%%</string>
 </resources>
