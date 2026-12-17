@@ -84,6 +84,11 @@ final class SettingsBackup {
             if (!validValue(key, value)) throw new JSONException("Invalid value for " + key);
             result.put(key, value);
         }
+        for (String required : new String[]{"columns", Config.ROWS_BELOW_DOCK_KEY,
+                Config.DOCK_OPACITY_KEY, Config.CLOCK_FORMAT_KEY, "animations", "advanced_effects",
+                ScreenArea.SIZE_KEY, ScreenArea.OFFSET_X_KEY}) {
+            if (!result.containsKey(required)) throw new JSONException("Missing setting: " + required);
+        }
         return result;
     }
 
