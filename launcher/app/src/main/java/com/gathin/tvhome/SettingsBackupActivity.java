@@ -39,13 +39,14 @@ public final class SettingsBackupActivity extends Activity {
     private View createContent() {
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
+        scroll.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
         scroll.setBackgroundColor(getColor(R.color.one_canvas));
 
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
         page.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
         page.setPadding(dp(68), dp(34), dp(68), dp(44));
-        scroll.addView(page, new ScrollView.LayoutParams(
+        scroll.addView(page, new android.widget.FrameLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         TextView title = new TextView(this);
