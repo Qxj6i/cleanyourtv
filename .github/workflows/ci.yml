@@ -105,12 +105,14 @@ jobs:
             echo "Signature verification:"
             cat /tmp/haier-one-cert.txt
           } > launcher/app/build/outputs/apk/release/HAIER-ONE-RELEASE.txt
+          grep -F "APK SHA-256: $apk_sha" launcher/app/build/outputs/apk/release/HAIER-ONE-RELEASE.txt
+          grep -F "Signing certificate SHA-256: $cert_sha" launcher/app/build/outputs/apk/release/HAIER-ONE-RELEASE.txt
           {
-            echo "## HAIER ONE release artifact"
-            echo "- Commit: `$GITHUB_SHA`"
-            echo "- APK SHA-256: `$apk_sha`"
-            echo "- Signing certificate SHA-256: `$cert_sha`"
-            echo "- Signing mode: ephemeral Gradle debug key; this APK is not guaranteed to update-install over a build signed by another CI run."
+            printf '%s\n' "## HAIER ONE release artifact"
+            printf '%s\n' "- Commit: $GITHUB_SHA"
+            printf '%s\n' "- APK SHA-256: $apk_sha"
+            printf '%s\n' "- Signing certificate SHA-256: $cert_sha"
+            printf '%s\n' "- Signing mode: ephemeral Gradle debug key; this APK is not guaranteed to update-install over a build signed by another CI run."
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload release APK and verification metadata
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
