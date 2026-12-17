@@ -72,7 +72,7 @@ final class VolumeOverlay {
         title.setTextColor(0xFFF5F5F7);
         title.setTextSize(16);
         title.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
-        title.setPadding(Math.round(10 * density), 0, 0, 0);
+        title.setPaddingRelative(Math.round(10 * density), 0, 0, 0);
         LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         heading.addView(title, titleParams);
