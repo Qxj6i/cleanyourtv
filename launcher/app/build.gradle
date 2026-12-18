@@ -46,6 +46,7 @@ android {
         if (haierOneUsePersistentSigning) {
             haierOneRelease {
                 storeFile haierOneKeystoreFile
+                storeType 'PKCS12'
                 storePassword haierOneStorePassword
                 keyAlias haierOneKeyAlias
                 keyPassword haierOneKeyPassword
