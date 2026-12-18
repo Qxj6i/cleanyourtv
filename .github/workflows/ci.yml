@@ -71,7 +71,7 @@ jobs:
         env:
           # Signing secrets are available only to trusted pushes, never pull-request builds.
           HAIER_ONE_KEYSTORE_BASE64: ${{ github.event_name == 'push' && github.ref == 'refs/heads/haier-one/development' && secrets.HAIER_ONE_KEYSTORE_BASE64 || '' }}
-          HAIER_ONE_STORE_PASSWORD: ${{ github.event_name == 'push' && github.ref == 'refs/heads/haier-one/development' && secrets.HAIER_ONE_STORE_PASSWORD || '' }}
+          HAIER_ONE_STORE_PASSWORD: ${{ github.event_name == 'push' && github.ref == 'refs/heads/haier-one/development' && (secrets.HAIER_ONE_STORE_PASSWORD || secrets.HAIER_ONE_KEYSTORE_PASSWORD) || '' }}
           HAIER_ONE_KEY_ALIAS: ${{ github.event_name == 'push' && github.ref == 'refs/heads/haier-one/development' && secrets.HAIER_ONE_KEY_ALIAS || '' }}
           HAIER_ONE_KEY_PASSWORD: ${{ github.event_name == 'push' && github.ref == 'refs/heads/haier-one/development' && secrets.HAIER_ONE_KEY_PASSWORD || '' }}
         run: |
