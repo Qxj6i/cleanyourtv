@@ -11,9 +11,11 @@ import android.view.View;
 final class ScreenArea {
     static final String SIZE_KEY = "screen_area_size_percent";
     static final String OFFSET_X_KEY = "screen_area_offset_x_percent";
+    static final String OFFSET_Y_KEY = "screen_area_offset_y_percent";
     private static final String PENDING_KEY = "screen_area_pending_confirmation";
     private static final String PREVIOUS_SIZE_KEY = "screen_area_previous_size_percent";
     private static final String PREVIOUS_OFFSET_KEY = "screen_area_previous_offset_x_percent";
+    private static final String PREVIOUS_OFFSET_Y_KEY = "screen_area_previous_offset_y_percent";
     private static final String PENDING_AT_KEY = "screen_area_pending_at_elapsed_ms";
 
     static final int MIN_SIZE_PERCENT = 50;
@@ -22,6 +24,9 @@ final class ScreenArea {
     static final int MIN_OFFSET_PERCENT = -100;
     static final int MAX_OFFSET_PERCENT = 100;
     static final int DEFAULT_OFFSET_PERCENT = 0;
+    static final int MIN_VERTICAL_OFFSET_PERCENT = -100;
+    static final int MAX_VERTICAL_OFFSET_PERCENT = 100;
+    static final int DEFAULT_VERTICAL_OFFSET_PERCENT = 0;
     static final long CONFIRM_TIMEOUT_MS = 20_000L;
 
     private ScreenArea() {
@@ -41,6 +46,20 @@ final class ScreenArea {
 
     static int clampOffsetPercent(int percent) {
         return Math.max(MIN_OFFSET_PERCENT, Math.min(MAX_OFFSET_PERCENT, percent));
+    }
+
+    static int verticalOffsetPercent(SharedPreferences preferences) {
+        return clampVerticalOffsetPercent(preferences.getInt(OFFSET_Y_KEY, DEFAULT_VERTICAL_OFFSET_PERCENT));
+    }
+
+    static int clampVerticalOffsetPercent(int percent) {
+        return Math.max(MIN_VERTICAL_OFFSET_PERCENT, Math.min(MAX_VERTICAL_OFFSET_PERCENT, percent));
+    }
+
+    static float verticalOffsetPx(int heightPx, int sizePercent, int offsetPercent) {
+        float scale = scaleForPercent(sizePercent);
+        float freeMargin = Math.max(0, heightPx) * (1f - scale) / 2f;
+        return freeMargin * clampVerticalOffsetPercent(offsetPercent) / 100f;
     }
 
     static float scaleForPercent(int percent) {
@@ -98,6 +117,7 @@ final class ScreenArea {
         if (!isPending(preferences)) return;
         int previousSize = clampSizePercent(preferences.getInt(PREVIOUS_SIZE_KEY, DEFAULT_SIZE_PERCENT));
         int previousOffset = clampOffsetPercent(preferences.getInt(PREVIOUS_OFFSET_KEY, DEFAULT_OFFSET_PERCENT));
+        int previousVerticalOffset = clampVerticalOffsetPercent(preferences.getInt(PREVIOUS_OFFSET_Y_KEY, DEFAULT_VERTICAL_OFFSET_PERCENT));
         preferences.edit()
                 .putInt(SIZE_KEY, previousSize)
                 .putInt(OFFSET_X_KEY, previousOffset)
@@ -117,7 +137,7 @@ final class ScreenArea {
     static void apply(View homeRoot, SharedPreferences preferences) {
         if (homeRoot == null || preferences == null) return;
         final int size = sizePercent(preferences);
-        final int offset = offsetPercent(preferences);
+        final int offset = offsetPercent(preferences);\n        final int verticalOffset = verticalOffsetPercent(preferences);
         homeRoot.post(() -> {
             int width = homeRoot.getWidth();
             int height = homeRoot.getHeight();
@@ -128,7 +148,7 @@ final class ScreenArea {
             homeRoot.setScaleX(scale);
             homeRoot.setScaleY(scale);
             homeRoot.setTranslationX(horizontalOffsetPx(width, size, offset));
-            homeRoot.setTranslationY(0f);
+            homeRoot.setTranslationY(verticalOffsetPx(height, size, verticalOffset));
         });
     }
 }
