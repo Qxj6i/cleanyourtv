@@ -94,9 +94,19 @@ jobs:
           keyfile="$RUNNER_TEMP/haier-one-signing-check.p12"
           # Python's decoder tolerates harmless terminal separators after the alphabet filter above.
           printf '%s' "$encoded_key" | python3 -c 'import base64,sys; s=sys.stdin.buffer.read(); sys.stdout.buffer.write(base64.b64decode(s + b"=" * (-len(s) % 4)))' > "$keyfile"
-          keytool -list -v -storetype PKCS12 -keystore "$keyfile" -storepass "$HAIER_ONE_STORE_PASSWORD" -alias "$HAIER_ONE_KEY_ALIAS" >/dev/null
+          decoded_bytes=$(wc -c < "$keyfile" | tr -d ' ')
+          echo "Decoded keystore size: ${decoded_bytes} bytes (contents hidden)."
+          if ! keytool -list -v -storetype PKCS12 -keystore "$keyfile" -storepass "$HAIER_ONE_STORE_PASSWORD" > "$RUNNER_TEMP/haier-one-keytool.out" 2> "$RUNNER_TEMP/haier-one-keytool.err"; then
+            echo "::error::The secret decoded, but Java could not open the PKCS12 keystore. Check that the Base64 file and HAIER_ONE_STORE_PASSWORD belong to the same key."
+            cat "$RUNNER_TEMP/haier-one-keytool.err"
+            exit 1
+          fi
+          if ! grep -Fq "Alias name: $HAIER_ONE_KEY_ALIAS" "$RUNNER_TEMP/haier-one-keytool.out"; then
+            echo "::error::The keystore opened, but HAIER_ONE_KEY_ALIAS does not match an alias inside it."
+            exit 1
+          fi
           echo "Owner-managed PKCS12 keystore, password and alias validated."
-          rm -f "$keyfile"
+          rm -f "$keyfile" "$RUNNER_TEMP/haier-one-keytool.out" "$RUNNER_TEMP/haier-one-keytool.err"
       - name: Unit tests, lint and release build
         working-directory: launcher
         env:
