@@ -133,6 +133,7 @@ final class ScreenArea {
                 .remove(PENDING_KEY)
                 .remove(PREVIOUS_SIZE_KEY)
                 .remove(PREVIOUS_OFFSET_KEY)
+                .remove(PREVIOUS_OFFSET_Y_KEY)
                 .remove(PENDING_AT_KEY)
                 .apply();
     }
@@ -147,7 +148,6 @@ final class ScreenArea {
         if (homeRoot == null || preferences == null) return;
         final int size = sizePercent(preferences);
         final int offset = offsetPercent(preferences);
-        final int verticalOffset = verticalOffsetPercent(preferences);
         final int verticalOffset = verticalOffsetPercent(preferences);
         homeRoot.post(() -> {
             int width = homeRoot.getWidth();
