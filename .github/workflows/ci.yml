@@ -66,6 +66,22 @@ jobs:
         with:
           packages: platforms;android-34 build-tools;34.0.0
       - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
+      - name: Validate owner-managed signing keystore
+        if: github.event_name == 'push' && github.ref == 'refs/heads/haier-one/development'
+        env:
+          HAIER_ONE_KEYSTORE_BASE64: ${{ secrets.HAIER_ONE_KEYSTORE_BASE64 }}
+          HAIER_ONE_STORE_PASSWORD: ${{ secrets.HAIER_ONE_STORE_PASSWORD || secrets.HAIER_ONE_KEYSTORE_PASSWORD }}
+          HAIER_ONE_KEY_ALIAS: ${{ secrets.HAIER_ONE_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          test -n "${HAIER_ONE_KEYSTORE_BASE64:-}" || { echo "::error::Missing HAIER_ONE_KEYSTORE_BASE64"; exit 1; }
+          test -n "${HAIER_ONE_STORE_PASSWORD:-}" || { echo "::error::Missing keystore password secret"; exit 1; }
+          test -n "${HAIER_ONE_KEY_ALIAS:-}" || { echo "::error::Missing HAIER_ONE_KEY_ALIAS"; exit 1; }
+          keyfile="$RUNNER_TEMP/haier-one-signing-check.p12"
+          printf '%s' "$HAIER_ONE_KEYSTORE_BASE64" | base64 --decode > "$keyfile"
+          keytool -list -v -storetype PKCS12 -keystore "$keyfile" -storepass "$HAIER_ONE_STORE_PASSWORD" -alias "$HAIER_ONE_KEY_ALIAS" >/dev/null
+          echo "Owner-managed PKCS12 keystore, password and alias validated."
+          rm -f "$keyfile"
       - name: Unit tests, lint and release build
         working-directory: launcher
         env:
