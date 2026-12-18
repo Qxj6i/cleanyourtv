@@ -98,6 +98,7 @@ jobs:
           echo "Decoded keystore size: ${decoded_bytes} bytes (contents hidden)."
           if ! keytool -list -v -storetype PKCS12 -keystore "$keyfile" -storepass "$HAIER_ONE_STORE_PASSWORD" > "$RUNNER_TEMP/haier-one-keytool.out" 2> "$RUNNER_TEMP/haier-one-keytool.err"; then
             echo "::error::The secret decoded, but Java could not open the PKCS12 keystore. Check that the Base64 file and HAIER_ONE_STORE_PASSWORD belong to the same key."
+            cat "$RUNNER_TEMP/haier-one-keytool.out"
             cat "$RUNNER_TEMP/haier-one-keytool.err"
             exit 1
           fi
