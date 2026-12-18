@@ -168,7 +168,7 @@ public final class LauncherSettingsActivity extends Activity {
             choices.edit().remove("columns").remove(Config.ROWS_BELOW_DOCK_KEY).remove("animations")
                     .remove("advanced_effects").remove(Config.WALLPAPER_CHOICE_KEY)
                     .remove(Config.DOCK_OPACITY_KEY).remove(Config.CLOCK_FORMAT_KEY).remove(OpenOnStart.KEY)
-                    .remove(ScreenArea.SIZE_KEY).remove(ScreenArea.OFFSET_X_KEY).commit();
+                    .remove(ScreenArea.SIZE_KEY).remove(ScreenArea.OFFSET_X_KEY).remove(ScreenArea.OFFSET_Y_KEY).commit();
             Config current = Config.load(this);
             columns = current.columns;
             rowsBelowDock = current.rowsBelowDock;
@@ -217,6 +217,7 @@ public final class LauncherSettingsActivity extends Activity {
     private void showScreenAreaDialog() {
         int initialSize = ScreenArea.sizePercent(choices);
         int initialOffset = ScreenArea.offsetPercent(choices);
+        int initialVerticalOffset = ScreenArea.verticalOffsetPercent(choices);
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(dp(22), dp(8), dp(22), dp(4));
@@ -300,7 +301,7 @@ public final class LauncherSettingsActivity extends Activity {
                 previewContent.setPivotY(height / 2f);
                 previewContent.setScaleX(scale);
                 previewContent.setScaleY(scale);
-                previewContent.setTranslationX(ScreenArea.horizontalOffsetPx(width, size, offset));
+                previewContent.setTranslationX(ScreenArea.horizontalOffsetPx(width, size, offset));\n                previewContent.setTranslationY(ScreenArea.verticalOffsetPx(height, size, verticalOffset));
             });
         };
         sizeBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -313,7 +314,7 @@ public final class LauncherSettingsActivity extends Activity {
             @Override public void onStartTrackingTouch(SeekBar seekBar) { }
             @Override public void onStopTrackingTouch(SeekBar seekBar) { }
         });
-        previewContent.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> updatePreview.run());
+        verticalOffsetBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {\n            @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) { updatePreview.run(); }\n            @Override public void onStartTrackingTouch(SeekBar seekBar) { }\n            @Override public void onStopTrackingTouch(SeekBar seekBar) { }\n        });\n        previewContent.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> updatePreview.run());
         updatePreview.run();
         new AlertDialog.Builder(this)
                 .setTitle(R.string.screen_area_title)
@@ -321,12 +322,12 @@ public final class LauncherSettingsActivity extends Activity {
                 .setPositiveButton(R.string.screen_area_apply, (dialog, which) -> {
                     ScreenArea.stage(choices,
                             ScreenArea.MIN_SIZE_PERCENT + sizeBar.getProgress(),
-                            ScreenArea.MIN_OFFSET_PERCENT + offsetBar.getProgress());
+                            ScreenArea.MIN_OFFSET_PERCENT + offsetBar.getProgress(),\n                            ScreenArea.MIN_VERTICAL_OFFSET_PERCENT + verticalOffsetBar.getProgress());
                     changed();
                     refresh();
                 })
                 .setNeutralButton(R.string.screen_area_reset, (dialog, which) -> {
-                    ScreenArea.stage(choices, ScreenArea.DEFAULT_SIZE_PERCENT, ScreenArea.DEFAULT_OFFSET_PERCENT);
+                    ScreenArea.stage(choices, ScreenArea.DEFAULT_SIZE_PERCENT, ScreenArea.DEFAULT_OFFSET_PERCENT, ScreenArea.DEFAULT_VERTICAL_OFFSET_PERCENT);
                     changed();
                     refresh();
                 })
@@ -473,12 +474,12 @@ public final class LauncherSettingsActivity extends Activity {
                         : getString(R.string.wallpaper_theme_default)));
         openOnStartChoice.setText(getString(R.string.open_on_start_state, openOnStartLabel()));
         int screenSize = ScreenArea.sizePercent(choices);
-        int screenOffset = ScreenArea.offsetPercent(choices);
+        int screenOffset = ScreenArea.offsetPercent(choices);\n        int screenVerticalOffset = ScreenArea.verticalOffsetPercent(choices);
         screenAreaChoice.setText(getString(R.string.screen_area_row_label));
-        screenAreaChoice.setContentDescription(getString(R.string.screen_area_state, screenSize, screenOffset));
+        screenAreaChoice.setContentDescription(getString(R.string.screen_area_state, screenSize, screenOffset)\n                + " · " + getString(R.string.screen_area_vertical_offset_value, screenVerticalOffset));
         screenAreaHint.setText(getString(R.string.screen_area_hint_state, screenSize, screenOffset));
         screenAreaChoice.setSelected(screenSize != ScreenArea.DEFAULT_SIZE_PERCENT
-                || screenOffset != ScreenArea.DEFAULT_OFFSET_PERCENT);
+                || screenOffset != ScreenArea.DEFAULT_OFFSET_PERCENT\n                || screenVerticalOffset != ScreenArea.DEFAULT_VERTICAL_OFFSET_PERCENT);
         followThemeChoice.setSelected(!hasOnTvChoices());
     }
 
@@ -487,7 +488,7 @@ public final class LauncherSettingsActivity extends Activity {
                 || choices.contains("animations") || choices.contains("advanced_effects")
                 || choices.contains(Config.WALLPAPER_CHOICE_KEY) || choices.contains(Config.DOCK_OPACITY_KEY)
                 || choices.contains(Config.CLOCK_FORMAT_KEY) || choices.contains(OpenOnStart.KEY)
-                || choices.contains(ScreenArea.SIZE_KEY) || choices.contains(ScreenArea.OFFSET_X_KEY);
+                || choices.contains(ScreenArea.SIZE_KEY) || choices.contains(ScreenArea.OFFSET_X_KEY)\n                || choices.contains(ScreenArea.OFFSET_Y_KEY);
     }
 
     private void open(Intent intent) {
