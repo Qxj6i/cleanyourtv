@@ -80,9 +80,15 @@ jobs:
           # Termux terminal selection can accidentally include visual whitespace or prompt punctuation.
           # Keep only the Base64 alphabet, then validate the decoded PKCS12 with keytool below.
           encoded_key=$(printf '%s' "$HAIER_ONE_KEYSTORE_BASE64" | tr -cd 'A-Za-z0-9+/=')
-          if [ "$(( ${#encoded_key} % 4 ))" -ne 0 ]; then
-            echo "::error::The signing secret is truncated or has an invalid Base64 length. Re-copy the complete one-line .base64 file."
+          # Base64 padding is optional in some encoders; restore padding only when the payload length permits it.
+          remainder=$(( ${#encoded_key} % 4 ))
+          if [ "$remainder" -eq 1 ]; then
+            echo "::error::The signing secret is incomplete (invalid Base64 length). Copy the entire .base64 file again."
             exit 1
+          elif [ "$remainder" -eq 2 ]; then
+            encoded_key="${encoded_key}=="
+          elif [ "$remainder" -eq 3 ]; then
+            encoded_key="${encoded_key}="
           fi
           keyfile="$RUNNER_TEMP/haier-one-signing-check.p12"
           printf '%s' "$encoded_key" | base64 --decode > "$keyfile"
