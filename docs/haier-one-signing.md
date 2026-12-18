@@ -52,26 +52,42 @@ After configuration, the release metadata file in each push artifact reports the
 Losing the keystore or either password can permanently prevent updates over the installed HAIER ONE package. Keep an offline backup in a place controlled by the device owner. Do not rotate the key for an installed package; a deliberate package replacement would require a separately planned migration and backup.
 
 
-## Phone-only key creation (Termux)
+## Phone-only signing setup and recovery (Termux)
 
-The owner can create the persistent key from an Android phone; a PC is not inherently required if Termux and its Java package are available. Keep the keystore in Termux's private home, not shared storage.
+The current owner-managed key created for this project is expected at:
+
+- PKCS12 keystore: `$HOME/.haier-one-keys/haier-one-release.p12`
+- Base64 copy: `$HOME/.haier-one-keys/haier-one-release.base64`
+- Alias: `haier-one`
+
+**Do not generate a new key or overwrite either file.** First verify that the existing PKCS12 file is readable by OpenSSL:
 
 ```sh
-pkg update
-pkg install openjdk-21
-mkdir -p "$HOME/.haier-one-keys"
-chmod 700 "$HOME/.haier-one-keys"
-keytool -genkeypair -v \
-  -keystore "$HOME/.haier-one-keys/haier-one-release.jks" \
-  -alias haier-one -keyalg RSA -keysize 2048 -validity 10000
-chmod 600 "$HOME/.haier-one-keys/haier-one-release.jks"
-base64 -w 0 "$HOME/.haier-one-keys/haier-one-release.jks" > "$HOME/.haier-one-keys/keystore.base64"
+openssl pkcs12 -info -in "$HOME/.haier-one-keys/haier-one-release.p12" -noout
 ```
 
-Use the password prompts interactively; do not put passwords in shell command history. Keep two secure backups of the original `.jks` file. Never send the keystore, Base64 value, or passwords in a ChatGPT message, issue, commit, or PR.
+Enter the existing keystore password at the prompt; do not put it in the command or send it in chat. Continue only if OpenSSL reports that the MAC is verified and can read the certificate/key bags. If it reports an EOF, malformed ASN.1/PKCS12, or MAC/password error, stop and preserve the original files; do not overwrite the key.
 
-Open the repository in a trusted browser session on the phone. In **Settings → Secrets and variables → Actions**, create the four repository secrets listed above. Paste the Base64 file contents only into `HAIER_ONE_KEYSTORE_BASE64`; enter the two passwords and alias in their matching fields. GitHub does not show secret values again after saving. Do not put any of these values in Variables, workflow YAML, or repository files.
+If the local PKCS12 validates, regenerate the Base64 file directly from that exact keystore:
 
-After saving, push a normal commit to `haier-one/development` (or use a trusted workflow run) and inspect `HAIER-ONE-RELEASE.txt`. The line must say `owner-managed persistent keystore`. Record the certificate SHA-256 fingerprint in a private place and confirm it remains identical on every subsequent release.
+```sh
+base64 -w 0 "$HOME/.haier-one-keys/haier-one-release.p12" > "$HOME/.haier-one-keys/haier-one-release.base64"
+wc -c < "$HOME/.haier-one-keys/haier-one-release.base64"
+```
 
-**Important migration gate:** this repository's current CI artifacts are signed with the runner's temporary debug key because `HAIER_ONE_KEYSTORE_BASE64` was empty in the latest trusted push. Do not install a persistent-key APK over an already-installed HAIER ONE until its installed signing certificate has been compared and a migration path is agreed. Do not uninstall or clear app data merely to get past a signature mismatch.
+The second command prints only the character count, not the secret. To copy the contents manually in Termux:
+
+```sh
+cat "$HOME/.haier-one-keys/haier-one-release.base64"
+```
+
+Long-press the terminal output, choose **Select all**, then **Copy**. In the repository's **Settings → Secrets and variables → Actions**, edit only `HAIER_ONE_KEYSTORE_BASE64`, replace its entire value, and save. Paste the complete single-line contents—not the file name, shell prompt, or command. Never paste the Base64 value or password into ChatGPT, an issue, a commit, or a PR.
+
+Keep the other secrets unchanged unless CI specifically identifies one of them:
+- `HAIER_ONE_STORE_PASSWORD` (or the supported legacy name `HAIER_ONE_KEYSTORE_PASSWORD`): the existing PKCS12 password.
+- `HAIER_ONE_KEY_ALIAS`: `haier-one`.
+- `HAIER_ONE_KEY_PASSWORD`: the private-key password.
+
+A successful trusted push must report `owner-managed persistent keystore` in `HAIER-ONE-RELEASE.txt`. Record the certificate SHA-256 fingerprint privately and confirm it remains identical on every subsequent release.
+
+**Important:** the current CI diagnostic shows the Base64 secret decodes to a 2,609-byte file, but Java reports `java.io.EOFException` while opening it. That means the decoded content is not a complete readable PKCS12 file; it is not evidence that the password is wrong. Validate the local `.p12` with OpenSSL first, then refresh only the Base64 secret from that file. Do not uninstall or clear any app to work around signing problems.
