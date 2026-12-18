@@ -77,8 +77,15 @@ jobs:
           test -n "${HAIER_ONE_KEYSTORE_BASE64:-}" || { echo "::error::Missing HAIER_ONE_KEYSTORE_BASE64"; exit 1; }
           test -n "${HAIER_ONE_STORE_PASSWORD:-}" || { echo "::error::Missing keystore password secret"; exit 1; }
           test -n "${HAIER_ONE_KEY_ALIAS:-}" || { echo "::error::Missing HAIER_ONE_KEY_ALIAS"; exit 1; }
+          # Termux terminal selection can accidentally include visual whitespace or prompt punctuation.
+          # Keep only the Base64 alphabet, then validate the decoded PKCS12 with keytool below.
+          encoded_key=$(printf '%s' "$HAIER_ONE_KEYSTORE_BASE64" | tr -cd 'A-Za-z0-9+/=')
+          if [ "$(( ${#encoded_key} % 4 ))" -ne 0 ]; then
+            echo "::error::The signing secret is truncated or has an invalid Base64 length. Re-copy the complete one-line .base64 file."
+            exit 1
+          fi
           keyfile="$RUNNER_TEMP/haier-one-signing-check.p12"
-          printf '%s' "$HAIER_ONE_KEYSTORE_BASE64" | base64 --decode > "$keyfile"
+          printf '%s' "$encoded_key" | base64 --decode > "$keyfile"
           keytool -list -v -storetype PKCS12 -keystore "$keyfile" -storepass "$HAIER_ONE_STORE_PASSWORD" -alias "$HAIER_ONE_KEY_ALIAS" >/dev/null
           echo "Owner-managed PKCS12 keystore, password and alias validated."
           rm -f "$keyfile"
