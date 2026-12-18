@@ -77,13 +77,20 @@ final class ScreenArea {
     }
 
     static void stage(SharedPreferences preferences, int sizePercent, int offsetPercent) {
+        stage(preferences, sizePercent, offsetPercent, verticalOffsetPercent(preferences));
+    }
+
+    static void stage(SharedPreferences preferences, int sizePercent, int offsetPercent, int verticalOffsetPercent) {
         int previousSize = sizePercent(preferences);
         int previousOffset = offsetPercent(preferences);
+        int previousVerticalOffset = verticalOffsetPercent(preferences);
         preferences.edit()
                 .putInt(PREVIOUS_SIZE_KEY, previousSize)
                 .putInt(PREVIOUS_OFFSET_KEY, previousOffset)
                 .putInt(SIZE_KEY, clampSizePercent(sizePercent))
                 .putInt(OFFSET_X_KEY, clampOffsetPercent(offsetPercent))
+                .putInt(PREVIOUS_OFFSET_Y_KEY, previousVerticalOffset)
+                .putInt(OFFSET_Y_KEY, clampVerticalOffsetPercent(verticalOffsetPercent))
                 .putLong(PENDING_AT_KEY, SystemClock.elapsedRealtime())
                 .putBoolean(PENDING_KEY, true)
                 .apply();
@@ -109,6 +116,7 @@ final class ScreenArea {
                 .remove(PENDING_KEY)
                 .remove(PREVIOUS_SIZE_KEY)
                 .remove(PREVIOUS_OFFSET_KEY)
+                .remove(PREVIOUS_OFFSET_Y_KEY)
                 .remove(PENDING_AT_KEY)
                 .apply();
     }
@@ -121,6 +129,7 @@ final class ScreenArea {
         preferences.edit()
                 .putInt(SIZE_KEY, previousSize)
                 .putInt(OFFSET_X_KEY, previousOffset)
+                .putInt(OFFSET_Y_KEY, previousVerticalOffset)
                 .remove(PENDING_KEY)
                 .remove(PREVIOUS_SIZE_KEY)
                 .remove(PREVIOUS_OFFSET_KEY)
@@ -137,7 +146,9 @@ final class ScreenArea {
     static void apply(View homeRoot, SharedPreferences preferences) {
         if (homeRoot == null || preferences == null) return;
         final int size = sizePercent(preferences);
-        final int offset = offsetPercent(preferences);\n        final int verticalOffset = verticalOffsetPercent(preferences);
+        final int offset = offsetPercent(preferences);
+        final int verticalOffset = verticalOffsetPercent(preferences);
+        final int verticalOffset = verticalOffsetPercent(preferences);
         homeRoot.post(() -> {
             int width = homeRoot.getWidth();
             int height = homeRoot.getHeight();
