@@ -170,6 +170,7 @@
     <string name="screen_area_preview_label">Home preview</string>
     <string name="screen_area_size_value">Home size: %1$d%%</string>
     <string name="screen_area_offset_value">Horizontal position: %1$d%%</string>
+    <string name="screen_area_vertical_offset_value">Vertical position: %1$d%%</string>
     <string name="screen_area_state">Screen area: %1$d%% · X %2$d%%</string>
     <string name="screen_area_apply">Apply</string>
     <string name="screen_area_reset">Reset area</string>
