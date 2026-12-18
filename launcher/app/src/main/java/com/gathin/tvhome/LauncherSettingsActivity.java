@@ -287,11 +287,26 @@ public final class LauncherSettingsActivity extends Activity {
         offsetBar.setProgressBackgroundTintList(ColorStateList.valueOf(getColor(R.color.one_border_subtle)));
         offsetBar.setFocusable(true);
         panel.addView(offsetBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
+        TextView verticalOffsetValue = new TextView(this);
+        verticalOffsetValue.setTextColor(getColor(R.color.one_text_primary));
+        verticalOffsetValue.setTextSize(15);
+        verticalOffsetValue.setPadding(0, dp(8), 0, 0);
+        panel.addView(verticalOffsetValue);
+        SeekBar verticalOffsetBar = new SeekBar(this);
+        verticalOffsetBar.setMax(ScreenArea.MAX_VERTICAL_OFFSET_PERCENT - ScreenArea.MIN_VERTICAL_OFFSET_PERCENT);
+        verticalOffsetBar.setProgress(initialVerticalOffset - ScreenArea.MIN_VERTICAL_OFFSET_PERCENT);
+        verticalOffsetBar.setProgressTintList(ColorStateList.valueOf(getColor(R.color.one_accent)));
+        verticalOffsetBar.setThumbTintList(ColorStateList.valueOf(getColor(R.color.one_text_primary)));
+        verticalOffsetBar.setProgressBackgroundTintList(ColorStateList.valueOf(getColor(R.color.one_border_subtle)));
+        verticalOffsetBar.setFocusable(true);
+        panel.addView(verticalOffsetBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
         Runnable updatePreview = () -> {
             int size = ScreenArea.MIN_SIZE_PERCENT + sizeBar.getProgress();
             int offset = ScreenArea.MIN_OFFSET_PERCENT + offsetBar.getProgress();
+            int verticalOffset = ScreenArea.MIN_VERTICAL_OFFSET_PERCENT + verticalOffsetBar.getProgress();
             sizeValue.setText(getString(R.string.screen_area_size_value, size));
             offsetValue.setText(getString(R.string.screen_area_offset_value, offset));
+            verticalOffsetValue.setText(getString(R.string.screen_area_vertical_offset_value, verticalOffset));
             previewContent.post(() -> {
                 int width = previewContent.getWidth();
                 int height = previewContent.getHeight();
@@ -301,7 +316,8 @@ public final class LauncherSettingsActivity extends Activity {
                 previewContent.setPivotY(height / 2f);
                 previewContent.setScaleX(scale);
                 previewContent.setScaleY(scale);
-                previewContent.setTranslationX(ScreenArea.horizontalOffsetPx(width, size, offset));\n                previewContent.setTranslationY(ScreenArea.verticalOffsetPx(height, size, verticalOffset));
+                previewContent.setTranslationX(ScreenArea.horizontalOffsetPx(width, size, offset));
+                previewContent.setTranslationY(ScreenArea.verticalOffsetPx(height, size, verticalOffset));
             });
         };
         sizeBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -314,7 +330,12 @@ public final class LauncherSettingsActivity extends Activity {
             @Override public void onStartTrackingTouch(SeekBar seekBar) { }
             @Override public void onStopTrackingTouch(SeekBar seekBar) { }
         });
-        verticalOffsetBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {\n            @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) { updatePreview.run(); }\n            @Override public void onStartTrackingTouch(SeekBar seekBar) { }\n            @Override public void onStopTrackingTouch(SeekBar seekBar) { }\n        });\n        previewContent.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> updatePreview.run());
+        verticalOffsetBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) { updatePreview.run(); }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) { }
+            @Override public void onStopTrackingTouch(SeekBar seekBar) { }
+        });
+        previewContent.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> updatePreview.run());
         updatePreview.run();
         new AlertDialog.Builder(this)
                 .setTitle(R.string.screen_area_title)
@@ -322,7 +343,8 @@ public final class LauncherSettingsActivity extends Activity {
                 .setPositiveButton(R.string.screen_area_apply, (dialog, which) -> {
                     ScreenArea.stage(choices,
                             ScreenArea.MIN_SIZE_PERCENT + sizeBar.getProgress(),
-                            ScreenArea.MIN_OFFSET_PERCENT + offsetBar.getProgress(),\n                            ScreenArea.MIN_VERTICAL_OFFSET_PERCENT + verticalOffsetBar.getProgress());
+                            ScreenArea.MIN_OFFSET_PERCENT + offsetBar.getProgress(),
+                            ScreenArea.MIN_VERTICAL_OFFSET_PERCENT + verticalOffsetBar.getProgress());
                     changed();
                     refresh();
                 })
@@ -474,12 +496,15 @@ public final class LauncherSettingsActivity extends Activity {
                         : getString(R.string.wallpaper_theme_default)));
         openOnStartChoice.setText(getString(R.string.open_on_start_state, openOnStartLabel()));
         int screenSize = ScreenArea.sizePercent(choices);
-        int screenOffset = ScreenArea.offsetPercent(choices);\n        int screenVerticalOffset = ScreenArea.verticalOffsetPercent(choices);
+        int screenOffset = ScreenArea.offsetPercent(choices);
+        int screenVerticalOffset = ScreenArea.verticalOffsetPercent(choices);
         screenAreaChoice.setText(getString(R.string.screen_area_row_label));
-        screenAreaChoice.setContentDescription(getString(R.string.screen_area_state, screenSize, screenOffset)\n                + " · " + getString(R.string.screen_area_vertical_offset_value, screenVerticalOffset));
+        screenAreaChoice.setContentDescription(getString(R.string.screen_area_state, screenSize, screenOffset)
+                + " · " + getString(R.string.screen_area_vertical_offset_value, screenVerticalOffset));
         screenAreaHint.setText(getString(R.string.screen_area_hint_state, screenSize, screenOffset));
         screenAreaChoice.setSelected(screenSize != ScreenArea.DEFAULT_SIZE_PERCENT
-                || screenOffset != ScreenArea.DEFAULT_OFFSET_PERCENT\n                || screenVerticalOffset != ScreenArea.DEFAULT_VERTICAL_OFFSET_PERCENT);
+                || screenOffset != ScreenArea.DEFAULT_OFFSET_PERCENT
+                || screenVerticalOffset != ScreenArea.DEFAULT_VERTICAL_OFFSET_PERCENT);
         followThemeChoice.setSelected(!hasOnTvChoices());
     }
 
@@ -488,7 +513,8 @@ public final class LauncherSettingsActivity extends Activity {
                 || choices.contains("animations") || choices.contains("advanced_effects")
                 || choices.contains(Config.WALLPAPER_CHOICE_KEY) || choices.contains(Config.DOCK_OPACITY_KEY)
                 || choices.contains(Config.CLOCK_FORMAT_KEY) || choices.contains(OpenOnStart.KEY)
-                || choices.contains(ScreenArea.SIZE_KEY) || choices.contains(ScreenArea.OFFSET_X_KEY)\n                || choices.contains(ScreenArea.OFFSET_Y_KEY);
+                || choices.contains(ScreenArea.SIZE_KEY) || choices.contains(ScreenArea.OFFSET_X_KEY)
+                || choices.contains(ScreenArea.OFFSET_Y_KEY);
     }
 
     private void open(Intent intent) {
