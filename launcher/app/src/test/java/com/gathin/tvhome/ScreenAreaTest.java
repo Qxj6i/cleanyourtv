@@ -34,6 +34,22 @@ public class ScreenAreaTest {
     }
 
     @Test
+    public void verticalOffsetUsesOnlyTheAvailableBlackMargin() {
+        assertEquals(-216f, ScreenArea.verticalOffsetPx(1080, 60, -100), 0.001f);
+        assertEquals(108f, ScreenArea.verticalOffsetPx(1080, 60, 50), 0.001f);
+    }
+
+    @Test
+    public void fullSizeHasNoRoomForVerticalOffset() {
+        assertEquals(0f, ScreenArea.verticalOffsetPx(1080, 100, 100), 0.001f);
+    }
+
+    @Test
+    public void verticalOffsetIsClamped() {
+        assertEquals(216f, ScreenArea.verticalOffsetPx(1080, 60, 150), 0.001f);
+    }
+
+    @Test
     public void confirmationWindowStartsAtTwentySeconds() {
         assertEquals(20_000L, ScreenArea.remainingConfirmationMs(1_000L, 1_000L));
     }
