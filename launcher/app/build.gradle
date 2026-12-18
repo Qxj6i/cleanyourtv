@@ -22,7 +22,7 @@ if (haierOneHasAnySigningValue && !haierOneUsePersistentSigning) {
 def haierOneKeystoreFile = null
 if (haierOneUsePersistentSigning) {
     haierOneKeystoreFile = new File(System.getProperty('java.io.tmpdir'), 'haier-one-release.jks')
-    haierOneKeystoreFile.bytes = java.util.Base64.getDecoder().decode(haierOneStoreBase64.replaceAll('\\s', ''))
+    haierOneKeystoreFile.bytes = java.util.Base64.getDecoder().decode(haierOneStoreBase64.replaceAll('[^A-Za-z0-9+/=]', ''))
 }
 
 android {
