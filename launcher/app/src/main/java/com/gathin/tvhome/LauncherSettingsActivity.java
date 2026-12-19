@@ -358,6 +358,23 @@ public final class LauncherSettingsActivity extends Activity {
         });
         previewContent.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> updatePreview.run());
         updatePreview.run();
+        TextView centerButton = new TextView(this);
+        centerButton.setText(R.string.screen_area_center);
+        centerButton.setTextColor(getColor(R.color.one_text_primary));
+        centerButton.setTextSize(14);
+        centerButton.setGravity(android.view.Gravity.CENTER);
+        centerButton.setFocusable(true);
+        centerButton.setClickable(true);
+        centerButton.setBackgroundResource(R.drawable.settings_choice_bg);
+        LinearLayout.LayoutParams centerParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(40));
+        centerParams.topMargin = dp(6);
+        panel.addView(centerButton, centerParams);
+        centerButton.setOnClickListener(v -> {
+            offsetBar.setProgress(-ScreenArea.MIN_OFFSET_PERCENT);
+            verticalOffsetBar.setProgress(-ScreenArea.MIN_VERTICAL_OFFSET_PERCENT);
+            updatePreview.run();
+        });
         new AlertDialog.Builder(this)
                 .setTitle(R.string.screen_area_title)
                 .setView(panel)
