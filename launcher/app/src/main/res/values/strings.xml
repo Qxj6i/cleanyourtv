@@ -223,7 +223,7 @@
     <string name="intelligence_unavailable">The system restricts these readings. No settings were changed.</string>
     <string name="screen_area_inches_value">Approx. %1$.1f in</string>
     <string name="theme_studio">Theme &amp; Layout Studio</string>
-    <string name="theme_studio_summary">%1$s · Glass %2$d%% · Icons %3$d%%</string>
+    <string name="theme_studio_summary">%1$s · Glass %2$d%% · Icons %3$d%% · %4$d columns</string>
     <string name="theme_background">Home background</string>
     <string name="theme_background_theme">Follow current theme</string>
     <string name="theme_background_oled">Pure black OLED</string>
@@ -235,4 +235,5 @@
     <string name="theme_font_naskh">Naskh-style Arabic</string>
     <string name="theme_show_clock">Show clock and date</string>
     <string name="theme_show_greeting">Show greeting</string>
+    <string name="theme_columns">Apps per row</string>
 </resources>
