@@ -538,7 +538,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         String arabicFont = screenAreaPrefs.getString(Config.ARABIC_FONT_KEY, "system");
         if ("naskh".equals(arabicFont)) {
-            applyArabicTypeface(root, Typeface.create("serif", Typeface.NORMAL));
+            Typeface naskh = Typeface.create("serif", Typeface.NORMAL);
+            root.post(() -> applyArabicTypeface(root, naskh));
         }
         // root fills the window with an opaque colour (Config keeps background_color opaque), so the window's own
         // black under it is a second full-screen fill on every frame for nothing. The starting window still uses
