@@ -142,7 +142,7 @@ final class SettingsBackup {
             case ScreenArea.OFFSET_Y_KEY:
                 return integerIn(value, ScreenArea.MIN_OFFSET_PERCENT, ScreenArea.MAX_OFFSET_PERCENT);
             case Config.BACKGROUND_STYLE_KEY:
-                return value instanceof String && ("oled".equals(value) || "glass".equals(value));
+                return value instanceof String && ("theme".equals(value) || "oled".equals(value) || "glass".equals(value));
             case Config.GLASS_OPACITY_KEY:
                 return integerIn(value, 20, 100);
             case Config.ICON_SCALE_KEY:
