@@ -62,6 +62,16 @@ final class ScreenArea {
         return freeMargin * clampVerticalOffsetPercent(offsetPercent) / 100f;
     }
 
+    /** Approximate diagonal of the launcher frame on a 55-inch 16:9 panel. */
+    static float diagonalInches(int percent) {
+        return 55f * clampSizePercent(percent) / 100f;
+    }
+
+    /** Converts a requested diagonal to the nearest supported whole-percent scale. */
+    static int percentForInches(int inches) {
+        return clampSizePercent(Math.round(inches * 100f / 55f));
+    }
+
     static float scaleForPercent(int percent) {
         return clampSizePercent(percent) / 100f;
     }
