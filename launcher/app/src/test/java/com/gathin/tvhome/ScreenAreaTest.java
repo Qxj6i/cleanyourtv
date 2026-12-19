@@ -50,6 +50,21 @@ public class ScreenAreaTest {
     }
 
     @Test
+    public void realWorldDiagonalPresetsMapToExpectedPercentages() {
+        assertEquals(49, ScreenArea.percentForInches(27));
+        assertEquals(58, ScreenArea.percentForInches(32));
+        assertEquals(73, ScreenArea.percentForInches(40));
+        assertEquals(78, ScreenArea.percentForInches(43));
+        assertEquals(100, ScreenArea.percentForInches(55));
+    }
+
+    @Test
+    public void diagonalScalesProportionallyToTheFiftyFiveInchPanel() {
+        assertEquals(31.9f, ScreenArea.diagonalInches(58), 0.01f);
+        assertEquals(55f, ScreenArea.diagonalInches(100), 0.01f);
+    }
+
+    @Test
     public void confirmationWindowStartsAtTwentySeconds() {
         assertEquals(20_000L, ScreenArea.remainingConfirmationMs(1_000L, 1_000L));
     }
