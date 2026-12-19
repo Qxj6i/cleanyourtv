@@ -453,13 +453,12 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         View icon = v.findViewById(R.id.icon);
         FrameLayout.LayoutParams iconLp = (FrameLayout.LayoutParams) icon.getLayoutParams();
         float tileScale = Math.min(1f, (float) h / (DESIGN_H_DP * density));
-        float userScale = iconScalePercent / 100f;
         if (uniformTiles) {
             // tvOS-style tile: scale the mark only; the card geometry and grid spacing remain unchanged.
-            iconLp.width = iconLp.height = Math.round(h * ICON_SHARE * userScale);
+            iconLp.width = iconLp.height = scaledIconSizePx(Math.round(h * ICON_SHARE), iconScalePercent);
             iconLp.bottomMargin = 0;
         } else {
-            iconLp.width = iconLp.height = Math.round(48f * density * tileScale * userScale);
+            iconLp.width = iconLp.height = scaledIconSizePx(Math.round(48f * density * tileScale), iconScalePercent);
             iconLp.bottomMargin = Math.round(14f * density * tileScale);
             if (h < Math.round(DESIGN_H_DP * density)) {
                 View label = v.findViewById(R.id.label);
