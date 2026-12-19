@@ -116,6 +116,11 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         return Math.max(Math.round(80 * density), Math.min(design, fit));
     }
 
+    static int scaledTileWidthPx(int widthPx, int scalePercent) {
+        int bounded = Math.max(80, Math.min(120, scalePercent));
+        return Math.max(1, Math.round(widthPx * bounded / 100f));
+    }
+
     static int tileHeightPx(int tileWidthPx) {
         return Math.round(tileWidthPx * DESIGN_H_DP / DESIGN_W_DP);
     }
@@ -175,6 +180,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     static final float MIN_HEIGHT_FIT = 0.85f;
 
     private final Context ctx;
+    private final int iconScalePercent;
     private final int rowsBelowDock;
     private final boolean dockTitle;
     /** The owner's saved order (reorder button, Order): key -> rank. Empty when there is none or it no longer applies. */
@@ -227,6 +233,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     AppAdapter(Context ctx, TileListener listener, int dockSize, Config cfg) {
         this.ctx = ctx;
+        this.iconScalePercent = Math.max(80, Math.min(120, ctx.getSharedPreferences(
+                Config.SETTINGS_NAME, Context.MODE_PRIVATE).getInt(Config.ICON_SCALE_KEY, 100)));
         this.listener = listener;
         this.dockSize = dockSize;
         this.favourites = cfg.dockApps;
@@ -420,7 +428,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         float density = parent.getResources().getDisplayMetrics().density;
         int width = parent.getWidth() > 0 ? parent.getWidth() : parent.getMeasuredWidth();
         int inner = width - parent.getPaddingLeft() - parent.getPaddingRight();
-        int w = tileWidthPx(inner, parent.getHeight(), dockSize, rowsBelowDock, dockTitle, dockRow, density), h = tileHeightPx(w);
+        int baseWidth = tileWidthPx(inner, parent.getHeight(), dockSize, rowsBelowDock, dockTitle, dockRow, density);
+        int w = scaledTileWidthPx(baseWidth, iconScalePercent), h = tileHeightPx(w);
         View card = v.findViewById(R.id.card);
         ViewGroup.LayoutParams cardLp = card.getLayoutParams();
         cardLp.width = w;
@@ -981,6 +990,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                     view.setTranslationZ(0f);
                     banner.setScaleX(1f);
                     banner.setScaleY(1f);
+                    banner.setTranslationX(0f);
+                    banner.setTranslationY(0f);
                     name.setAlpha(focused ? 1f : restNameAlpha);
                     name.setTranslationY(0f);
                 } else if (reducedMotion) {
@@ -1006,10 +1017,13 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                                     ? new OvershootInterpolator(advancedEffects ? 0.7f : 1.6f)
                                     : new DecelerateInterpolator(1.5f))
                             .withLayer().start();
-                    if (advancedEffects) {
-                        banner.animate().scaleX(focused ? 1.035f : 1f).scaleY(focused ? 1.035f : 1f)
-                                .setDuration(Motion.ADVANCED_BANNER_MS).start();
-                    }
+                    // Tiny artwork parallax adds depth without allocating layers or bitmaps.
+                    banner.animate().translationX(focused ? -1.5f * density : 0f)
+                            .translationY(focused ? -density : 0f)
+                            .scaleX(focused && advancedEffects ? 1.035f : 1f)
+                            .scaleY(focused && advancedEffects ? 1.035f : 1f)
+                            .setDuration(focused ? Motion.ADVANCED_BANNER_MS : Motion.FOCUS_EXIT_MS)
+                            .setInterpolator(new DecelerateInterpolator(1.3f)).start();
                     name.animate().alpha(focused ? 1f : restNameAlpha)
                             .translationY(focused ? density * 4f : -density * 6f)
                             .setDuration(Motion.FOCUS_LABEL_MS).start();
