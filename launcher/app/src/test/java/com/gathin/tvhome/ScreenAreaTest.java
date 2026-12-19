@@ -40,6 +40,23 @@ public class ScreenAreaTest {
     }
 
     @Test
+    public void horizontalExtremePlacesEdgeAtZeroMarginWithoutCrossing() {
+        float halfFreeMargin = (1920f - 1920f * ScreenArea.scaleForPercent(60)) / 2f;
+        float leftMarginAtLeftEdge = halfFreeMargin
+                + ScreenArea.horizontalOffsetPx(1920, 60, -100);
+        float rightMarginAtLeftEdge = halfFreeMargin
+                - ScreenArea.horizontalOffsetPx(1920, 60, -100);
+        assertEquals(0f, leftMarginAtLeftEdge, 0.001f);
+        org.junit.Assert.assertTrue(rightMarginAtLeftEdge >= 0f);
+        float leftMarginAtRightEdge = halfFreeMargin
+                + ScreenArea.horizontalOffsetPx(1920, 60, 100);
+        float rightMarginAtRightEdge = halfFreeMargin
+                - ScreenArea.horizontalOffsetPx(1920, 60, 100);
+        assertEquals(0f, rightMarginAtRightEdge, 0.001f);
+        org.junit.Assert.assertTrue(leftMarginAtRightEdge >= 0f);
+    }
+
+    @Test
     public void fullSizeHasNoRoomForVerticalOffset() {
         assertEquals(0f, ScreenArea.verticalOffsetPx(1080, 100, 100), 0.001f);
     }
