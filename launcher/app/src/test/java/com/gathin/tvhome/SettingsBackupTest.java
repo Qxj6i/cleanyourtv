@@ -3,6 +3,7 @@ package com.gathin.tvhome;
 import org.junit.Test;
 
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 public class SettingsBackupTest {
@@ -29,6 +30,11 @@ public class SettingsBackupTest {
         assertFalse(SettingsBackup.validValue(Config.ICON_SCALE_KEY, 121));
         assertTrue(SettingsBackup.validValue(Config.ARABIC_FONT_KEY, "naskh"));
         assertTrue(SettingsBackup.validValue(Config.SHOW_CLOCK_KEY, false));
+        assertTrue(SettingsBackup.validValue(Config.SHOW_GREETING_KEY, true));
+        assertTrue(SettingsBackup.validValue(Config.BACKGROUND_STYLE_KEY, "theme"));
+        assertEquals(48, AppAdapter.scaledIconSizePx(48, 100));
+        assertEquals(58, AppAdapter.scaledIconSizePx(48, 120));
+        assertEquals(38, AppAdapter.scaledIconSizePx(48, 80));
     }
 
     @Test
