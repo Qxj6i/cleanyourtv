@@ -17,6 +17,9 @@ import android.widget.TextView;
 import android.widget.LinearLayout;
 import android.widget.FrameLayout;
 import android.widget.SeekBar;
+import android.widget.CheckBox;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.Toast;
 
 import java.io.File;
@@ -40,6 +43,7 @@ public final class LauncherSettingsActivity extends Activity {
     private static final String[] CLOCK_FORMATS = {"system", "12", "24"};
     private final TextView[] clockChoices = new TextView[CLOCK_FORMATS.length];
     private TextView wallpaperChoice;
+    private TextView themeStudioChoice;
     private TextView screenAreaChoice;
     private TextView screenAreaHint;
     private TextView animationsChoice;
@@ -135,6 +139,8 @@ public final class LauncherSettingsActivity extends Activity {
         }
         wallpaperChoice = findViewById(R.id.wallpaperChoice);
         wallpaperChoice.setOnClickListener(v -> showWallpaperPicker());
+        themeStudioChoice = findViewById(R.id.themeStudioChoice);
+        themeStudioChoice.setOnClickListener(v -> showThemeStudio());
         animationsChoice = findViewById(R.id.animationsChoice);
         animationsChoice.setOnClickListener(v -> {
             animations = !animations;
@@ -168,6 +174,9 @@ public final class LauncherSettingsActivity extends Activity {
             choices.edit().remove("columns").remove(Config.ROWS_BELOW_DOCK_KEY).remove("animations")
                     .remove("advanced_effects").remove(Config.WALLPAPER_CHOICE_KEY)
                     .remove(Config.DOCK_OPACITY_KEY).remove(Config.CLOCK_FORMAT_KEY).remove(OpenOnStart.KEY)
+                    .remove(Config.BACKGROUND_STYLE_KEY).remove(Config.GLASS_OPACITY_KEY)
+                    .remove(Config.ICON_SCALE_KEY).remove(Config.ARABIC_FONT_KEY)
+                    .remove(Config.SHOW_CLOCK_KEY).remove(Config.SHOW_GREETING_KEY)
                     .remove(ScreenArea.SIZE_KEY).remove(ScreenArea.OFFSET_X_KEY).remove(ScreenArea.OFFSET_Y_KEY).commit();
             Config current = Config.load(this);
             columns = current.columns;
@@ -420,7 +429,8 @@ public final class LauncherSettingsActivity extends Activity {
                         choices.edit().putString(Config.WALLPAPER_CHOICE_KEY, "none").apply();
                     } else {
                         choices.edit().putString(Config.WALLPAPER_CHOICE_KEY,
-                                images.get(which).getName()).apply();
+                                images.get(which).getName())
+                                .putString(Config.BACKGROUND_STYLE_KEY, "theme").apply();
                     }
                     changed();
                     Toast.makeText(this, R.string.wallpaper_applied, Toast.LENGTH_SHORT).show();
@@ -532,6 +542,14 @@ public final class LauncherSettingsActivity extends Activity {
                 "none".equals(wallpaperCurrent) ? getString(R.string.wallpaper_none)
                         : wallpaperCurrent != null ? wallpaperCurrent
                         : getString(R.string.wallpaper_theme_default)));
+        String backgroundStyle = choices.getString(Config.BACKGROUND_STYLE_KEY, "theme");
+        int glassOpacity = choices.getInt(Config.GLASS_OPACITY_KEY, 88);
+        int iconScale = choices.getInt(Config.ICON_SCALE_KEY, 100);
+        themeStudioChoice.setText(getString(R.string.theme_studio_summary,
+                getString("glass".equals(backgroundStyle) ? R.string.theme_background_glass
+                        : "oled".equals(backgroundStyle) ? R.string.theme_background_oled
+                        : R.string.theme_background_theme),
+                glassOpacity, iconScale));
         openOnStartChoice.setText(getString(R.string.open_on_start_state, openOnStartLabel()));
         int screenSize = ScreenArea.sizePercent(choices);
         int screenOffset = ScreenArea.offsetPercent(choices);
@@ -551,6 +569,9 @@ public final class LauncherSettingsActivity extends Activity {
                 || choices.contains("animations") || choices.contains("advanced_effects")
                 || choices.contains(Config.WALLPAPER_CHOICE_KEY) || choices.contains(Config.DOCK_OPACITY_KEY)
                 || choices.contains(Config.CLOCK_FORMAT_KEY) || choices.contains(OpenOnStart.KEY)
+                || choices.contains(Config.BACKGROUND_STYLE_KEY) || choices.contains(Config.GLASS_OPACITY_KEY)
+                || choices.contains(Config.ICON_SCALE_KEY) || choices.contains(Config.ARABIC_FONT_KEY)
+                || choices.contains(Config.SHOW_CLOCK_KEY) || choices.contains(Config.SHOW_GREETING_KEY)
                 || choices.contains(ScreenArea.SIZE_KEY) || choices.contains(ScreenArea.OFFSET_X_KEY)
                 || choices.contains(ScreenArea.OFFSET_Y_KEY);
     }
