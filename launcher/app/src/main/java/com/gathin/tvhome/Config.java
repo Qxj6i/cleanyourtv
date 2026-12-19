@@ -740,7 +740,7 @@ final class Config {
             wallpaperEnabled = !chosen.isEmpty();
         }
         // Built-in studio backgrounds are deterministic and intentionally suppress theme wallpapers.
-        String backgroundStyle = choices.getString(BACKGROUND_STYLE_KEY, "oled");
+        String backgroundStyle = choices.getString(BACKGROUND_STYLE_KEY, "theme");
         if ("oled".equals(backgroundStyle) || "glass".equals(backgroundStyle)) {
             wallpaperEnabled = false;
             wallpaper = null;
