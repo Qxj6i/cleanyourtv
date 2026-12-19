@@ -222,4 +222,17 @@
     <string name="backup_failed">The backup could not be read or saved.</string>
     <string name="intelligence_unavailable">The system restricts these readings. No settings were changed.</string>
     <string name="screen_area_inches_value">Approx. %1$.1f in</string>
+    <string name="theme_studio">Theme &amp; Layout Studio</string>
+    <string name="theme_studio_summary">%1$s · Glass %2$d%% · Icons %3$d%%</string>
+    <string name="theme_background">Home background</string>
+    <string name="theme_background_theme">Follow current theme</string>
+    <string name="theme_background_oled">Pure black OLED</string>
+    <string name="theme_background_glass">Built-in glass gradient</string>
+    <string name="theme_glass_opacity_value">Glass opacity: %1$d%%</string>
+    <string name="theme_icon_size_value">App icon and tile size: %1$d%%</string>
+    <string name="theme_arabic_font">Arabic typeface</string>
+    <string name="theme_font_system">System Arabic</string>
+    <string name="theme_font_naskh">Naskh-style Arabic</string>
+    <string name="theme_show_clock">Show clock and date</string>
+    <string name="theme_show_greeting">Show greeting</string>
 </resources>
