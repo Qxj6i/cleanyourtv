@@ -27,12 +27,19 @@ final class SettingsBackup {
             Config.ROWS_BELOW_DOCK_KEY,
             Config.DOCK_OPACITY_KEY,
             Config.CLOCK_FORMAT_KEY,
+            Config.BACKGROUND_STYLE_KEY,
+            Config.GLASS_OPACITY_KEY,
+            Config.ICON_SCALE_KEY,
+            Config.ARABIC_FONT_KEY,
+            Config.SHOW_CLOCK_KEY,
+            Config.SHOW_GREETING_KEY,
             "animations",
             "advanced_effects",
             Config.WALLPAPER_CHOICE_KEY,
             OpenOnStart.KEY,
             ScreenArea.SIZE_KEY,
-            ScreenArea.OFFSET_X_KEY
+            ScreenArea.OFFSET_X_KEY,
+            ScreenArea.OFFSET_Y_KEY
     ));
 
     private SettingsBackup() { }
@@ -52,8 +59,11 @@ final class SettingsBackup {
         settings.put("advanced_effects", advanced instanceof Boolean ? advanced : config.advancedEffects);
         settings.put(ScreenArea.SIZE_KEY, ScreenArea.sizePercent(preferences));
         settings.put(ScreenArea.OFFSET_X_KEY, ScreenArea.offsetPercent(preferences));
+        settings.put(ScreenArea.OFFSET_Y_KEY, ScreenArea.verticalOffsetPercent(preferences));
 
-        for (String optional : new String[]{Config.WALLPAPER_CHOICE_KEY, OpenOnStart.KEY}) {
+        for (String optional : new String[]{Config.WALLPAPER_CHOICE_KEY, OpenOnStart.KEY,
+                Config.BACKGROUND_STYLE_KEY, Config.GLASS_OPACITY_KEY, Config.ICON_SCALE_KEY,
+                Config.ARABIC_FONT_KEY, Config.SHOW_CLOCK_KEY, Config.SHOW_GREETING_KEY}) {
             Object value = values.get(optional);
             if (validValue(optional, value)) settings.put(optional, value);
         }
@@ -129,7 +139,18 @@ final class SettingsBackup {
             case ScreenArea.SIZE_KEY:
                 return integerIn(value, ScreenArea.MIN_SIZE_PERCENT, ScreenArea.MAX_SIZE_PERCENT);
             case ScreenArea.OFFSET_X_KEY:
+            case ScreenArea.OFFSET_Y_KEY:
                 return integerIn(value, ScreenArea.MIN_OFFSET_PERCENT, ScreenArea.MAX_OFFSET_PERCENT);
+            case Config.BACKGROUND_STYLE_KEY:
+                return value instanceof String && ("oled".equals(value) || "glass".equals(value));
+            case Config.GLASS_OPACITY_KEY:
+                return integerIn(value, 20, 100);
+            case Config.ICON_SCALE_KEY:
+                return integerIn(value, 80, 120);
+            case Config.ARABIC_FONT_KEY:
+                return value instanceof String && ("system".equals(value) || "naskh".equals(value));
+            case Config.SHOW_CLOCK_KEY:
+            case Config.SHOW_GREETING_KEY:
             case "animations":
             case "advanced_effects":
                 return value instanceof Boolean;
