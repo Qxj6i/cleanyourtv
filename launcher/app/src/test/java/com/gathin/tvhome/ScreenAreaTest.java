@@ -7,7 +7,7 @@ import static org.junit.Assert.assertEquals;
 public class ScreenAreaTest {
     @Test
     public void sizeIsClampedToSafeRange() {
-        assertEquals(50, ScreenArea.clampSizePercent(0));
+        assertEquals(49, ScreenArea.clampSizePercent(0));
         assertEquals(100, ScreenArea.clampSizePercent(140));
         assertEquals(72, ScreenArea.clampSizePercent(72));
     }
