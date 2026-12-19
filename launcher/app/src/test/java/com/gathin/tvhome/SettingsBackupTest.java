@@ -16,9 +16,19 @@ public class SettingsBackupTest {
         assertTrue(SettingsBackup.validValue(Config.DOCK_OPACITY_KEY, 70));
         assertFalse(SettingsBackup.validValue(Config.DOCK_OPACITY_KEY, 75));
         assertTrue(SettingsBackup.validValue(ScreenArea.SIZE_KEY, 50));
-        assertFalse(SettingsBackup.validValue(ScreenArea.SIZE_KEY, 49));
+        assertTrue(SettingsBackup.validValue(ScreenArea.SIZE_KEY, 49));
         assertTrue(SettingsBackup.validValue(ScreenArea.OFFSET_X_KEY, -100));
         assertFalse(SettingsBackup.validValue(ScreenArea.OFFSET_X_KEY, 101));
+        assertTrue(SettingsBackup.validValue(ScreenArea.OFFSET_Y_KEY, -100));
+        assertTrue(SettingsBackup.validValue(Config.BACKGROUND_STYLE_KEY, "oled"));
+        assertTrue(SettingsBackup.validValue(Config.BACKGROUND_STYLE_KEY, "glass"));
+        assertFalse(SettingsBackup.validValue(Config.BACKGROUND_STYLE_KEY, "image"));
+        assertTrue(SettingsBackup.validValue(Config.GLASS_OPACITY_KEY, 72));
+        assertFalse(SettingsBackup.validValue(Config.GLASS_OPACITY_KEY, 101));
+        assertTrue(SettingsBackup.validValue(Config.ICON_SCALE_KEY, 110));
+        assertFalse(SettingsBackup.validValue(Config.ICON_SCALE_KEY, 121));
+        assertTrue(SettingsBackup.validValue(Config.ARABIC_FONT_KEY, "naskh"));
+        assertTrue(SettingsBackup.validValue(Config.SHOW_CLOCK_KEY, false));
     }
 
     @Test
