@@ -223,6 +223,138 @@ public final class LauncherSettingsActivity extends Activity {
         for (int i = views.length - 1; i >= 0; i--) row.addView(views[i]);
     }
 
+    private void showThemeStudio() {
+        Config config = Config.load(this);
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(22), dp(8), dp(22), dp(4));
+
+        panel.addView(studioLabel(R.string.theme_background));
+        RadioGroup backgrounds = new RadioGroup(this);
+        backgrounds.setOrientation(RadioGroup.VERTICAL);
+        String savedBackground = choices.getString(Config.BACKGROUND_STYLE_KEY, "theme");
+        String[] backgroundValues = {"theme", "oled", "glass"};
+        int[] backgroundLabels = {R.string.theme_background_theme, R.string.theme_background_oled,
+                R.string.theme_background_glass};
+        int backgroundId = View.generateViewId();
+        for (int i = 0; i < backgroundValues.length; i++) {
+            RadioButton option = new RadioButton(this);
+            option.setId(View.generateViewId());
+            option.setText(backgroundLabels[i]);
+            option.setTextColor(getColor(R.color.one_text_primary));
+            option.setTextSize(15);
+            option.setTag(backgroundValues[i]);
+            backgrounds.addView(option);
+            if (backgroundValues[i].equals(savedBackground)) backgroundId = option.getId();
+        }
+        backgrounds.check(backgroundId);
+        panel.addView(backgrounds);
+
+        int initialOpacity = Math.max(20, Math.min(100,
+                choices.getInt(Config.GLASS_OPACITY_KEY, 88)));
+        TextView opacityLabel = studioLabel(R.string.theme_glass_opacity_value, initialOpacity);
+        panel.addView(opacityLabel);
+        SeekBar opacity = studioSeekBar(80, initialOpacity - 20);
+        panel.addView(opacity);
+        opacity.setOnSeekBarChangeListener(studioValueListener(progress ->
+                opacityLabel.setText(getString(R.string.theme_glass_opacity_value, progress + 20))));
+
+        int initialScale = Math.max(80, Math.min(120,
+                choices.getInt(Config.ICON_SCALE_KEY, 100)));
+        TextView scaleLabel = studioLabel(R.string.theme_icon_size_value, initialScale);
+        panel.addView(scaleLabel);
+        SeekBar scale = studioSeekBar(40, initialScale - 80);
+        panel.addView(scale);
+        scale.setOnSeekBarChangeListener(studioValueListener(progress ->
+                scaleLabel.setText(getString(R.string.theme_icon_size_value, progress + 80))));
+
+        panel.addView(studioLabel(R.string.theme_arabic_font));
+        RadioGroup fonts = new RadioGroup(this);
+        fonts.setOrientation(RadioGroup.VERTICAL);
+        String savedFont = choices.getString(Config.ARABIC_FONT_KEY, "system");
+        String[] fontValues = {"system", "naskh"};
+        int[] fontLabels = {R.string.theme_font_system, R.string.theme_font_naskh};
+        int fontId = View.generateViewId();
+        for (int i = 0; i < fontValues.length; i++) {
+            RadioButton option = new RadioButton(this);
+            option.setId(View.generateViewId());
+            option.setText(fontLabels[i]);
+            option.setTextColor(getColor(R.color.one_text_primary));
+            option.setTextSize(15);
+            option.setTag(fontValues[i]);
+            fonts.addView(option);
+            if (fontValues[i].equals(savedFont)) fontId = option.getId();
+        }
+        fonts.check(fontId);
+        panel.addView(fonts);
+
+        CheckBox showClock = new CheckBox(this);
+        showClock.setText(R.string.theme_show_clock);
+        showClock.setTextColor(getColor(R.color.one_text_primary));
+        showClock.setChecked(choices.getBoolean(Config.SHOW_CLOCK_KEY, true));
+        panel.addView(showClock);
+        CheckBox showGreeting = new CheckBox(this);
+        showGreeting.setText(R.string.theme_show_greeting);
+        showGreeting.setTextColor(getColor(R.color.one_text_primary));
+        showGreeting.setChecked(choices.getBoolean(Config.SHOW_GREETING_KEY, config.showGreeting));
+        panel.addView(showGreeting);
+
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.theme_studio)
+                .setView(panel)
+                .setPositiveButton(R.string.apply, (dialog, which) -> {
+                    RadioButton bg = findViewById(backgrounds.getCheckedRadioButtonId());
+                    RadioButton font = findViewById(fonts.getCheckedRadioButtonId());
+                    if (bg == null || font == null) return;
+                    choices.edit()
+                            .putString(Config.BACKGROUND_STYLE_KEY, String.valueOf(bg.getTag()))
+                            .putInt(Config.GLASS_OPACITY_KEY, opacity.getProgress() + 20)
+                            .putInt(Config.ICON_SCALE_KEY, scale.getProgress() + 80)
+                            .putString(Config.ARABIC_FONT_KEY, String.valueOf(font.getTag()))
+                            .putBoolean(Config.SHOW_CLOCK_KEY, showClock.isChecked())
+                            .putBoolean(Config.SHOW_GREETING_KEY, showGreeting.isChecked())
+                            .apply();
+                    changed();
+                    refresh();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private TextView studioLabel(int resource, Object... args) {
+        TextView label = new TextView(this);
+        label.setText(getString(resource, args));
+        label.setTextColor(getColor(R.color.one_text_primary));
+        label.setTextSize(15);
+        label.setPadding(0, dp(10), 0, dp(3));
+        return label;
+    }
+
+    private SeekBar studioSeekBar(int max, int progress) {
+        SeekBar bar = new SeekBar(this);
+        bar.setMax(max);
+        bar.setProgress(progress);
+        bar.setProgressTintList(ColorStateList.valueOf(getColor(R.color.one_accent)));
+        bar.setThumbTintList(ColorStateList.valueOf(getColor(R.color.one_text_primary)));
+        bar.setProgressBackgroundTintList(ColorStateList.valueOf(getColor(R.color.one_border_subtle)));
+        bar.setFocusable(true);
+        return bar;
+    }
+
+    private interface StudioProgress {
+        void changed(int progress);
+    }
+
+    private SeekBar.OnSeekBarChangeListener studioValueListener(StudioProgress callback) {
+        return new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                callback.changed(progress);
+            }
+            @Override public void onStartTrackingTouch(SeekBar bar) { }
+            @Override public void onStopTrackingTouch(SeekBar bar) { }
+        };
+    }
+
     private void showScreenAreaDialog() {
         int initialSize = ScreenArea.sizePercent(choices);
         int initialOffset = ScreenArea.offsetPercent(choices);
