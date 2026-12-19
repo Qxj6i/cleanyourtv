@@ -30,6 +30,7 @@ import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.Typeface;
 import android.media.tv.TvContract;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
@@ -528,7 +529,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         SharedPreferences screenAreaPrefs = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
         ScreenArea.recoverIfExpired(screenAreaPrefs);
         ScreenArea.apply(root, screenAreaPrefs);
-        root.setBackgroundColor(cfg.backgroundColor);
+        String studioBackground = screenAreaPrefs.getString(Config.BACKGROUND_STYLE_KEY, "theme");
+        if ("glass".equals(studioBackground)) {
+            root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                    new int[]{0xFF172637, 0xFF0B121C, 0xFF030609}));
+        } else {
+            root.setBackgroundColor(cfg.backgroundColor);
+        }
+        String arabicFont = screenAreaPrefs.getString(Config.ARABIC_FONT_KEY, "system");
+        if ("naskh".equals(arabicFont)) {
+            applyArabicTypeface(root, Typeface.create("serif", Typeface.NORMAL));
+        }
         // root fills the window with an opaque colour (Config keeps background_color opaque), so the window's own
         // black under it is a second full-screen fill on every frame for nothing. The starting window still uses
         // the theme's background, so launch looks the same.
@@ -538,6 +549,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         sky.setIntensity(cfg.skyIntensity);
         glass = findViewById(R.id.glass);
         glass.setStyle(cfg.glassStyle);
+        glass.setAlpha(Math.max(20, Math.min(100,
+                screenAreaPrefs.getInt(Config.GLASS_OPACITY_KEY, 88))) / 100f);
         if (festive) glass.setAccent(festival.accentColor());
         ambient = findViewById(R.id.ambient);
         // The glow is one bitmap, so its alpha can be applied while drawing it. Otherwise every frame of
@@ -568,9 +581,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         clockBlock = findViewById(R.id.leftBlock);
         clockRefresh = new ClockRefresh(clockBlock);
         greetingColor = greeting.getCurrentTextColor();
-        if (!cfg.showGreeting) greeting.setVisibility(View.GONE);
+        boolean showClock = screenAreaPrefs.getBoolean(Config.SHOW_CLOCK_KEY, true);
+        if (!showClock) clockBlock.setVisibility(View.GONE);
+        boolean showGreeting = screenAreaPrefs.getBoolean(Config.SHOW_GREETING_KEY, cfg.showGreeting);
+        if (!showGreeting) greeting.setVisibility(View.GONE);
         // Keep the other header layouts as designed: their extra lines change the block's centre.
-        if (!cfg.showGreeting && !cfg.dateBelowClock && !cfg.shamsiDate && !cfg.lunarDate
+        if (!showGreeting && !cfg.dateBelowClock && !cfg.shamsiDate && !cfg.lunarDate
                 && !cfg.topMenu && !getResources().getBoolean(R.bool.rtl_menu_bar)) {
             centerCompactHeader();
         }
@@ -3283,6 +3299,30 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         root.addView(shower, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         shower.play(60, 2200, () -> root.removeView(shower));
+    }
+
+    private static void applyArabicTypeface(View view, Typeface typeface) {
+        if (view instanceof TextView) {
+            CharSequence value = ((TextView) view).getText();
+            if (containsArabic(value)) ((TextView) view).setTypeface(typeface);
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) applyArabicTypeface(group.getChildAt(i), typeface);
+        }
+    }
+
+    private static boolean containsArabic(CharSequence value) {
+        if (value == null) return false;
+        for (int i = 0; i < value.length();) {
+            int codePoint = Character.codePointAt(value, i);
+            Character.UnicodeBlock block = Character.UnicodeBlock.of(codePoint);
+            if (block == Character.UnicodeBlock.ARABIC
+                    || block == Character.UnicodeBlock.ARABIC_PRESENTATION_FORMS_A
+                    || block == Character.UnicodeBlock.ARABIC_PRESENTATION_FORMS_B) return true;
+            i += Character.charCount(codePoint);
+        }
+        return false;
     }
 
     private static int liftTowardsWhite(int argb, float amount) {
