@@ -134,6 +134,14 @@ public class LibraryAppsTest {
         }
     }
 
+    @Test public void factoryAndProductionMenusNeverAppearInTheOwnerCatalogue() {
+        Set<String> excluded = Collections.emptySet();
+        assertTrue(LibraryApps.excludedFromCatalog(excluded, "com.cvte.factorytest"));
+        assertTrue(LibraryApps.excludedFromCatalog(excluded, "org.vendor.factorymenu.activity"));
+        assertFalse(LibraryApps.excludedFromCatalog(excluded, "org.vendor.streaming"));
+        assertTrue(LibraryApps.excludedFromCatalog(excluded, null));
+    }
+
     @Test public void excludedFromCatalogIsExactSetMembershipAndEmptyByDefault() {
         Set<String> excluded = new HashSet<>();
         excluded.add("com.example.factory");

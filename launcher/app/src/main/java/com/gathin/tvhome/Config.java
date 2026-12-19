@@ -45,6 +45,12 @@ final class Config {
     static final String WALLPAPER_CHOICE_KEY = "wallpaper_choice";
     static final String DOCK_OPACITY_KEY = "dock_opacity";
     static final String CLOCK_FORMAT_KEY = "clock_format";
+    static final String BACKGROUND_STYLE_KEY = "background_style";
+    static final String GLASS_OPACITY_KEY = "glass_opacity";
+    static final String ICON_SCALE_KEY = "icon_scale";
+    static final String ARABIC_FONT_KEY = "arabic_font";
+    static final String SHOW_CLOCK_KEY = "show_clock";
+    static final String SHOW_GREETING_KEY = "show_greeting";
     /**
      * Counts the changes made in Launcher settings. Home remembers the count it was built with and rebuilds on
      * resume when it differs, however the settings were left (see MainActivity#onResume).
@@ -732,6 +738,13 @@ final class Config {
             wallpapers.addAll(chosen);
             wallpaper = chosen.isEmpty() ? null : chosen.get(0);
             wallpaperEnabled = !chosen.isEmpty();
+        }
+        // Built-in studio backgrounds are deterministic and intentionally suppress theme wallpapers.
+        String backgroundStyle = choices.getString(BACKGROUND_STYLE_KEY, "theme");
+        if ("oled".equals(backgroundStyle) || "glass".equals(backgroundStyle)) {
+            wallpaperEnabled = false;
+            wallpaper = null;
+            wallpapers.clear();
         }
         // A festive skin comes only from a theme; config.xml has no festival. seasonal_skin names one the same way
         // but launchers before it ignore the key, so a theme can carry it without older ones showing the diya skin.

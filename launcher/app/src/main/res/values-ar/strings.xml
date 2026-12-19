@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">الرئيسية</string>
+    <string name="app_name">HAIER ONE</string>
     <string name="inputs">المدخلات</string>
     <string name="wifi">واي فاي</string>
     <string name="settings">الإعدادات</string>
@@ -26,8 +26,8 @@
     <string name="dream_name">الساعة</string>
     <string name="vpn">VPN</string>
     <string name="vpn_off">VPN متوقف</string>
-    <string name="home_settings">الشاشة الرئيسية الافتراضية</string>
-    <string name="home_settings_help">اختر الشاشة الرئيسية الأصلية لإيقاف استخدام CleanYourTV افتراضيًا، أو اختر CleanYourTV للعودة. يجب أن يكون المشغّل الأصلي مفعّلًا وأن يدعم التلفاز اختيار الشاشة الرئيسية. إذا عُطّل، استخدم برنامج الاستعادة أولًا.</string>
+    <string name="home_settings">تعيين HAIER ONE كشاشة رئيسية</string>
+    <string name="home_settings_help">لجعل HAIER ONE واجهة التلفزيون الأساسية، اختر HAIER ONE من قائمة الشاشات الرئيسية ثم اختر «دائمًا». للرجوع إلى واجهة هاير الأصلية، اخترها من القائمة نفسها. لا تعطّل واجهة هاير الأصلية.</string>
     <string name="input_key_service_description">يفتح قائمة المدخلات عند الضغط على زر المدخلات في جهاز التحكم.</string>
     <string name="home_key_name">زر الرئيسية</string>
     <string name="home_key_description">يجعل زر الرئيسية في جهاز التحكم يفتح هذه الشاشة.</string>
@@ -50,7 +50,7 @@
     <string name="card_state_new">جديدة</string>
     <string name="card_state_new_key">مفتاح جديد</string>
     <string name="card_state_new_label">اسم جديد</string>
-    <string name="launcher_settings">إعدادات المشغّل</string>
+    <string name="launcher_settings">إعدادات HAIER ONE</string>
     <string name="native_settings">إعدادات المُصنّع</string>
     <string name="columns_label">تطبيقات في كل صف</string>
     <string name="dock_opacity_label">عتامة شريط التطبيقات</string>
@@ -101,4 +101,137 @@
     <string name="clock_format_system">النظام</string>
     <string name="clock_format_12">12 ساعة</string>
     <string name="clock_format_24">24 ساعة</string>
+
+    <string name="screen_area_title">مساحة الشاشة النشطة</string>
+    <string name="screen_area_row_label">مساحة الشاشة النشطة</string>
+    <string name="screen_area_hint_state">الحجم الحالي: %1$d%% · الموضع الأفقي: %2$d%%. الواجهة الرئيسية فقط.</string>
+    <string name="screen_area_scope_hint">يؤثر هذا الخيار على واجهة الرئيسية فقط؛ لا يغيّر التطبيقات الأخرى أو قوائم النظام أو تشغيل الفيديو. الهوامش السوداء جزء من الصورة، ولا تطفئ بكسلات LCD ولا تعيد التفاصيل المفقودة.</string>
+    <string name="screen_area_preview_label">معاينة الشاشة الرئيسية</string>
+    <string name="screen_area_size_value">حجم الرئيسية: %1$d%%</string>
+    <string name="screen_area_offset_value">الموضع الأفقي: %1$d%%</string>
+    <string name="screen_area_vertical_offset_value">الموضع العمودي: %1$d%%</string>
+    <string name="screen_area_state">مساحة الشاشة: %1$d%% · س %2$d%%</string>
+    <string name="screen_area_center">توسيط</string>
+    <string name="screen_area_apply">تطبيق</string>
+    <string name="screen_area_reset">إعادة ضبط المساحة</string>
+
+    <string name="screen_area_confirm_title">الإبقاء على مساحة الشاشة؟</string>
+    <string name="screen_area_confirm_message">هل تريد الإبقاء على إطار الرئيسية هذا؟ إذا لم تؤكد خلال %1$d ثانية، ستعود إلى الإعداد السابق.</string>
+    <string name="screen_area_keep">الإبقاء</string>
+    <string name="screen_area_revert">تراجع</string>
+
+    <string name="good_forenoon">أهلاً بك</string>
+    <string name="festival_dussehra_greeting">نتمنى لك يوماً سعيداً</string>
+    <string name="festival_diwali_greeting">نتمنى لك يوماً سعيداً</string>
+    <string name="festival_halloween_greeting">مرحباً بك</string>
+    <string name="date_format_home" translatable="false">@string/date_format</string>
+    <string name="shamsi_month_farvardin">فروردين</string>
+    <string name="shamsi_month_ordibehesht">أرديبهشت</string>
+    <string name="shamsi_month_khordad">خرداد</string>
+    <string name="shamsi_month_tir">تير</string>
+    <string name="shamsi_month_mordad">مرداد</string>
+    <string name="shamsi_month_shahrivar">شهريور</string>
+    <string name="shamsi_month_mehr">مهر</string>
+    <string name="shamsi_month_aban">آبان</string>
+    <string name="shamsi_month_azar">آذر</string>
+    <string name="shamsi_month_dey">دي</string>
+    <string name="shamsi_month_bahman">بهمن</string>
+    <string name="shamsi_month_esfand">اسفند</string>
+    <string name="storage_gb_whole">%1$.0f جيجابايت</string>
+    <string name="storage_gb_decimal">%1$.1f جيجابايت</string>
+    <string name="rows_below_dock_label">صفوف التطبيقات أسفل الشريط</string>
+    <string name="wallpaper_label">الخلفية</string>
+    <string name="wallpaper_state">الخلفية: %1$s</string>
+    <string name="wallpaper_none">بدون خلفية</string>
+    <string name="wallpaper_applied">تم تغيير الخلفية</string>
+    <string name="wallpaper_theme_default">خلفية السمة الافتراضية</string>
+    <string name="quick_picture">الصورة والشاشة</string>
+    <string name="quick_sound">الصوت ومخارج الصوت</string>
+    <string name="settings_section_layout">تخطيط الشاشة الرئيسية</string>
+    <string name="settings_section_display">الصورة والحركة</string>
+    <string name="settings_section_system">نظام التلفزيون</string>
+    <string name="quick_network">الشبكة والاتصال</string>
+    <string name="quick_apps">التطبيقات</string>
+    <string name="quick_apps_hint">إعادة التفعيل</string>
+    <string name="race_kicker">الجولة %1$d · %2$s · %3$s</string>
+    <string name="race_kicker_no_place">الجولة %1$d · %2$s</string>
+    <string name="race_next">‏%1$s خلال %2$s</string>
+    <string name="race_lights_out">بداية السباق خلال %1$s</string>
+    <string name="race_live">‏%1$s · مباشر</string>
+    <string name="race_finished">نهاية السباق</string>
+    <string name="race_practice_1">التجارب الحرة الأولى</string>
+    <string name="race_practice_2">التجارب الحرة الثانية</string>
+    <string name="race_practice_3">التجارب الحرة الثالثة</string>
+    <string name="race_sprint_qualifying">تصفيات السباق القصير</string>
+    <string name="race_sprint">السباق القصير</string>
+    <string name="race_qualifying">التصفيات</string>
+    <string name="race_race">السباق</string>
+    <string name="race_practice_1_short">ت ح 1</string>
+    <string name="race_practice_2_short">ت ح 2</string>
+    <string name="race_practice_3_short">ت ح 3</string>
+    <string name="race_sprint_qualifying_short">ت ق</string>
+    <string name="race_sprint_short">قصير</string>
+    <string name="race_qualifying_short">تصفيات</string>
+    <string name="race_race_short">سباق</string>
+    <string name="race_countdown_minutes">%1$d دقيقة</string>
+    <string name="race_countdown_hours">%1$d س %2$d د</string>
+    <string name="race_countdown_days">%1$d يوم %2$d س</string>
+    <string name="last_opened">آخر فتح: %1$s</string>
+
+    <string name="volume_label">الصوت</string>
+    <string name="volume_percent">%1$d%%</string>
+
+    <string name="diagnostics_title">تشخيص النظام</string>
+    <string name="diagnostics_scope">معلومات قراءة فقط عن الجهاز والأداء. لا يتصل بالإنترنت ولا يغيّر إعدادات النظام.</string>
+    <string name="diagnostics_device_section">الجهاز</string>
+    <string name="diagnostics_performance_section">الأداء</string>
+    <string name="diagnostics_model">الجهاز</string>
+    <string name="diagnostics_android">إصدار أندرويد</string>
+    <string name="diagnostics_build">إصدار النظام</string>
+    <string name="diagnostics_resolution">دقة الشاشة</string>
+    <string name="diagnostics_app_memory">استهلاك HAIER ONE</string>
+    <string name="diagnostics_cpu">استخدام المعالج</string>
+    <string name="diagnostics_ram">ذاكرة RAM</string>
+    <string name="diagnostics_storage">التخزين الداخلي</string>
+    <string name="diagnostics_reading">جارٍ القراءة…</string>
+    <string name="diagnostics_unavailable">غير متاح</string>
+    <string name="diagnostics_percent">%1$d%%</string>
+    <string name="diagnostics_mb_of_mb">استخدام %1$d من %2$d ميجابايت</string>
+    <string name="diagnostics_gb_free_of_total">المتاح %1$s من %2$s</string>
+    <string name="diagnostics_mb_value">%1$d ميجابايت</string>
+    <string name="diagnostics_refresh">تحديث التشخيص</string>
+    <string name="quick_control_center_title">مركز التحكم</string>
+
+    <string name="intelligence_title">ذكاء HAIER</string>
+    <string name="intelligence_disable_effects">ذاكرة التلفزيون محدودة؛ يفضّل إبقاء المؤثرات البصرية المتقدمة معطّلة لضمان تنقّل أكثر ثباتاً.</string>
+    <string name="intelligence_light_profile">ذاكرة التلفزيون محدودة؛ حافظ على حركة قصيرة واستخدم خلفيات ثابتة أو خفيفة.</string>
+    <string name="intelligence_low_storage">مساحة التخزين الداخلية منخفضة؛ راجع التطبيقات الكبيرة والتنزيلات غير المستخدمة من إعدادات أندرويد.</string>
+    <string name="intelligence_high_cpu">استخدام المعالج مرتفع في هذه القراءة؛ أعد الفحص بعد إغلاق التطبيقات النشطة.</string>
+    <string name="intelligence_screen_scaling" formatted="false">حجم واجهة الرئيسية أقل من 100٪؛ قد يقلل التصغير من حدة التفاصيل. أعد الحجم إلى 100٪ إذا لاحظت نعومة في النصوص أو الأيقونات.</string>
+    <string name="intelligence_balanced_motion">القراءات الحالية متوازنة؛ حافظ على الحركة القصيرة القابلة للمقاطعة.</string>
+    <string name="intelligence_balanced_static">القراءات الحالية متوازنة؛ وضع الحركة الثابتة مفعّل.</string>
+
+    <string name="backup_title">نسخ الإعدادات واستعادتها</string>
+    <string name="backup_scope">صدّر أو استعد تخطيط HAIER ONE ومظهره في ملف JSON. لا يشمل بيانات التطبيقات أو الحسابات أو إعدادات نظام التلفزيون.</string>
+    <string name="backup_export">تصدير الإعدادات</string>
+    <string name="backup_import">استيراد الإعدادات</string>
+    <string name="backup_export_success">تم حفظ نسخة الإعدادات.</string>
+    <string name="backup_import_success">تمت استعادة الإعدادات. ستتحدث الرئيسية عند الرجوع.</string>
+    <string name="backup_failed">تعذرت قراءة النسخة أو حفظها.</string>
+    <string name="intelligence_unavailable">النظام يحجب قراءات الأداء؛ لم يتم تغيير أي إعداد.</string>
+    <string name="screen_area_inches_value">حوالي %1$.1f بوصة</string>
+    <string name="theme_studio">استوديو المظهر والتخطيط</string>
+    <string name="theme_studio_summary">%1$s · شفافية الزجاج %2$d%% · حجم الأيقونات %3$d%% · %4$d أعمدة</string>
+    <string name="theme_background">خلفية الشاشة الرئيسية</string>
+    <string name="theme_background_theme">اتباع المظهر الحالي</string>
+    <string name="theme_background_oled">أسود OLED خالص</string>
+    <string name="theme_background_glass">تدرج زجاجي مدمج</string>
+    <string name="theme_glass_opacity_value">شفافية الزجاج: %1$d%%</string>
+    <string name="theme_icon_size_value">حجم الأيقونات والبطاقات: %1$d%%</string>
+    <string name="theme_arabic_font">الخط العربي</string>
+    <string name="theme_font_system">خط النظام العربي</string>
+    <string name="theme_font_naskh">خط عربي بنمط النسخ</string>
+    <string name="theme_show_clock">إظهار الساعة والتاريخ</string>
+    <string name="theme_show_greeting">إظهار عبارة الترحيب</string>
+    <string name="theme_columns">عدد التطبيقات في الصف</string>
 </resources>

@@ -68,6 +68,10 @@
     <string name="follow_theme_hint">Uses the current theme or built-in layout and motion settings. Pushing or resetting a theme also clears your on-TV choices.</string>
     <string name="tv_settings">TV system settings</string>
     <string name="quick_picture">Display</string>
+    <string name="quick_sound">Sound and audio output</string>
+    <string name="settings_section_layout">Home layout</string>
+    <string name="settings_section_display">Display and motion</string>
+    <string name="settings_section_system">TV system</string>
     <string name="quick_network">Network</string>
     <string name="quick_apps">Apps</string>
     <string name="quick_apps_hint">Re-enable</string>
@@ -158,4 +162,78 @@
     <string name="clock_format_system">System</string>
     <string name="clock_format_12">12-hour</string>
     <string name="clock_format_24">24-hour</string>
+
+    <string name="screen_area_title">Active screen area</string>
+    <string name="screen_area_row_label">Active screen area</string>
+    <string name="screen_area_hint_state">Current: %1$d%% · horizontal position: %2$d%%. Home only.</string>
+    <string name="screen_area_scope_hint">Home only. Other apps, system menus and video playback are unchanged. The black margins are part of the picture; LCD pixels are not switched off, and scaling cannot restore lost detail.</string>
+    <string name="screen_area_preview_label">Home preview</string>
+    <string name="screen_area_size_value">Home size: %1$d%%</string>
+    <string name="screen_area_offset_value">Horizontal position: %1$d%%</string>
+    <string name="screen_area_vertical_offset_value">Vertical position: %1$d%%</string>
+    <string name="screen_area_state">Screen area: %1$d%% · X %2$d%%</string>
+    <string name="screen_area_center">Center</string>
+    <string name="screen_area_apply">Apply</string>
+    <string name="screen_area_reset">Reset area</string>
+
+    <string name="screen_area_confirm_title">Keep this screen area?</string>
+    <string name="screen_area_confirm_message">Keep this Home framing? If you do not confirm within %1$d seconds, it will return to the previous setting.</string>
+    <string name="screen_area_keep">Keep</string>
+    <string name="screen_area_revert">Revert</string>
+    <string name="volume_label">Volume</string>
+    <string name="volume_percent">%1$d%%</string>
+
+    <string name="diagnostics_title">System diagnostics</string>
+    <string name="diagnostics_scope">Read-only device and performance information. No network access or system settings are changed.</string>
+    <string name="diagnostics_device_section">Device</string>
+    <string name="diagnostics_performance_section">Performance</string>
+    <string name="diagnostics_model">Device</string>
+    <string name="diagnostics_android">Android</string>
+    <string name="diagnostics_build">Firmware build</string>
+    <string name="diagnostics_resolution">Display</string>
+    <string name="diagnostics_app_memory">HAIER ONE memory</string>
+    <string name="diagnostics_cpu">CPU load</string>
+    <string name="diagnostics_ram">System RAM</string>
+    <string name="diagnostics_storage">Internal storage</string>
+    <string name="diagnostics_reading">Reading…</string>
+    <string name="diagnostics_unavailable">Not available</string>
+    <string name="diagnostics_percent">%1$d%%</string>
+    <string name="diagnostics_mb_of_mb">%1$d / %2$d MB used</string>
+    <string name="diagnostics_gb_free_of_total">%1$s free of %2$s</string>
+    <string name="diagnostics_mb_value">%1$d MB</string>
+    <string name="diagnostics_refresh">Refresh diagnostics</string>
+    <string name="quick_control_center_title">Control Center</string>
+
+    <string name="intelligence_title">HAIER Intelligence</string>
+    <string name="intelligence_disable_effects">This TV has limited memory. Keep advanced visual effects off for steadier navigation.</string>
+    <string name="intelligence_light_profile">The TV has limited memory. Keep motion short and use static or lightweight wallpapers.</string>
+    <string name="intelligence_low_storage">Internal storage is low. Review large apps and unused downloads in Android Settings.</string>
+    <string name="intelligence_high_cpu">CPU load is high in this sample. Repeat the check after closing active apps.</string>
+    <string name="intelligence_screen_scaling" formatted="false">Home is scaled below 100%. Scaling can soften fine detail; restore 100% if text or icons look less sharp.</string>
+    <string name="intelligence_balanced_motion">The current readings look balanced. Keep the short, interruptible motion profile.</string>
+    <string name="intelligence_balanced_static">The current readings look balanced. The static motion profile is active.</string>
+
+    <string name="backup_title">Settings backup</string>
+    <string name="backup_scope">Export or restore HAIER ONE layout and appearance preferences as a JSON file. No app data, accounts or system settings are included.</string>
+    <string name="backup_export">Export settings</string>
+    <string name="backup_import">Import settings</string>
+    <string name="backup_export_success">Settings backup saved.</string>
+    <string name="backup_import_success">Settings restored. Home will refresh when you return.</string>
+    <string name="backup_failed">The backup could not be read or saved.</string>
+    <string name="intelligence_unavailable">The system restricts these readings. No settings were changed.</string>
+    <string name="screen_area_inches_value">Approx. %1$.1f in</string>
+    <string name="theme_studio">Theme &amp; Layout Studio</string>
+    <string name="theme_studio_summary">%1$s · Glass %2$d%% · Icons %3$d%% · %4$d columns</string>
+    <string name="theme_background">Home background</string>
+    <string name="theme_background_theme">Follow current theme</string>
+    <string name="theme_background_oled">Pure black OLED</string>
+    <string name="theme_background_glass">Built-in glass gradient</string>
+    <string name="theme_glass_opacity_value">Glass opacity: %1$d%%</string>
+    <string name="theme_icon_size_value">App icon and tile size: %1$d%%</string>
+    <string name="theme_arabic_font">Arabic typeface</string>
+    <string name="theme_font_system">System Arabic</string>
+    <string name="theme_font_naskh">Naskh-style Arabic</string>
+    <string name="theme_show_clock">Show clock and date</string>
+    <string name="theme_show_greeting">Show greeting</string>
+    <string name="theme_columns">Apps per row</string>
 </resources>

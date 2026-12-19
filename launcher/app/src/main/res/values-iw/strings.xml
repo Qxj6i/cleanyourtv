@@ -85,6 +85,10 @@
     <string name="card_state_new_key">מפתח חדש</string>
     <string name="card_state_new_label">שם חדש</string>
     <string name="quick_picture">תצוגה</string>
+    <string name="quick_sound">צליל ופלט שמע</string>
+    <string name="settings_section_layout">פריסת מסך הבית</string>
+    <string name="settings_section_display">תצוגה ותנועה</string>
+    <string name="settings_section_system">מערכת הטלוויזיה</string>
     <string name="quick_network">רשת</string>
     <string name="quick_apps">אפליקציות</string>
     <string name="quick_apps_hint">הפעלת אפליקציות שהושבתו</string>
@@ -152,4 +156,81 @@
     <string name="clock_format_system">מערכת</string>
     <string name="clock_format_12">12 שעות</string>
     <string name="clock_format_24">24 שעות</string>
+
+    <string name="screen_area_title">אזור מסך פעיל</string>
+    <string name="screen_area_row_label">אזור מסך פעיל</string>
+    <string name="screen_area_scope_hint">מסך הבית בלבד. אפליקציות אחרות, תפריטי מערכת והפעלת וידאו אינם משתנים. השוליים השחורים הם חלק מהתמונה; פיקסלים במסך LCD אינם נכבים, והקטנה אינה משחזרת פרטים שאבדו.</string>
+    <string name="screen_area_preview_label">תצוגה מקדימה של מסך הבית</string>
+    <string name="screen_area_size_value">גודל מסך הבית: %1$d%%</string>
+    <string name="screen_area_offset_value">מיקום אופקי: %1$d%%</string>
+    <string name="screen_area_vertical_offset_value">מיקום אנכי: %1$d%%</string>
+    <string name="screen_area_state">אזור מסך: %1$d%% · X %2$d%%</string>
+    <string name="screen_area_hint_state">גודל נוכחי: %1$d%% · מיקום אופקי: %2$d%%. מסך הבית בלבד.</string>
+    <string name="screen_area_center">מרכוז</string>
+    <string name="screen_area_apply">החלה</string>
+    <string name="screen_area_reset">איפוס אזור</string>
+
+    <string name="screen_area_confirm_title">לשמור את אזור המסך?</string>
+    <string name="screen_area_confirm_message">להשאיר את מסגור מסך הבית הזה? אם לא תאשר בתוך %1$d שניות, ההגדרה תחזור לערך הקודם.</string>
+    <string name="screen_area_keep">שמירה</string>
+    <string name="screen_area_revert">שחזור</string>
+
+    <string name="date_format_home" translatable="false">@string/date_format</string>
+
+    <string name="volume_label">עוצמת קול</string>
+    <string name="volume_percent">%1$d%%</string>
+
+    <string name="diagnostics_title">אבחון מערכת</string>
+    <string name="diagnostics_scope">מידע לקריאה בלבד על המכשיר והביצועים. אין גישה לרשת ולא מתבצעים שינויים בהגדרות המערכת.</string>
+    <string name="diagnostics_device_section">מכשיר</string>
+    <string name="diagnostics_performance_section">ביצועים</string>
+    <string name="diagnostics_model">דגם המכשיר</string>
+    <string name="diagnostics_android">Android</string>
+    <string name="diagnostics_build">גרסת קושחה</string>
+    <string name="diagnostics_resolution">תצוגה</string>
+    <string name="diagnostics_app_memory">זיכרון HAIER ONE</string>
+    <string name="diagnostics_cpu">עומס המעבד</string>
+    <string name="diagnostics_ram">זיכרון RAM</string>
+    <string name="diagnostics_storage">אחסון פנימי</string>
+    <string name="diagnostics_reading">קורא…</string>
+    <string name="diagnostics_unavailable">לא זמין</string>
+    <string name="diagnostics_percent">%1$d%%</string>
+    <string name="diagnostics_mb_of_mb">%1$d / %2$d MB בשימוש</string>
+    <string name="diagnostics_gb_free_of_total">%1$s פנויים מתוך %2$s</string>
+    <string name="diagnostics_mb_value">%1$d MB</string>
+    <string name="diagnostics_refresh">רענון האבחון</string>
+    <string name="quick_control_center_title">מרכז הבקרה</string>
+
+    <string name="intelligence_title">HAIER Intelligence</string>
+    <string name="intelligence_disable_effects">לזיכרון הטלוויזיה יש קיבולת מוגבלת. מומלץ להשאיר את האפקטים החזותיים המתקדמים כבויים כדי לשמור על ניווט יציב.</string>
+    <string name="intelligence_light_profile">לזיכרון הטלוויזיה יש קיבולת מוגבלת. מומלץ להשתמש בתנועה קצרה ובטפטים סטטיים או קלים.</string>
+    <string name="intelligence_low_storage">שטח האחסון הפנימי נמוך. בדקו אפליקציות גדולות והורדות שאינן בשימוש בהגדרות Android.</string>
+    <string name="intelligence_high_cpu">עומס המעבד גבוה במדידה זו. חזרו על הבדיקה לאחר סגירת האפליקציות הפעילות.</string>
+    <string name="intelligence_screen_scaling" formatted="false">מסך הבית מוקטן מתחת ל־100%. ההקטנה עלולה לרכך פרטים עדינים; החזירו ל־100% אם הטקסט או הסמלים נראים פחות חדים.</string>
+    <string name="intelligence_balanced_motion">המדדים הנוכחיים נראים מאוזנים. השאירו את פרופיל התנועה הקצרה שניתן להפסיק בכל עת.</string>
+    <string name="intelligence_balanced_static">המדדים הנוכחיים נראים מאוזנים. פרופיל התנועה הסטטית פעיל.</string>
+
+    <string name="backup_title">גיבוי הגדרות</string>
+    <string name="backup_scope">ייצוא או שחזור של פריסת HAIER ONE והעדפות המראה בקובץ JSON. נתוני אפליקציות, חשבונות והגדרות מערכת הטלוויזיה אינם נכללים.</string>
+    <string name="backup_export">ייצוא הגדרות</string>
+    <string name="backup_import">ייבוא הגדרות</string>
+    <string name="backup_export_success">גיבוי ההגדרות נשמר.</string>
+    <string name="backup_import_success">ההגדרות שוחזרו. מסך הבית יתרענן כשתחזרו אליו.</string>
+    <string name="backup_failed">לא ניתן לקרוא את הגיבוי או לשמור אותו.</string>
+    <string name="intelligence_unavailable">המערכת מגבילה את קריאות הנתונים האלה. לא שונו הגדרות.</string>
+    <string name="screen_area_inches_value">כ־%1$.1f אינץ׳</string>
+    <string name="theme_studio">סטודיו עיצוב ופריסה</string>
+    <string name="theme_studio_summary">%1$s · אטימות זכוכית %2$d%% · גודל סמלים %3$d%% · %4$d עמודות</string>
+    <string name="theme_background">רקע מסך הבית</string>
+    <string name="theme_background_theme">לפי ערכת הנושא הנוכחית</string>
+    <string name="theme_background_oled">שחור OLED מלא</string>
+    <string name="theme_background_glass">מעבר זכוכית מובנה</string>
+    <string name="theme_glass_opacity_value">אטימות זכוכית: %1$d%%</string>
+    <string name="theme_icon_size_value">גודל סמלים ואריחים: %1$d%%</string>
+    <string name="theme_arabic_font">גופן ערבי</string>
+    <string name="theme_font_system">גופן ערבי של המערכת</string>
+    <string name="theme_font_naskh">גופן ערבי בסגנון נסח׳</string>
+    <string name="theme_show_clock">הצגת שעון ותאריך</string>
+    <string name="theme_show_greeting">הצגת ברכת פתיחה</string>
+    <string name="theme_columns">אפליקציות בשורה</string>
 </resources>

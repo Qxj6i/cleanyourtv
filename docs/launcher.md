@@ -8,6 +8,8 @@ README leaves out: settings, languages, remote keys and building it yourself. Ev
 set is in [`themes/README.md`](../themes/README.md#keys), and the opt-in switches with their
 screenshots are in [`docs/switches.md`](switches.md).
 
+For the Haier-specific product scope and device validation notes, see the [HAIER ONE handoff](CLAUDE_HANDOFF_AR.md).
+
 ## Which TVs
 
 The **TV** needs Android 8.0 (API 26) or newer: `minSdk` is a compile-time floor in
@@ -58,6 +60,8 @@ Click **Settings** for the TV's own settings. Hold OK on it for its menu:
 
 - **Launcher settings**. With `launcher_settings_button` a click opens those instead, and the menu
   leaves the row out.
+- **Sound and audio output** opens the TV firmware's native sound settings page. This is a shortcut to the
+  system controls, not an in-launcher volume mixer or equalizer.
 - **Native settings**, where the TV ships a settings app of its own beside Android's - Xiaomi China,
   TCL/FFALCON and Fire OS are in `settings_fallback_components` - because that app holds pages
   Android's has no row for, such as Xiaomi's Account & Security with the ADB switch.
@@ -89,6 +93,7 @@ The launcher's own page has these rows, top to bottom:
   its own row (`dock_row`, on by default).
 - **Clock**: **System** follows the TV's 12- or 24-hour setting; **12-hour** or **24-hour** sets the launcher's
   clocks (Home and the clock screensaver) to that, whatever the TV uses (`clock_format` in a theme).
+- **Active screen area**: adjusts the Home interface uniformly from 50% to 100%, with a horizontal offset bounded by the available black margin. This is launcher-only framing; Android settings, other apps and video playback are unchanged. Apply opens a 20-second Home confirmation; Back, Revert or timeout restores the previous framing. It does not switch off LCD pixels or restore image detail.
 - **Wallpaper**: one picture from the theme's collection (or its `wallpaper.jpg`), **None**, or **Theme
   default**. A pick holds that picture and stops the rotation until you choose Theme default, press
   Follow theme, or push the theme again.
@@ -96,10 +101,20 @@ The launcher's own page has these rows, top to bottom:
   transitions; they may use more memory) once animations are on.
 - **Open on start**, only with `open_on_start_choice`: Off, or an app that opens instead of Home the first
   time Home comes up after the TV starts. Once per boot, so Home and Back still reach the launcher.
-- **Follow theme (reset on-TV choices)**, which clears every choice above. Pushing or resetting a theme
+- **Follow theme (reset on-TV choices)**, which clears every choice above, including the Home screen area. Pushing or resetting a theme
   clears them too.
+- **Sound and audio output** opens the TV firmware's sound settings page.
 - **Choose default home** opens Android's home picker, and **TV system settings** the TV's own settings
   page.
+- **System diagnostics** shows read-only device, CPU, RAM, storage and display information, plus local
+  HAIER Intelligence recommendations. Metrics the firmware does not expose are shown as unavailable.
+- **Settings backup** exports or restores the launcher's layout and appearance preferences through Android's
+  document picker. The JSON backup is size-limited and validated; it does not include app data, accounts,
+  Android system settings or the wallpaper image files.
+
+
+
+**Quick control panel.** The remote's Settings button can open a compact HAIER ONE panel with shortcuts to TV settings, picture, sound, network, apps, launcher settings, diagnostics and settings backup. The panel is local to Home; system-owned settings pages remain Android/OEM screens. Volume Up/Down on Home shows HAIER ONE's own volume HUD; inside another app the native system volume UI remains in control.
 
 **Change the default home:** Launcher settings and the optional Default-home tile
 (`show_home_settings_shortcut`) open Android's home picker. Choose the original launcher to stop using

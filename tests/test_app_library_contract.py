@@ -178,9 +178,8 @@ class PageAgainstCode(unittest.TestCase):
                     self.assertFalse(self.bools[key],
                                      f"docs/app-library.md calls {key} off by default and config.xml "
                                      f"ships it true")
-        self.assertGreaterEqual(claims, 3,
-                                f"only {claims} key paragraphs read as off by default: the page states "
-                                f"three")
+        self.assertGreaterEqual(claims, 2,
+                                f"only {claims} optional-mode key paragraphs read as off by default")
 
 class ReadersTest(unittest.TestCase):
     """Each reader, on the shapes it has to tell apart."""

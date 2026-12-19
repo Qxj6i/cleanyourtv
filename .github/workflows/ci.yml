@@ -2,11 +2,16 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'haier-one/**']
   pull_request:
 
 permissions:
   contents: read
+
+# Keep only the newest validation run for a branch; rapid design commits should not queue stale APK builds.
+concurrency:
+  group: haier-one-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   lists-and-tools:
@@ -61,8 +66,56 @@ jobs:
         with:
           packages: platforms;android-34 build-tools;34.0.0
       - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
+      - name: Validate owner-managed signing keystore
+        if: github.event_name == 'push' && github.ref == 'refs/heads/haier-one/development'
+        env:
+          HAIER_ONE_KEYSTORE_BASE64: ${{ secrets.HAIER_ONE_KEYSTORE_BASE64 }}
+          HAIER_ONE_STORE_PASSWORD: ${{ secrets.HAIER_ONE_STORE_PASSWORD || secrets.HAIER_ONE_KEYSTORE_PASSWORD }}
+          HAIER_ONE_KEY_ALIAS: ${{ secrets.HAIER_ONE_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          test -n "${HAIER_ONE_KEYSTORE_BASE64:-}" || { echo "::error::Missing HAIER_ONE_KEYSTORE_BASE64"; exit 1; }
+          test -n "${HAIER_ONE_STORE_PASSWORD:-}" || { echo "::error::Missing keystore password secret"; exit 1; }
+          test -n "${HAIER_ONE_KEY_ALIAS:-}" || { echo "::error::Missing HAIER_ONE_KEY_ALIAS"; exit 1; }
+          # Ignore terminal wrapping and pasted padding; reconstruct canonical Base64 padding.
+          # The decoded PKCS12 is still checked with keytool, so corrupted/truncated data cannot pass.
+          encoded_key=$(printf '%s' "$HAIER_ONE_KEYSTORE_BASE64" | tr -cd 'A-Za-z0-9+/')
+          encoded_length=${#encoded_key}
+          remainder=$(( encoded_length % 4 ))
+          echo "Signing payload received: ${encoded_length} Base64 characters (value hidden)."
+          if [ "$encoded_length" -lt 1000 ] || [ "$remainder" -eq 1 ]; then
+            echo "::error::The signing secret is incomplete. Replace HAIER_ONE_KEYSTORE_BASE64 with the complete one-line .base64 file."
+            exit 1
+          elif [ "$remainder" -eq 2 ]; then
+            encoded_key="${encoded_key}=="
+          elif [ "$remainder" -eq 3 ]; then
+            encoded_key="${encoded_key}="
+          fi
+          keyfile="$RUNNER_TEMP/haier-one-signing-check.p12"
+          # Python's decoder tolerates harmless terminal separators after the alphabet filter above.
+          printf '%s' "$encoded_key" | python3 -c 'import base64,sys; s=sys.stdin.buffer.read(); sys.stdout.buffer.write(base64.b64decode(s + b"=" * (-len(s) % 4)))' > "$keyfile"
+          decoded_bytes=$(wc -c < "$keyfile" | tr -d ' ')
+          echo "Decoded keystore size: ${decoded_bytes} bytes (contents hidden)."
+          if ! keytool -list -v -storetype PKCS12 -keystore "$keyfile" -storepass "$HAIER_ONE_STORE_PASSWORD" > "$RUNNER_TEMP/haier-one-keytool.out" 2> "$RUNNER_TEMP/haier-one-keytool.err"; then
+            echo "::error::The secret decoded, but Java could not open the PKCS12 keystore. Check that the Base64 file and HAIER_ONE_STORE_PASSWORD belong to the same key."
+            cat "$RUNNER_TEMP/haier-one-keytool.out"
+            cat "$RUNNER_TEMP/haier-one-keytool.err"
+            exit 1
+          fi
+          if ! grep -Fq "Alias name: $HAIER_ONE_KEY_ALIAS" "$RUNNER_TEMP/haier-one-keytool.out"; then
+            echo "::error::The keystore opened, but HAIER_ONE_KEY_ALIAS does not match an alias inside it."
+            exit 1
+          fi
+          echo "Owner-managed PKCS12 keystore, password and alias validated."
+          rm -f "$keyfile" "$RUNNER_TEMP/haier-one-keytool.out" "$RUNNER_TEMP/haier-one-keytool.err"
       - name: Unit tests, lint and release build
         working-directory: launcher
+        env:
+          # Signing secrets are available only to trusted pushes, never pull-request builds.
+          HAIER_ONE_KEYSTORE_BASE64: ${{ github.event_name == 'push' && github.ref == 'refs/heads/haier-one/development' && secrets.HAIER_ONE_KEYSTORE_BASE64 || '' }}
+          HAIER_ONE_STORE_PASSWORD: ${{ github.event_name == 'push' && github.ref == 'refs/heads/haier-one/development' && (secrets.HAIER_ONE_STORE_PASSWORD || secrets.HAIER_ONE_KEYSTORE_PASSWORD) || '' }}
+          HAIER_ONE_KEY_ALIAS: ${{ github.event_name == 'push' && github.ref == 'refs/heads/haier-one/development' && secrets.HAIER_ONE_KEY_ALIAS || '' }}
+          HAIER_ONE_KEY_PASSWORD: ${{ github.event_name == 'push' && github.ref == 'refs/heads/haier-one/development' && secrets.HAIER_ONE_KEY_PASSWORD || '' }}
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon testReleaseUnitTest lintRelease assembleRelease
@@ -71,3 +124,73 @@ jobs:
           size=$(stat -c %s launcher/app/build/outputs/apk/release/app-release.apk)
           echo "release APK: $((size / 1024)) KB"
           test "$size" -lt 655360 || { echo "APK is over 640 KB; the launcher targets 1 GB TVs, keep it small"; exit 1; }
+      - name: Haier release excludes Play Protect-sensitive helper services
+        run: |
+          apk=launcher/app/build/outputs/apk/release/app-release.apk
+          aapt="$ANDROID_HOME/build-tools/34.0.0/aapt"
+          "$aapt" dump xmltree "$apk" AndroidManifest.xml > /tmp/haier-one-manifest.txt
+          if grep -E 'GuardRevival|HomeKeyService|InputKeyService|BIND_NOTIFICATION_LISTENER_SERVICE|BIND_ACCESSIBILITY_SERVICE' /tmp/haier-one-manifest.txt; then
+            echo "::error::Haier release still declares an optional Notification Listener or Accessibility helper."
+            exit 1
+          fi
+          # Vendor-only permissions and the helper repair grant do not belong in the Haier release.
+          "$aapt" dump permissions "$apk" > /tmp/haier-one-permissions.txt
+          for permission in android.permission.INTERNET android.permission.WRITE_SECURE_SETTINGS android.permission.RECEIVE_BOOT_COMPLETED yandex.tv.permission.ACCESS_TV_SOURCE; do
+            if grep -F "$permission" /tmp/haier-one-permissions.txt; then
+              echo "::error::Haier release unexpectedly requests $permission."
+              exit 1
+            fi
+          done
+          "$aapt" dump badging "$apk" | grep -F "application-label:'HAIER ONE'"
+      - name: Verify and identify release APK
+        env:
+          HAIER_ONE_KEYSTORE_BASE64: ${{ github.event_name == 'push' && github.ref == 'refs/heads/haier-one/development' && secrets.HAIER_ONE_KEYSTORE_BASE64 || '' }}
+        run: |
+          apk=launcher/app/build/outputs/apk/release/app-release.apk
+          build_tools="$ANDROID_HOME/build-tools/34.0.0"
+          "$build_tools/apksigner" verify --verbose "$apk"
+          "$build_tools/aapt" dump badging "$apk" > /tmp/haier-one-badging.txt
+          "$build_tools/apksigner" verify --print-certs "$apk" > /tmp/haier-one-cert.txt
+          apk_sha=$(sha256sum "$apk" | cut -d ' ' -f 1)
+          cert_sha=$(awk -F ': ' '/Signer #1 certificate SHA-256 digest:/ {print $2; exit}' /tmp/haier-one-cert.txt)
+          test -n "$cert_sha" || { echo "::error::Could not read the APK signing certificate fingerprint"; exit 1; }
+          if [ -n "${HAIER_ONE_KEYSTORE_BASE64:-}" ]; then
+            signing_mode="owner-managed persistent keystore"
+          else
+            signing_mode="ephemeral Gradle debug key generated on the CI runner"
+          fi
+          {
+            echo "HAIER ONE release artifact"
+            echo "Commit: $GITHUB_SHA"
+            echo "APK: app-release.apk"
+            echo "APK SHA-256: $apk_sha"
+            echo "Signing certificate SHA-256: $cert_sha"
+            echo "Signing mode: $signing_mode"
+            echo
+            echo "Package metadata:"
+            grep -E "^(package:|application-label:)" /tmp/haier-one-badging.txt
+            echo
+            echo "Signature verification:"
+            cat /tmp/haier-one-cert.txt
+          } > launcher/app/build/outputs/apk/release/HAIER-ONE-RELEASE.txt
+          grep -F "APK SHA-256: $apk_sha" launcher/app/build/outputs/apk/release/HAIER-ONE-RELEASE.txt
+          grep -F "Signing certificate SHA-256: $cert_sha" launcher/app/build/outputs/apk/release/HAIER-ONE-RELEASE.txt
+          {
+            printf '%s\n' "## HAIER ONE release artifact"
+            printf '%s\n' "- Commit: $GITHUB_SHA"
+            printf '%s\n' "- APK SHA-256: $apk_sha"
+            printf '%s\n' "- Signing certificate SHA-256: $cert_sha"
+            printf '%s\n' "- Signing mode: $signing_mode"
+            if [ -z "${HAIER_ONE_KEYSTORE_BASE64:-}" ]; then
+              printf '%s\n' "- Update installs across CI runs are not guaranteed because the debug signing key may change."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload release APK and verification metadata
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: haier-one-release-apk
+          path: |
+            launcher/app/build/outputs/apk/release/app-release.apk
+            launcher/app/build/outputs/apk/release/HAIER-ONE-RELEASE.txt
+          if-no-files-found: error
+          retention-days: 14

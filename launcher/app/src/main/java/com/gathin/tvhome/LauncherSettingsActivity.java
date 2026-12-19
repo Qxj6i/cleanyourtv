@@ -5,13 +5,21 @@ import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.GradientDrawable;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.LinearLayout;
+import android.widget.FrameLayout;
+import android.widget.SeekBar;
+import android.widget.CheckBox;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.Toast;
 
 import java.io.File;
@@ -35,6 +43,9 @@ public final class LauncherSettingsActivity extends Activity {
     private static final String[] CLOCK_FORMATS = {"system", "12", "24"};
     private final TextView[] clockChoices = new TextView[CLOCK_FORMATS.length];
     private TextView wallpaperChoice;
+    private TextView themeStudioChoice;
+    private TextView screenAreaChoice;
+    private TextView screenAreaHint;
     private TextView animationsChoice;
     private TextView advancedChoice;
     private TextView followThemeChoice;
@@ -113,6 +124,9 @@ public final class LauncherSettingsActivity extends Activity {
                 refresh();
             });
         }
+        screenAreaChoice = findViewById(R.id.screenAreaChoice);
+        screenAreaHint = findViewById(R.id.screenAreaHint);
+        screenAreaChoice.setOnClickListener(v -> showScreenAreaDialog());
         // Mirror text alignment without globally opting the launcher into RTL. Numeric rows
         // still need explicit ordering in Android's no-supportsRtl compatibility mode.
         if (getResources().getBoolean(R.bool.rtl_menu_bar))
@@ -125,6 +139,8 @@ public final class LauncherSettingsActivity extends Activity {
         }
         wallpaperChoice = findViewById(R.id.wallpaperChoice);
         wallpaperChoice.setOnClickListener(v -> showWallpaperPicker());
+        themeStudioChoice = findViewById(R.id.themeStudioChoice);
+        themeStudioChoice.setOnClickListener(v -> showThemeStudio());
         animationsChoice = findViewById(R.id.animationsChoice);
         animationsChoice.setOnClickListener(v -> {
             animations = !animations;
@@ -157,7 +173,11 @@ public final class LauncherSettingsActivity extends Activity {
             if (!hasOnTvChoices()) return;
             choices.edit().remove("columns").remove(Config.ROWS_BELOW_DOCK_KEY).remove("animations")
                     .remove("advanced_effects").remove(Config.WALLPAPER_CHOICE_KEY)
-                    .remove(Config.DOCK_OPACITY_KEY).remove(Config.CLOCK_FORMAT_KEY).remove(OpenOnStart.KEY).commit();
+                    .remove(Config.DOCK_OPACITY_KEY).remove(Config.CLOCK_FORMAT_KEY).remove(OpenOnStart.KEY)
+                    .remove(Config.BACKGROUND_STYLE_KEY).remove(Config.GLASS_OPACITY_KEY)
+                    .remove(Config.ICON_SCALE_KEY).remove(Config.ARABIC_FONT_KEY)
+                    .remove(Config.SHOW_CLOCK_KEY).remove(Config.SHOW_GREETING_KEY)
+                    .remove(ScreenArea.SIZE_KEY).remove(ScreenArea.OFFSET_X_KEY).remove(ScreenArea.OFFSET_Y_KEY).commit();
             Config current = Config.load(this);
             columns = current.columns;
             rowsBelowDock = current.rowsBelowDock;
@@ -170,17 +190,374 @@ public final class LauncherSettingsActivity extends Activity {
         });
         findViewById(R.id.defaultHomeChoice).setOnClickListener(v ->
                 open(new Intent(this, HomeSettingsActivity.class)));
+        findViewById(R.id.soundSettingsChoice).setOnClickListener(v ->
+                open(SystemSettings.intent(this, Settings.ACTION_SOUND_SETTINGS)));
         findViewById(R.id.tvSettingsChoice).setOnClickListener(v ->
                 open(SystemSettings.intent(this, Settings.ACTION_SETTINGS)));
+        findViewById(R.id.diagnosticsChoice).setOnClickListener(v ->
+                open(new Intent(this, DiagnosticsActivity.class)));
+        findViewById(R.id.backupChoice).setOnClickListener(v ->
+                open(new Intent(this, SettingsBackupActivity.class)));
         refresh();
         if (config.launcherSettingsButton) reorderChoice.requestFocus();
         else columnChoices[Math.max(0, Math.min(columns - 4, 3))].requestFocus();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (choices == null) return;
+        Config current = Config.load(this);
+        columns = current.columns;
+        rowsBelowDock = current.rowsBelowDock;
+        dockOpacity = current.dockOpacity;
+        clockFormat = current.clockFormat;
+        animations = current.animations;
+        advancedEffects = current.animations && current.advancedEffects;
+        refresh();
     }
 
     private void reverseRow(TextView[] views) {
         LinearLayout row = (LinearLayout) views[0].getParent();
         row.removeAllViews();
         for (int i = views.length - 1; i >= 0; i--) row.addView(views[i]);
+    }
+
+    private void showThemeStudio() {
+        Config config = Config.load(this);
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(22), dp(8), dp(22), dp(4));
+
+        panel.addView(studioLabel(R.string.theme_background));
+        RadioGroup backgrounds = new RadioGroup(this);
+        backgrounds.setOrientation(RadioGroup.VERTICAL);
+        String savedBackground = choices.getString(Config.BACKGROUND_STYLE_KEY, "theme");
+        String[] backgroundValues = {"theme", "oled", "glass"};
+        int[] backgroundLabels = {R.string.theme_background_theme, R.string.theme_background_oled,
+                R.string.theme_background_glass};
+        int backgroundId = View.generateViewId();
+        for (int i = 0; i < backgroundValues.length; i++) {
+            RadioButton option = new RadioButton(this);
+            option.setId(View.generateViewId());
+            option.setText(backgroundLabels[i]);
+            option.setTextColor(getColor(R.color.one_text_primary));
+            option.setTextSize(15);
+            option.setTag(backgroundValues[i]);
+            backgrounds.addView(option);
+            if (backgroundValues[i].equals(savedBackground)) backgroundId = option.getId();
+        }
+        backgrounds.check(backgroundId);
+        panel.addView(backgrounds);
+
+        panel.addView(studioLabel(R.string.theme_columns));
+        RadioGroup studioColumns = new RadioGroup(this);
+        studioColumns.setOrientation(RadioGroup.HORIZONTAL);
+        int studioColumnsId = View.generateViewId();
+        for (int value = 4; value <= 7; value++) {
+            RadioButton option = new RadioButton(this);
+            option.setId(View.generateViewId());
+            option.setText(String.valueOf(value));
+            option.setTag(value);
+            option.setTextColor(getColor(R.color.one_text_primary));
+            option.setTextSize(15);
+            studioColumns.addView(option);
+            if (value == columns) studioColumnsId = option.getId();
+        }
+        studioColumns.check(studioColumnsId);
+        panel.addView(studioColumns);
+
+        int initialOpacity = Math.max(20, Math.min(100,
+                choices.getInt(Config.GLASS_OPACITY_KEY, 88)));
+        TextView opacityLabel = studioLabel(R.string.theme_glass_opacity_value, initialOpacity);
+        panel.addView(opacityLabel);
+        SeekBar opacity = studioSeekBar(80, initialOpacity - 20);
+        panel.addView(opacity);
+        opacity.setOnSeekBarChangeListener(studioValueListener(progress ->
+                opacityLabel.setText(getString(R.string.theme_glass_opacity_value, progress + 20))));
+
+        int initialScale = Math.max(80, Math.min(120,
+                choices.getInt(Config.ICON_SCALE_KEY, 100)));
+        TextView scaleLabel = studioLabel(R.string.theme_icon_size_value, initialScale);
+        panel.addView(scaleLabel);
+        SeekBar scale = studioSeekBar(40, initialScale - 80);
+        panel.addView(scale);
+        scale.setOnSeekBarChangeListener(studioValueListener(progress ->
+                scaleLabel.setText(getString(R.string.theme_icon_size_value, progress + 80))));
+
+        panel.addView(studioLabel(R.string.theme_arabic_font));
+        RadioGroup fonts = new RadioGroup(this);
+        fonts.setOrientation(RadioGroup.VERTICAL);
+        String savedFont = choices.getString(Config.ARABIC_FONT_KEY, "system");
+        String[] fontValues = {"system", "naskh"};
+        int[] fontLabels = {R.string.theme_font_system, R.string.theme_font_naskh};
+        int fontId = View.generateViewId();
+        for (int i = 0; i < fontValues.length; i++) {
+            RadioButton option = new RadioButton(this);
+            option.setId(View.generateViewId());
+            option.setText(fontLabels[i]);
+            option.setTextColor(getColor(R.color.one_text_primary));
+            option.setTextSize(15);
+            option.setTag(fontValues[i]);
+            fonts.addView(option);
+            if (fontValues[i].equals(savedFont)) fontId = option.getId();
+        }
+        fonts.check(fontId);
+        panel.addView(fonts);
+
+        CheckBox showClock = new CheckBox(this);
+        showClock.setText(R.string.theme_show_clock);
+        showClock.setTextColor(getColor(R.color.one_text_primary));
+        showClock.setChecked(choices.getBoolean(Config.SHOW_CLOCK_KEY, true));
+        panel.addView(showClock);
+        CheckBox showGreeting = new CheckBox(this);
+        showGreeting.setText(R.string.theme_show_greeting);
+        showGreeting.setTextColor(getColor(R.color.one_text_primary));
+        showGreeting.setChecked(choices.getBoolean(Config.SHOW_GREETING_KEY, config.showGreeting));
+        panel.addView(showGreeting);
+
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.theme_studio)
+                .setView(panel)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    RadioButton bg = backgrounds.findViewById(backgrounds.getCheckedRadioButtonId());
+                    RadioButton font = fonts.findViewById(fonts.getCheckedRadioButtonId());
+                    RadioButton column = studioColumns.findViewById(studioColumns.getCheckedRadioButtonId());
+                    if (bg == null || font == null || column == null) return;
+                    columns = (Integer) column.getTag();
+                    choices.edit()
+                            .putInt("columns", columns)
+                            .putString(Config.BACKGROUND_STYLE_KEY, String.valueOf(bg.getTag()))
+                            .putInt(Config.GLASS_OPACITY_KEY, opacity.getProgress() + 20)
+                            .putInt(Config.ICON_SCALE_KEY, scale.getProgress() + 80)
+                            .putString(Config.ARABIC_FONT_KEY, String.valueOf(font.getTag()))
+                            .putBoolean(Config.SHOW_CLOCK_KEY, showClock.isChecked())
+                            .putBoolean(Config.SHOW_GREETING_KEY, showGreeting.isChecked())
+                            .apply();
+                    changed();
+                    refresh();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private TextView studioLabel(int resource, Object... args) {
+        TextView label = new TextView(this);
+        label.setText(getString(resource, args));
+        label.setTextColor(getColor(R.color.one_text_primary));
+        label.setTextSize(15);
+        label.setPadding(0, dp(10), 0, dp(3));
+        return label;
+    }
+
+    private SeekBar studioSeekBar(int max, int progress) {
+        SeekBar bar = new SeekBar(this);
+        bar.setMax(max);
+        bar.setProgress(progress);
+        bar.setProgressTintList(ColorStateList.valueOf(getColor(R.color.one_accent)));
+        bar.setThumbTintList(ColorStateList.valueOf(getColor(R.color.one_text_primary)));
+        bar.setProgressBackgroundTintList(ColorStateList.valueOf(getColor(R.color.one_border_subtle)));
+        bar.setFocusable(true);
+        return bar;
+    }
+
+    private interface StudioProgress {
+        void changed(int progress);
+    }
+
+    private SeekBar.OnSeekBarChangeListener studioValueListener(StudioProgress callback) {
+        return new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                callback.changed(progress);
+            }
+            @Override public void onStartTrackingTouch(SeekBar bar) { }
+            @Override public void onStopTrackingTouch(SeekBar bar) { }
+        };
+    }
+
+    private void showScreenAreaDialog() {
+        int initialSize = ScreenArea.sizePercent(choices);
+        int initialOffset = ScreenArea.offsetPercent(choices);
+        int initialVerticalOffset = ScreenArea.verticalOffsetPercent(choices);
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(22), dp(8), dp(22), dp(4));
+        TextView scope = new TextView(this);
+        scope.setText(R.string.screen_area_scope_hint);
+        scope.setTextColor(getColor(R.color.one_text_secondary));
+        scope.setTextSize(14);
+        panel.addView(scope, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        FrameLayout previewCanvas = new FrameLayout(this);
+        previewCanvas.setBackgroundColor(getColor(R.color.one_canvas));
+        previewCanvas.setClipChildren(true);
+        previewCanvas.setClipToPadding(true);
+        LinearLayout.LayoutParams previewParams = new LinearLayout.LayoutParams(dp(320), dp(180));
+        previewParams.gravity = android.view.Gravity.CENTER_HORIZONTAL;
+        previewParams.topMargin = dp(14);
+        previewParams.bottomMargin = dp(8);
+        panel.addView(previewCanvas, previewParams);
+        FrameLayout previewContent = new FrameLayout(this);
+        previewContent.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{getColor(R.color.one_surface_raised), getColor(R.color.one_surface)}));
+        FrameLayout.LayoutParams contentParams = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        contentParams.setMargins(dp(12), dp(8), dp(12), dp(8));
+        previewCanvas.addView(previewContent, contentParams);
+        TextView previewTitle = new TextView(this);
+        previewTitle.setText(R.string.screen_area_preview_label);
+        previewTitle.setTextColor(getColor(R.color.one_text_primary));
+        previewTitle.setTextSize(16);
+        previewTitle.setPadding(dp(12), dp(8), dp(12), dp(4));
+        previewContent.addView(previewTitle, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout previewCards = new LinearLayout(this);
+        previewCards.setOrientation(LinearLayout.HORIZONTAL);
+        FrameLayout.LayoutParams cardsParams = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(42), android.view.Gravity.BOTTOM);
+        cardsParams.setMargins(dp(12), 0, dp(12), dp(10));
+        previewContent.addView(previewCards, cardsParams);
+        for (int i = 0; i < 4; i++) {
+            View card = new View(this);
+            GradientDrawable shape = new GradientDrawable();
+            shape.setColor(getColor(i == 0 ? R.color.one_accent_soft : R.color.one_surface_selected));
+            shape.setCornerRadius(dp(8));
+            card.setBackground(shape);
+            LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(0, dp(34), 1f);
+            if (i > 0) cardParams.setMarginStart(dp(8));
+            previewCards.addView(card, cardParams);
+        }
+        TextView sizeValue = new TextView(this);
+        sizeValue.setTextColor(getColor(R.color.one_text_primary));
+        sizeValue.setTextSize(15);
+        sizeValue.setPadding(0, dp(4), 0, 0);
+        panel.addView(sizeValue);
+        SeekBar sizeBar = new SeekBar(this);
+        sizeBar.setMax(ScreenArea.MAX_SIZE_PERCENT - ScreenArea.MIN_SIZE_PERCENT);
+        sizeBar.setProgress(initialSize - ScreenArea.MIN_SIZE_PERCENT);
+        sizeBar.setProgressTintList(ColorStateList.valueOf(getColor(R.color.one_accent)));
+        sizeBar.setThumbTintList(ColorStateList.valueOf(getColor(R.color.one_text_primary)));
+        sizeBar.setProgressBackgroundTintList(ColorStateList.valueOf(getColor(R.color.one_border_subtle)));
+        sizeBar.setFocusable(true);
+        panel.addView(sizeBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
+        LinearLayout presets = new LinearLayout(this);
+        presets.setOrientation(LinearLayout.HORIZONTAL);
+        presets.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        int[] presetInches = {27, 32, 40, 43, 55};
+        for (int inches : presetInches) {
+            TextView preset = new TextView(this);
+            preset.setText(inches + "″");
+            preset.setTextColor(getColor(R.color.one_text_primary));
+            preset.setTextSize(13);
+            preset.setGravity(android.view.Gravity.CENTER);
+            preset.setFocusable(true);
+            preset.setClickable(true);
+            preset.setBackgroundResource(R.drawable.settings_choice_bg);
+            LinearLayout.LayoutParams presetParams = new LinearLayout.LayoutParams(0, dp(38), 1f);
+            presetParams.setMargins(dp(2), dp(2), dp(2), dp(2));
+            presets.addView(preset, presetParams);
+            preset.setOnClickListener(v -> sizeBar.setProgress(
+                    ScreenArea.percentForInches(inches) - ScreenArea.MIN_SIZE_PERCENT));
+        }
+        panel.addView(presets);
+        TextView offsetValue = new TextView(this);
+        offsetValue.setTextColor(getColor(R.color.one_text_primary));
+        offsetValue.setTextSize(15);
+        offsetValue.setPadding(0, dp(8), 0, 0);
+        panel.addView(offsetValue);
+        SeekBar offsetBar = new SeekBar(this);
+        offsetBar.setMax(ScreenArea.MAX_OFFSET_PERCENT - ScreenArea.MIN_OFFSET_PERCENT);
+        offsetBar.setProgress(initialOffset - ScreenArea.MIN_OFFSET_PERCENT);
+        offsetBar.setProgressTintList(ColorStateList.valueOf(getColor(R.color.one_accent)));
+        offsetBar.setThumbTintList(ColorStateList.valueOf(getColor(R.color.one_text_primary)));
+        offsetBar.setProgressBackgroundTintList(ColorStateList.valueOf(getColor(R.color.one_border_subtle)));
+        offsetBar.setFocusable(true);
+        panel.addView(offsetBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
+        TextView verticalOffsetValue = new TextView(this);
+        verticalOffsetValue.setTextColor(getColor(R.color.one_text_primary));
+        verticalOffsetValue.setTextSize(15);
+        verticalOffsetValue.setPadding(0, dp(8), 0, 0);
+        panel.addView(verticalOffsetValue);
+        SeekBar verticalOffsetBar = new SeekBar(this);
+        verticalOffsetBar.setMax(ScreenArea.MAX_VERTICAL_OFFSET_PERCENT - ScreenArea.MIN_VERTICAL_OFFSET_PERCENT);
+        verticalOffsetBar.setProgress(initialVerticalOffset - ScreenArea.MIN_VERTICAL_OFFSET_PERCENT);
+        verticalOffsetBar.setProgressTintList(ColorStateList.valueOf(getColor(R.color.one_accent)));
+        verticalOffsetBar.setThumbTintList(ColorStateList.valueOf(getColor(R.color.one_text_primary)));
+        verticalOffsetBar.setProgressBackgroundTintList(ColorStateList.valueOf(getColor(R.color.one_border_subtle)));
+        verticalOffsetBar.setFocusable(true);
+        panel.addView(verticalOffsetBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
+        Runnable updatePreview = () -> {
+            int size = ScreenArea.MIN_SIZE_PERCENT + sizeBar.getProgress();
+            int offset = ScreenArea.MIN_OFFSET_PERCENT + offsetBar.getProgress();
+            int verticalOffset = ScreenArea.MIN_VERTICAL_OFFSET_PERCENT + verticalOffsetBar.getProgress();
+            sizeValue.setText(getString(R.string.screen_area_size_value, size) + " · " + getString(R.string.screen_area_inches_value, ScreenArea.diagonalInches(size)));
+            offsetValue.setText(getString(R.string.screen_area_offset_value, offset));
+            verticalOffsetValue.setText(getString(R.string.screen_area_vertical_offset_value, verticalOffset));
+            previewContent.post(() -> {
+                int width = previewContent.getWidth();
+                int height = previewContent.getHeight();
+                if (width <= 0 || height <= 0) return;
+                float scale = ScreenArea.scaleForPercent(size);
+                previewContent.setPivotX(width / 2f);
+                previewContent.setPivotY(height / 2f);
+                previewContent.setScaleX(scale);
+                previewContent.setScaleY(scale);
+                previewContent.setTranslationX(ScreenArea.horizontalOffsetPx(width, size, offset));
+                previewContent.setTranslationY(ScreenArea.verticalOffsetPx(height, size, verticalOffset));
+            });
+        };
+        sizeBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) { updatePreview.run(); }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) { }
+            @Override public void onStopTrackingTouch(SeekBar seekBar) { }
+        });
+        offsetBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) { updatePreview.run(); }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) { }
+            @Override public void onStopTrackingTouch(SeekBar seekBar) { }
+        });
+        verticalOffsetBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) { updatePreview.run(); }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) { }
+            @Override public void onStopTrackingTouch(SeekBar seekBar) { }
+        });
+        previewContent.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> updatePreview.run());
+        updatePreview.run();
+        TextView centerButton = new TextView(this);
+        centerButton.setText(R.string.screen_area_center);
+        centerButton.setTextColor(getColor(R.color.one_text_primary));
+        centerButton.setTextSize(14);
+        centerButton.setGravity(android.view.Gravity.CENTER);
+        centerButton.setFocusable(true);
+        centerButton.setClickable(true);
+        centerButton.setBackgroundResource(R.drawable.settings_choice_bg);
+        LinearLayout.LayoutParams centerParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(40));
+        centerParams.topMargin = dp(6);
+        panel.addView(centerButton, centerParams);
+        centerButton.setOnClickListener(v -> {
+            offsetBar.setProgress(-ScreenArea.MIN_OFFSET_PERCENT);
+            verticalOffsetBar.setProgress(-ScreenArea.MIN_VERTICAL_OFFSET_PERCENT);
+            updatePreview.run();
+        });
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.screen_area_title)
+                .setView(panel)
+                .setPositiveButton(R.string.screen_area_apply, (dialog, which) -> {
+                    ScreenArea.stage(choices,
+                            ScreenArea.MIN_SIZE_PERCENT + sizeBar.getProgress(),
+                            ScreenArea.MIN_OFFSET_PERCENT + offsetBar.getProgress(),
+                            ScreenArea.MIN_VERTICAL_OFFSET_PERCENT + verticalOffsetBar.getProgress());
+                    changed();
+                    refresh();
+                })
+                .setNeutralButton(R.string.screen_area_reset, (dialog, which) -> {
+                    ScreenArea.stage(choices, ScreenArea.DEFAULT_SIZE_PERCENT, ScreenArea.DEFAULT_OFFSET_PERCENT, ScreenArea.DEFAULT_VERTICAL_OFFSET_PERCENT);
+                    changed();
+                    refresh();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     private void showWallpaperPicker() {
@@ -204,7 +581,8 @@ public final class LauncherSettingsActivity extends Activity {
                         choices.edit().putString(Config.WALLPAPER_CHOICE_KEY, "none").apply();
                     } else {
                         choices.edit().putString(Config.WALLPAPER_CHOICE_KEY,
-                                images.get(which).getName()).apply();
+                                images.get(which).getName())
+                                .putString(Config.BACKGROUND_STYLE_KEY, "theme").apply();
                     }
                     changed();
                     Toast.makeText(this, R.string.wallpaper_applied, Toast.LENGTH_SHORT).show();
@@ -316,7 +694,25 @@ public final class LauncherSettingsActivity extends Activity {
                 "none".equals(wallpaperCurrent) ? getString(R.string.wallpaper_none)
                         : wallpaperCurrent != null ? wallpaperCurrent
                         : getString(R.string.wallpaper_theme_default)));
+        String backgroundStyle = choices.getString(Config.BACKGROUND_STYLE_KEY, "theme");
+        int glassOpacity = choices.getInt(Config.GLASS_OPACITY_KEY, 88);
+        int iconScale = choices.getInt(Config.ICON_SCALE_KEY, 100);
+        themeStudioChoice.setText(getString(R.string.theme_studio_summary,
+                getString("glass".equals(backgroundStyle) ? R.string.theme_background_glass
+                        : "oled".equals(backgroundStyle) ? R.string.theme_background_oled
+                        : R.string.theme_background_theme),
+                glassOpacity, iconScale, columns));
         openOnStartChoice.setText(getString(R.string.open_on_start_state, openOnStartLabel()));
+        int screenSize = ScreenArea.sizePercent(choices);
+        int screenOffset = ScreenArea.offsetPercent(choices);
+        int screenVerticalOffset = ScreenArea.verticalOffsetPercent(choices);
+        screenAreaChoice.setText(getString(R.string.screen_area_row_label));
+        screenAreaChoice.setContentDescription(getString(R.string.screen_area_state, screenSize, screenOffset)
+                + " · " + getString(R.string.screen_area_vertical_offset_value, screenVerticalOffset));
+        screenAreaHint.setText(getString(R.string.screen_area_hint_state, screenSize, screenOffset));
+        screenAreaChoice.setSelected(screenSize != ScreenArea.DEFAULT_SIZE_PERCENT
+                || screenOffset != ScreenArea.DEFAULT_OFFSET_PERCENT
+                || screenVerticalOffset != ScreenArea.DEFAULT_VERTICAL_OFFSET_PERCENT);
         followThemeChoice.setSelected(!hasOnTvChoices());
     }
 
@@ -324,7 +720,12 @@ public final class LauncherSettingsActivity extends Activity {
         return choices.contains("columns") || choices.contains(Config.ROWS_BELOW_DOCK_KEY)
                 || choices.contains("animations") || choices.contains("advanced_effects")
                 || choices.contains(Config.WALLPAPER_CHOICE_KEY) || choices.contains(Config.DOCK_OPACITY_KEY)
-                || choices.contains(Config.CLOCK_FORMAT_KEY) || choices.contains(OpenOnStart.KEY);
+                || choices.contains(Config.CLOCK_FORMAT_KEY) || choices.contains(OpenOnStart.KEY)
+                || choices.contains(Config.BACKGROUND_STYLE_KEY) || choices.contains(Config.GLASS_OPACITY_KEY)
+                || choices.contains(Config.ICON_SCALE_KEY) || choices.contains(Config.ARABIC_FONT_KEY)
+                || choices.contains(Config.SHOW_CLOCK_KEY) || choices.contains(Config.SHOW_GREETING_KEY)
+                || choices.contains(ScreenArea.SIZE_KEY) || choices.contains(ScreenArea.OFFSET_X_KEY)
+                || choices.contains(ScreenArea.OFFSET_Y_KEY);
     }
 
     private void open(Intent intent) {

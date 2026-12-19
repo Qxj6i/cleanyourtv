@@ -19,6 +19,16 @@
         android:padding="6dp"
         android:elevation="12dp">
 
+        <TextView
+            style="@style/SettingsSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="10dp"
+            android:text="@string/quick_control_center_title" />
+
         <LinearLayout
             android:id="@+id/rows"
             android:layout_width="match_parent"
