@@ -230,7 +230,8 @@ public final class LauncherSettingsActivity extends Activity {
         previewCanvas.setBackgroundColor(getColor(R.color.one_canvas));
         previewCanvas.setClipChildren(true);
         previewCanvas.setClipToPadding(true);
-        LinearLayout.LayoutParams previewParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(124));
+        LinearLayout.LayoutParams previewParams = new LinearLayout.LayoutParams(dp(320), dp(180));
+        previewParams.gravity = android.view.Gravity.CENTER_HORIZONTAL;
         previewParams.topMargin = dp(14);
         previewParams.bottomMargin = dp(8);
         panel.addView(previewCanvas, previewParams);
@@ -274,6 +275,26 @@ public final class LauncherSettingsActivity extends Activity {
         sizeBar.setProgressBackgroundTintList(ColorStateList.valueOf(getColor(R.color.one_border_subtle)));
         sizeBar.setFocusable(true);
         panel.addView(sizeBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
+        LinearLayout presets = new LinearLayout(this);
+        presets.setOrientation(LinearLayout.HORIZONTAL);
+        presets.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        int[] presetInches = {27, 32, 40, 43, 55};
+        for (int inches : presetInches) {
+            TextView preset = new TextView(this);
+            preset.setText(inches + "″");
+            preset.setTextColor(getColor(R.color.one_text_primary));
+            preset.setTextSize(13);
+            preset.setGravity(android.view.Gravity.CENTER);
+            preset.setFocusable(true);
+            preset.setClickable(true);
+            preset.setBackgroundResource(R.drawable.settings_choice_bg);
+            LinearLayout.LayoutParams presetParams = new LinearLayout.LayoutParams(0, dp(38), 1f);
+            presetParams.setMargins(dp(2), dp(2), dp(2), dp(2));
+            presets.addView(preset, presetParams);
+            preset.setOnClickListener(v -> sizeBar.setProgress(
+                    ScreenArea.percentForInches(inches) - ScreenArea.MIN_SIZE_PERCENT));
+        }
+        panel.addView(presets);
         TextView offsetValue = new TextView(this);
         offsetValue.setTextColor(getColor(R.color.one_text_primary));
         offsetValue.setTextSize(15);
@@ -304,7 +325,7 @@ public final class LauncherSettingsActivity extends Activity {
             int size = ScreenArea.MIN_SIZE_PERCENT + sizeBar.getProgress();
             int offset = ScreenArea.MIN_OFFSET_PERCENT + offsetBar.getProgress();
             int verticalOffset = ScreenArea.MIN_VERTICAL_OFFSET_PERCENT + verticalOffsetBar.getProgress();
-            sizeValue.setText(getString(R.string.screen_area_size_value, size));
+            sizeValue.setText(getString(R.string.screen_area_size_value, size) + " · " + getString(R.string.screen_area_inches_value, ScreenArea.diagonalInches(size)));
             offsetValue.setText(getString(R.string.screen_area_offset_value, offset));
             verticalOffsetValue.setText(getString(R.string.screen_area_vertical_offset_value, verticalOffset));
             previewContent.post(() -> {
