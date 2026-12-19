@@ -217,4 +217,5 @@
     <string name="backup_import_success">ההגדרות שוחזרו. מסך הבית יתרענן כשתחזרו אליו.</string>
     <string name="backup_failed">לא ניתן לקרוא את הגיבוי או לשמור אותו.</string>
     <string name="intelligence_unavailable">המערכת מגבילה את קריאות הנתונים האלה. לא שונו הגדרות.</string>
+    <string name="screen_area_inches_value">כ־%1$.1f אינץ׳</string>
 </resources>
