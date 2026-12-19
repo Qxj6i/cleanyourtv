@@ -220,7 +220,7 @@
     <string name="intelligence_unavailable">המערכת מגבילה את קריאות הנתונים האלה. לא שונו הגדרות.</string>
     <string name="screen_area_inches_value">כ־%1$.1f אינץ׳</string>
     <string name="theme_studio">סטודיו עיצוב ופריסה</string>
-    <string name="theme_studio_summary">%1$s · אטימות זכוכית %2$d%% · גודל סמלים %3$d%%</string>
+    <string name="theme_studio_summary">%1$s · אטימות זכוכית %2$d%% · גודל סמלים %3$d%% · %4$d עמודות</string>
     <string name="theme_background">רקע מסך הבית</string>
     <string name="theme_background_theme">לפי ערכת הנושא הנוכחית</string>
     <string name="theme_background_oled">שחור OLED מלא</string>
@@ -232,4 +232,5 @@
     <string name="theme_font_naskh">גופן ערבי בסגנון נסח׳</string>
     <string name="theme_show_clock">הצגת שעון ותאריך</string>
     <string name="theme_show_greeting">הצגת ברכת פתיחה</string>
+    <string name="theme_columns">אפליקציות בשורה</string>
 </resources>
