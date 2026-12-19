@@ -220,4 +220,5 @@
     <string name="backup_import_success">Settings restored. Home will refresh when you return.</string>
     <string name="backup_failed">The backup could not be read or saved.</string>
     <string name="intelligence_unavailable">The system restricts these readings. No settings were changed.</string>
+    <string name="screen_area_inches_value">Approx. %1$.1f in</string>
 </resources>
