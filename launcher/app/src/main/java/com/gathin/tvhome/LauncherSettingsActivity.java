@@ -302,9 +302,9 @@ public final class LauncherSettingsActivity extends Activity {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.theme_studio)
                 .setView(panel)
-                .setPositiveButton(R.string.apply, (dialog, which) -> {
-                    RadioButton bg = findViewById(backgrounds.getCheckedRadioButtonId());
-                    RadioButton font = findViewById(fonts.getCheckedRadioButtonId());
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    RadioButton bg = backgrounds.findViewById(backgrounds.getCheckedRadioButtonId());
+                    RadioButton font = fonts.findViewById(fonts.getCheckedRadioButtonId());
                     if (bg == null || font == null) return;
                     choices.edit()
                             .putString(Config.BACKGROUND_STYLE_KEY, String.valueOf(bg.getTag()))
