@@ -111,6 +111,7 @@
     <string name="screen_area_offset_value">الموضع الأفقي: %1$d%%</string>
     <string name="screen_area_vertical_offset_value">الموضع العمودي: %1$d%%</string>
     <string name="screen_area_state">مساحة الشاشة: %1$d%% · س %2$d%%</string>
+    <string name="screen_area_center">توسيط</string>
     <string name="screen_area_apply">تطبيق</string>
     <string name="screen_area_reset">إعادة ضبط المساحة</string>
 
