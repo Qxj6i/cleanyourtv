@@ -166,6 +166,7 @@
     <string name="screen_area_vertical_offset_value">מיקום אנכי: %1$d%%</string>
     <string name="screen_area_state">אזור מסך: %1$d%% · X %2$d%%</string>
     <string name="screen_area_hint_state">גודל נוכחי: %1$d%% · מיקום אופקי: %2$d%%. מסך הבית בלבד.</string>
+    <string name="screen_area_center">מרכוז</string>
     <string name="screen_area_apply">החלה</string>
     <string name="screen_area_reset">איפוס אזור</string>
 
