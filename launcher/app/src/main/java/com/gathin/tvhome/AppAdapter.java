@@ -12,6 +12,7 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Outline;
+import android.graphics.Typeface;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
@@ -116,9 +117,9 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         return Math.max(Math.round(80 * density), Math.min(design, fit));
     }
 
-    static int scaledTileWidthPx(int widthPx, int scalePercent) {
+    static int scaledIconSizePx(int baseSizePx, int scalePercent) {
         int bounded = Math.max(80, Math.min(120, scalePercent));
-        return Math.max(1, Math.round(widthPx * bounded / 100f));
+        return Math.max(1, Math.round(baseSizePx * bounded / 100f));
     }
 
     static int tileHeightPx(int tileWidthPx) {
@@ -181,6 +182,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     private final Context ctx;
     private final int iconScalePercent;
+    private final boolean naskhArabic;
     private final int rowsBelowDock;
     private final boolean dockTitle;
     /** The owner's saved order (reorder button, Order): key -> rank. Empty when there is none or it no longer applies. */
@@ -233,8 +235,9 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     AppAdapter(Context ctx, TileListener listener, int dockSize, Config cfg) {
         this.ctx = ctx;
-        this.iconScalePercent = Math.max(80, Math.min(120, ctx.getSharedPreferences(
-                Config.SETTINGS_NAME, Context.MODE_PRIVATE).getInt(Config.ICON_SCALE_KEY, 100)));
+        android.content.SharedPreferences studio = ctx.getSharedPreferences(Config.SETTINGS_NAME, Context.MODE_PRIVATE);
+        this.iconScalePercent = Math.max(80, Math.min(120, studio.getInt(Config.ICON_SCALE_KEY, 100)));
+        this.naskhArabic = "naskh".equals(studio.getString(Config.ARABIC_FONT_KEY, "system"));
         this.listener = listener;
         this.dockSize = dockSize;
         this.favourites = cfg.dockApps;
@@ -428,8 +431,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         float density = parent.getResources().getDisplayMetrics().density;
         int width = parent.getWidth() > 0 ? parent.getWidth() : parent.getMeasuredWidth();
         int inner = width - parent.getPaddingLeft() - parent.getPaddingRight();
-        int baseWidth = tileWidthPx(inner, parent.getHeight(), dockSize, rowsBelowDock, dockTitle, dockRow, density);
-        int w = scaledTileWidthPx(baseWidth, iconScalePercent), h = tileHeightPx(w);
+        int w = tileWidthPx(inner, parent.getHeight(), dockSize, rowsBelowDock, dockTitle, dockRow, density), h = tileHeightPx(w);
         View card = v.findViewById(R.id.card);
         ViewGroup.LayoutParams cardLp = card.getLayoutParams();
         cardLp.width = w;
@@ -448,24 +450,23 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         name.setLayoutParams(nameLp);
         // A sideways row would stretch a match_parent item across the whole screen: give it a grid column's width.
         if (singleRow) v.getLayoutParams().width = inner / dockSize;
+        View icon = v.findViewById(R.id.icon);
+        FrameLayout.LayoutParams iconLp = (FrameLayout.LayoutParams) icon.getLayoutParams();
+        float tileScale = Math.min(1f, (float) h / (DESIGN_H_DP * density));
+        float userScale = iconScalePercent / 100f;
         if (uniformTiles) {
-            // tvOS-style tile: a large centred mark, no caption inside the card.
-            View icon = v.findViewById(R.id.icon);
-            FrameLayout.LayoutParams iconLp = (FrameLayout.LayoutParams) icon.getLayoutParams();
-            iconLp.width = iconLp.height = Math.round(h * ICON_SHARE);
+            // tvOS-style tile: scale the mark only; the card geometry and grid spacing remain unchanged.
+            iconLp.width = iconLp.height = Math.round(h * ICON_SHARE * userScale);
             iconLp.bottomMargin = 0;
-            icon.setLayoutParams(iconLp);
-        } else if (h < Math.round(DESIGN_H_DP * density)) {
-            // Shrunk tiles (e.g. 5 or 6 columns): scale icon and bottom margin proportionally with tile height so the label does not overlap the icon.
-            View icon = v.findViewById(R.id.icon);
-            FrameLayout.LayoutParams iconLp = (FrameLayout.LayoutParams) icon.getLayoutParams();
-            float scale = (float) h / (DESIGN_H_DP * density);
-            iconLp.width = iconLp.height = Math.round(48f * density * scale);
-            iconLp.bottomMargin = Math.round(14f * density * scale);
-            icon.setLayoutParams(iconLp);
-            View label = v.findViewById(R.id.label);
-            label.setPadding(label.getPaddingLeft(), label.getPaddingTop(), label.getPaddingRight(), Math.round(4f * density));
+        } else {
+            iconLp.width = iconLp.height = Math.round(48f * density * tileScale * userScale);
+            iconLp.bottomMargin = Math.round(14f * density * tileScale);
+            if (h < Math.round(DESIGN_H_DP * density)) {
+                View label = v.findViewById(R.id.label);
+                label.setPadding(label.getPaddingLeft(), label.getPaddingTop(), label.getPaddingRight(), Math.round(4f * density));
+            }
         }
+        icon.setLayoutParams(iconLp);
         return new Holder(v, listener, animations, advancedEffects, reducedMotion, restNameAlpha, focusOvershoot);
     }
 
@@ -490,6 +491,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         h.card.setVisibility(View.VISIBLE);
         h.card.setFocusable(true);
         h.name.setText(e.name);
+        if (naskhArabic && containsArabic(e.name)) h.name.setTypeface(Typeface.create("serif", Typeface.NORMAL));
         // Include the optional card caption (e.g. source/status) in the single screen-reader announcement.
         h.card.setContentDescription(e.name);
         // The dock has no labels, unless always_show_names asks for them (DockDecoration then makes room in the band).
@@ -524,6 +526,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             h.icon.setImageDrawable(e.icon);
             h.icon.setVisibility(View.VISIBLE);
             h.label.setText(e.label);
+            if (naskhArabic && containsArabic(e.label)) h.label.setTypeface(Typeface.create("serif", Typeface.NORMAL));
             h.label.setVisibility(uniformTiles ? View.GONE : View.VISIBLE);
         }
         h.card.setOnClickListener(v -> launch(e));
@@ -541,6 +544,19 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             }
             return true;
         });
+    }
+
+    private static boolean containsArabic(CharSequence value) {
+        if (value == null) return false;
+        for (int i = 0; i < value.length();) {
+            int codePoint = Character.codePointAt(value, i);
+            Character.UnicodeBlock block = Character.UnicodeBlock.of(codePoint);
+            if (block == Character.UnicodeBlock.ARABIC
+                    || block == Character.UnicodeBlock.ARABIC_PRESENTATION_FORMS_A
+                    || block == Character.UnicodeBlock.ARABIC_PRESENTATION_FORMS_B) return true;
+            i += Character.charCount(codePoint);
+        }
+        return false;
     }
 
     /** Opens the tile's activity by explicit component, with no extras: a card can name nothing else. */
