@@ -163,6 +163,7 @@
     <string name="screen_area_preview_label">תצוגה מקדימה של מסך הבית</string>
     <string name="screen_area_size_value">גודל מסך הבית: %1$d%%</string>
     <string name="screen_area_offset_value">מיקום אופקי: %1$d%%</string>
+    <string name="screen_area_vertical_offset_value">מיקום אנכי: %1$d%%</string>
     <string name="screen_area_state">אזור מסך: %1$d%% · X %2$d%%</string>
     <string name="screen_area_hint_state">גודל נוכחי: %1$d%% · מיקום אופקי: %2$d%%. מסך הבית בלבד.</string>
     <string name="screen_area_apply">החלה</string>
