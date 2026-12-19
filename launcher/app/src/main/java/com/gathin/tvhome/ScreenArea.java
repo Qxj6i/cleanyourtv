@@ -18,7 +18,7 @@ final class ScreenArea {
     private static final String PREVIOUS_OFFSET_Y_KEY = "screen_area_previous_offset_y_percent";
     private static final String PENDING_AT_KEY = "screen_area_pending_at_elapsed_ms";
 
-    static final int MIN_SIZE_PERCENT = 50;
+    static final int MIN_SIZE_PERCENT = 49;
     static final int MAX_SIZE_PERCENT = 100;
     static final int DEFAULT_SIZE_PERCENT = 100;
     static final int MIN_OFFSET_PERCENT = -100;
