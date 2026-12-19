@@ -219,4 +219,17 @@
     <string name="backup_failed">לא ניתן לקרוא את הגיבוי או לשמור אותו.</string>
     <string name="intelligence_unavailable">המערכת מגבילה את קריאות הנתונים האלה. לא שונו הגדרות.</string>
     <string name="screen_area_inches_value">כ־%1$.1f אינץ׳</string>
+    <string name="theme_studio">סטודיו עיצוב ופריסה</string>
+    <string name="theme_studio_summary">%1$s · אטימות זכוכית %2$d%% · גודל סמלים %3$d%%</string>
+    <string name="theme_background">רקע מסך הבית</string>
+    <string name="theme_background_theme">לפי ערכת הנושא הנוכחית</string>
+    <string name="theme_background_oled">שחור OLED מלא</string>
+    <string name="theme_background_glass">מעבר זכוכית מובנה</string>
+    <string name="theme_glass_opacity_value">אטימות זכוכית: %1$d%%</string>
+    <string name="theme_icon_size_value">גודל סמלים ואריחים: %1$d%%</string>
+    <string name="theme_arabic_font">גופן ערבי</string>
+    <string name="theme_font_system">גופן ערבי של המערכת</string>
+    <string name="theme_font_naskh">גופן ערבי בסגנון נסח׳</string>
+    <string name="theme_show_clock">הצגת שעון ותאריך</string>
+    <string name="theme_show_greeting">הצגת ברכת פתיחה</string>
 </resources>
