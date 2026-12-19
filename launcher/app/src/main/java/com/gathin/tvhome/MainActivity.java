@@ -533,6 +533,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if ("glass".equals(studioBackground)) {
             root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                     new int[]{0xFF172637, 0xFF0B121C, 0xFF030609}));
+        } else if ("oled".equals(studioBackground)) {
+            root.setBackgroundColor(Color.BLACK);
         } else {
             root.setBackgroundColor(cfg.backgroundColor);
         }
