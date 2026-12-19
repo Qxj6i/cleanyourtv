@@ -218,4 +218,5 @@
     <string name="backup_import_success">تمت استعادة الإعدادات. ستتحدث الرئيسية عند الرجوع.</string>
     <string name="backup_failed">تعذرت قراءة النسخة أو حفظها.</string>
     <string name="intelligence_unavailable">النظام يحجب قراءات الأداء؛ لم يتم تغيير أي إعداد.</string>
+    <string name="screen_area_inches_value">حوالي %1$.1f بوصة</string>
 </resources>
