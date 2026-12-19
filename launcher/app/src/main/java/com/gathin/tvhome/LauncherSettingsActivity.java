@@ -250,6 +250,23 @@ public final class LauncherSettingsActivity extends Activity {
         backgrounds.check(backgroundId);
         panel.addView(backgrounds);
 
+        panel.addView(studioLabel(R.string.theme_columns));
+        RadioGroup studioColumns = new RadioGroup(this);
+        studioColumns.setOrientation(RadioGroup.HORIZONTAL);
+        int studioColumnsId = View.generateViewId();
+        for (int value = 4; value <= 7; value++) {
+            RadioButton option = new RadioButton(this);
+            option.setId(View.generateViewId());
+            option.setText(String.valueOf(value));
+            option.setTag(value);
+            option.setTextColor(getColor(R.color.one_text_primary));
+            option.setTextSize(15);
+            studioColumns.addView(option);
+            if (value == columns) studioColumnsId = option.getId();
+        }
+        studioColumns.check(studioColumnsId);
+        panel.addView(studioColumns);
+
         int initialOpacity = Math.max(20, Math.min(100,
                 choices.getInt(Config.GLASS_OPACITY_KEY, 88)));
         TextView opacityLabel = studioLabel(R.string.theme_glass_opacity_value, initialOpacity);
@@ -305,8 +322,11 @@ public final class LauncherSettingsActivity extends Activity {
                 .setPositiveButton(android.R.string.ok, (dialog, which) -> {
                     RadioButton bg = backgrounds.findViewById(backgrounds.getCheckedRadioButtonId());
                     RadioButton font = fonts.findViewById(fonts.getCheckedRadioButtonId());
-                    if (bg == null || font == null) return;
+                    RadioButton column = studioColumns.findViewById(studioColumns.getCheckedRadioButtonId());
+                    if (bg == null || font == null || column == null) return;
+                    columns = (Integer) column.getTag();
                     choices.edit()
+                            .putInt("columns", columns)
                             .putString(Config.BACKGROUND_STYLE_KEY, String.valueOf(bg.getTag()))
                             .putInt(Config.GLASS_OPACITY_KEY, opacity.getProgress() + 20)
                             .putInt(Config.ICON_SCALE_KEY, scale.getProgress() + 80)
@@ -681,7 +701,7 @@ public final class LauncherSettingsActivity extends Activity {
                 getString("glass".equals(backgroundStyle) ? R.string.theme_background_glass
                         : "oled".equals(backgroundStyle) ? R.string.theme_background_oled
                         : R.string.theme_background_theme),
-                glassOpacity, iconScale));
+                glassOpacity, iconScale, columns));
         openOnStartChoice.setText(getString(R.string.open_on_start_state, openOnStartLabel()));
         int screenSize = ScreenArea.sizePercent(choices);
         int screenOffset = ScreenArea.offsetPercent(choices);
