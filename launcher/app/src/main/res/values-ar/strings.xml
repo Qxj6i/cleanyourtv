@@ -220,4 +220,17 @@
     <string name="backup_failed">تعذرت قراءة النسخة أو حفظها.</string>
     <string name="intelligence_unavailable">النظام يحجب قراءات الأداء؛ لم يتم تغيير أي إعداد.</string>
     <string name="screen_area_inches_value">حوالي %1$.1f بوصة</string>
+    <string name="theme_studio">استوديو المظهر والتخطيط</string>
+    <string name="theme_studio_summary">%1$s · شفافية الزجاج %2$d%% · حجم الأيقونات %3$d%%</string>
+    <string name="theme_background">خلفية الشاشة الرئيسية</string>
+    <string name="theme_background_theme">اتباع المظهر الحالي</string>
+    <string name="theme_background_oled">أسود OLED خالص</string>
+    <string name="theme_background_glass">تدرج زجاجي مدمج</string>
+    <string name="theme_glass_opacity_value">شفافية الزجاج: %1$d%%</string>
+    <string name="theme_icon_size_value">حجم الأيقونات والبطاقات: %1$d%%</string>
+    <string name="theme_arabic_font">الخط العربي</string>
+    <string name="theme_font_system">خط النظام العربي</string>
+    <string name="theme_font_naskh">خط عربي بنمط النسخ</string>
+    <string name="theme_show_clock">إظهار الساعة والتاريخ</string>
+    <string name="theme_show_greeting">إظهار عبارة الترحيب</string>
 </resources>
