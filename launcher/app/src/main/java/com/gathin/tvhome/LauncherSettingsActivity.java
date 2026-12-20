@@ -244,12 +244,14 @@ public final class LauncherSettingsActivity extends BaseActivity {
             if (OneRemoteServer.isRunning()) {
                 OneRemoteServer.stop();
                 remote.setText(getString(R.string.one_remote_title) + " · " + getString(R.string.off));
+                remote.setContentDescription(getString(R.string.one_remote_title) + " · " + getString(R.string.off));
                 Toast.makeText(this, R.string.one_remote_stopped, Toast.LENGTH_SHORT).show();
                 return;
             }
             try {
                 OneRemoteServer.Session session = OneRemoteServer.start(this);
                 remote.setText(getString(R.string.one_remote_title) + " · " + getString(R.string.on));
+                remote.setContentDescription(getString(R.string.one_remote_title) + " · " + getString(R.string.on));
                 new AlertDialog.Builder(this).setTitle(R.string.one_remote_title)
                         .setMessage(getString(R.string.one_remote_session, session.address, session.pin))
                         .setPositiveButton(android.R.string.ok, null).show();
@@ -258,6 +260,8 @@ public final class LauncherSettingsActivity extends BaseActivity {
             }
         });
         remote.setText(getString(R.string.one_remote_title) + " · " +
+                (OneRemoteServer.isRunning() ? getString(R.string.on) : getString(R.string.off)));
+        remote.setContentDescription(getString(R.string.one_remote_title) + " · " +
                 (OneRemoteServer.isRunning() ? getString(R.string.on) : getString(R.string.off)));
         panel.addView(remote);
         TextView prayer = oneFeatureRow(R.string.one_prayer_title);
