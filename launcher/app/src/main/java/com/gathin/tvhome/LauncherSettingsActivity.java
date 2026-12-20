@@ -6,6 +6,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -226,7 +227,7 @@ public final class LauncherSettingsActivity extends BaseActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         card.topMargin = dp(20);
         TextView title = new TextView(this); title.setText(R.string.one_experience_title);
-        title.setTextColor(0xFFF4F7FC); title.setTextSize(20); title.setTypeface(title.getTypeface(), 1);
+        title.setTextColor(0xFFF4F7FC); title.setTextSize(20); title.setTypeface(title.getTypeface(), Typeface.BOLD);
         panel.addView(title);
         TextView sound = oneFeatureRow(R.string.one_ui_sounds);
         sound.setText(getString(R.string.one_ui_sounds) + " · " +
