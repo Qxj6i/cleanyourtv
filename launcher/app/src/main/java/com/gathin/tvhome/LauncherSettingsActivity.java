@@ -589,7 +589,7 @@ public final class LauncherSettingsActivity extends BaseActivity {
         dialogScroll.setSmoothScrollingEnabled(true);
         dialogScroll.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
         dialogScroll.addView(panel, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        new AlertDialog.Builder(this)
+        AlertDialog displayDialog = new AlertDialog.Builder(this)
                 .setTitle(R.string.screen_area_title)
                 .setView(dialogScroll)
                 .setPositiveButton(R.string.screen_area_apply, (dialog, which) -> {
@@ -609,7 +609,11 @@ public final class LauncherSettingsActivity extends BaseActivity {
                     refresh();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                .create();
+        displayDialog.setOnShowListener(dialog -> {
+            if (displayDialog.getWindow() != null) ScreenArea.apply(displayDialog.getWindow().getDecorView(), choices);
+        });
+        displayDialog.show();
     }
 
     private int dp(int value) {
