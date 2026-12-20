@@ -113,6 +113,12 @@ The launcher's own page has these rows, top to bottom:
   document picker. The JSON backup is size-limited and validated; it does not include app data, accounts,
   Android system settings or the wallpaper image files.
 
+| HAIER ONE control | Behaviour |
+|---|---|
+| **ONE Display** | Decimal diagonal presets (27.0, 32.0, 40.0, 43.0 and 55.0 inches), horizontal and vertical positioning, and a perspective tilt from −25° to +25°. The framing is applied to HAIER ONE activity windows; Android system pages and other apps remain unchanged. A 20-second confirmation can revert an unsafe setting. |
+| **Theme & Layout Studio** | On-device background, glass opacity, icon scale, column count, clock and greeting controls. These are user preferences, not theme configuration keys. |
+| **Control Center** | Remote-accessible shortcuts to Android/OEM settings, picture/display, sound, Wi-Fi, app management, HDMI/input selection, launcher settings, diagnostics and settings backup. OEM pages remain system-owned. |
+
 
 
 **Quick control panel.** The remote's Settings button can open a compact HAIER ONE panel with shortcuts to TV settings, picture, sound, network, apps, launcher settings, diagnostics and settings backup. The panel is local to Home; system-owned settings pages remain Android/OEM screens. Volume Up/Down on Home shows HAIER ONE's own volume HUD; inside another app the native system volume UI remains in control.
