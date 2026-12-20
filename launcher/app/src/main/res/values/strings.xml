@@ -272,4 +272,24 @@
     <string name="one_prayer_fajr">Fajr</string><string name="one_prayer_dhuhr">Dhuhr</string>
     <string name="one_prayer_asr">Asr</string><string name="one_prayer_maghrib">Maghrib</string><string name="one_prayer_isha">Isha</string>
 
+    <string name="settings_nav_hint">CHOOSE A CATEGORY</string>
+    <string name="settings_nav_footer">ONE EXPERIENCE · ONE INTERFACE</string>
+    <string name="settings_category_display">Display &amp; ONE Display</string>
+    <string name="settings_category_appearance">Appearance &amp; Studio</string>
+    <string name="settings_category_audio">Sound &amp; Remote</string>
+    <string name="settings_category_prayer">Prayer times · ONE Prayer</string>
+    <string name="settings_category_system">System &amp; HDMI</string>
+    <string name="settings_preview_kicker">HAIER ONE · SETTINGS</string>
+    <string name="settings_preview_display_title">ONE Display</string>
+    <string name="settings_preview_display_summary">Screen framing, home layout and grid controls.</string>
+    <string name="settings_preview_appearance_title">Appearance Studio</string>
+    <string name="settings_preview_appearance_summary">Wallpaper, glass surfaces, typography and motion.</string>
+    <string name="settings_preview_audio_title">Sound &amp; Remote</string>
+    <string name="settings_preview_audio_summary">Navigation feedback, volume settings and local remote.</string>
+    <string name="settings_preview_prayer_title">ONE Prayer</string>
+    <string name="settings_preview_prayer_summary">Prayer location, local reminders and overlay permissions.</string>
+    <string name="settings_preview_system_title">System &amp; HDMI</string>
+    <string name="settings_preview_system_summary">Home selection, HDMI input switcher and TV diagnostics.</string>
+    <string name="settings_hdmi_sources">HDMI and input sources</string>
+    <string name="settings_hdmi_hint">Opens the TV input switcher when the firmware provides one.</string>
 </resources>

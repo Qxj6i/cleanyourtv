@@ -266,4 +266,24 @@
     <string name="one_prayer_fajr">الفجر</string><string name="one_prayer_dhuhr">الظهر</string><string name="one_prayer_asr">العصر</string>
     <string name="one_prayer_maghrib">المغرب</string><string name="one_prayer_isha">العشاء</string>
 
+    <string name="settings_nav_hint">اختر أحد الأقسام</string>
+    <string name="settings_nav_footer">ONE EXPERIENCE · ONE INTERFACE</string>
+    <string name="settings_category_display">العرض و ONE Display</string>
+    <string name="settings_category_appearance">المظهر والاستوديو</string>
+    <string name="settings_category_audio">الصوت والريموت</string>
+    <string name="settings_category_prayer">مواقيت الصلاة · ONE Prayer</string>
+    <string name="settings_category_system">النظام و HDMI</string>
+    <string name="settings_preview_kicker">HAIER ONE · الإعدادات</string>
+    <string name="settings_preview_display_title">ONE Display</string>
+    <string name="settings_preview_display_summary">إطار الشاشة وتخطيط الرئيسية وإعدادات شبكة التطبيقات.</string>
+    <string name="settings_preview_appearance_title">استوديو المظهر</string>
+    <string name="settings_preview_appearance_summary">الخلفية والأسطح الزجاجية والخطوط والحركة.</string>
+    <string name="settings_preview_audio_title">الصوت والريموت</string>
+    <string name="settings_preview_audio_summary">أصوات التنقل وإعدادات الصوت والتحكم المحلي.</string>
+    <string name="settings_preview_prayer_title">ONE Prayer</string>
+    <string name="settings_preview_prayer_summary">موقع الصلاة والتنبيهات المحلية وصلاحية الظهور.</string>
+    <string name="settings_preview_system_title">النظام و HDMI</string>
+    <string name="settings_preview_system_summary">اختيار الشاشة الرئيسية ومصادر HDMI وتشخيصات التلفاز.</string>
+    <string name="settings_hdmi_sources">مصادر HDMI ومداخل التلفاز</string>
+    <string name="settings_hdmi_hint">يفتح قائمة مصادر التلفاز إذا كان البرنامج الثابت يوفّرها.</string>
 </resources>

@@ -200,10 +200,10 @@ public final class LauncherSettingsActivity extends BaseActivity {
         });
         findViewById(R.id.defaultHomeChoice).setOnClickListener(v ->
                 open(new Intent(this, HomeSettingsActivity.class)));
-        findViewById(R.id.soundSettingsChoice).setOnClickListener(v ->
-                open(SystemSettings.intent(this, Settings.ACTION_SOUND_SETTINGS)));
         findViewById(R.id.tvSettingsChoice).setOnClickListener(v ->
                 open(SystemSettings.intent(this, Settings.ACTION_SETTINGS)));
+        findViewById(R.id.hdmiSourcesChoice).setOnClickListener(v ->
+                open(new Intent("com.android.tv.action.VIEW_INPUTS")));
         findViewById(R.id.diagnosticsChoice).setOnClickListener(v ->
                 open(new Intent(this, DiagnosticsActivity.class)));
         findViewById(R.id.backupChoice).setOnClickListener(v ->

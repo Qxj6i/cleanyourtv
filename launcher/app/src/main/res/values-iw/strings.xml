@@ -263,4 +263,24 @@
     <string name="one_prayer_fajr">שחרית</string><string name="one_prayer_dhuhr">צהריים</string>
     <string name="one_prayer_asr">מנחה</string><string name="one_prayer_maghrib">שקיעה</string><string name="one_prayer_isha">ערבית</string>
 
+    <string name="settings_nav_hint">בחירת קטגוריה</string>
+    <string name="settings_nav_footer">ONE EXPERIENCE · ONE INTERFACE</string>
+    <string name="settings_category_display">תצוגה ו־ONE Display</string>
+    <string name="settings_category_appearance">מראה וסטודיו</string>
+    <string name="settings_category_audio">שמע ושלט רחוק</string>
+    <string name="settings_category_prayer">זמני תפילה · ONE Prayer</string>
+    <string name="settings_category_system">מערכת ו־HDMI</string>
+    <string name="settings_preview_kicker">HAIER ONE · הגדרות</string>
+    <string name="settings_preview_display_title">ONE Display</string>
+    <string name="settings_preview_display_summary">מסגור המסך, פריסת הבית והגדרות רשת האפליקציות.</string>
+    <string name="settings_preview_appearance_title">סטודיו מראה</string>
+    <string name="settings_preview_appearance_summary">טפט, משטחי זכוכית, טיפוגרפיה ותנועה.</string>
+    <string name="settings_preview_audio_title">שמע ושלט רחוק</string>
+    <string name="settings_preview_audio_summary">צלילי ניווט, הגדרות שמע ושלט מקומי.</string>
+    <string name="settings_preview_prayer_title">ONE Prayer</string>
+    <string name="settings_preview_prayer_summary">מיקום תפילה, התראות מקומיות והרשאות שכבת-על.</string>
+    <string name="settings_preview_system_title">מערכת ו־HDMI</string>
+    <string name="settings_preview_system_summary">בחירת מסך הבית, מקורות HDMI ואבחון הטלוויזיה.</string>
+    <string name="settings_hdmi_sources">מקורות HDMI וכניסות טלוויזיה</string>
+    <string name="settings_hdmi_hint">פותח את בורר הכניסות אם קושחת הטלוויזיה מספקת אותו.</string>
 </resources>
