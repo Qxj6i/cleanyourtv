@@ -100,9 +100,7 @@ The core stays small on purpose. Pick the smallest home that fits (CONTRIBUTING,
 | A whole new launcher, a heavy restyle, a port to another platform, a lower `minSdk`, new permissions or network access, Fire TV Home takeover, a changed default for every TV | Your own repository, plus one row in `SHOWCASE.md` |
 | Safety rules in `PROMPT.md`, the Home-safety logic in the scripts, protected packages, CI and workflows, and the APK size gate | Require explicit repository-owner approval before changing these protected controls; approval was granted for the HAIER ONE 1 MiB gate on its development branch. |
 
-Every PR is reviewed by the maintainer and by a bot that apply `.github/maintainer/MAINTAINER.md`: read its
-verdicts before a non-trivial PR. Changes to the Home or launch path (Home key, boot, return to Home, the
-install scripts) are usually held for a run on a real TV.
+Maintainer and bot review every PR (`.github/maintainer/MAINTAINER.md`). Home, boot, return-to-Home and install-script changes usually wait for a real-TV run.
 
 ## Workflows
 
