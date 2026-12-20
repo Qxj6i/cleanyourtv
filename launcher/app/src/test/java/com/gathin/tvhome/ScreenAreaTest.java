@@ -82,6 +82,24 @@ public class ScreenAreaTest {
     }
 
     @Test
+    public void decimalInchPresetsKeepTheirExactRequestedDiagonal() {
+        assertEquals(27.0f, ScreenArea.clampInches(27.0f), 0.0001f);
+        assertEquals(32.0f, ScreenArea.clampInches(32.0f), 0.0001f);
+        assertEquals(40.0f, ScreenArea.clampInches(40.0f), 0.0001f);
+        assertEquals(43.0f, ScreenArea.clampInches(43.0f), 0.0001f);
+        assertEquals(55.0f, ScreenArea.clampInches(55.0f), 0.0001f);
+        assertEquals(32.0f / 55.0f, ScreenArea.scaleForInches(32.0f), 0.0001f);
+    }
+
+    @Test
+    public void tiltIsClampedToThePerspectiveSafetyRange() {
+        assertEquals(-25.0f, ScreenArea.clampTilt(-40.0f), 0.0001f);
+        assertEquals(25.0f, ScreenArea.clampTilt(40.0f), 0.0001f);
+        assertEquals(12.5f, ScreenArea.clampTilt(12.5f), 0.0001f);
+        assertEquals(0.0f, ScreenArea.clampTilt(Float.NaN), 0.0001f);
+    }
+
+    @Test
     public void confirmationWindowStartsAtTwentySeconds() {
         assertEquals(20_000L, ScreenArea.remainingConfirmationMs(1_000L, 1_000L));
     }
