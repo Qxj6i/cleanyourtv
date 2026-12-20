@@ -18,7 +18,7 @@
      `values-sl`, `values-uk` and `values-hu` set it), and `rtl_app_grid`/`rtl_menu_bar` true for right-to-left languages
      (`values-ar` and `values-iw`).
    - `fonts.xml`: point `font_body`, `font_regular` and the other `font_*` at system families when needed:
-     Arabic (`values-ar`) uses the device sans-serif family for shaping and glyph fallback; Vietnamese (`values-vi`)
+     Arabic (`values-ar`) uses the bundled IBM Plex Sans Arabic regular face; Vietnamese (`values-vi`)
      does so because bundled Outfit lacks glyphs for many accented letters (#833).
    - `lunar.xml`: the lunar date format, the leap-month wording and the stem and branch names, for a
      language that names them itself (`values-zh-rCN`, `values-zh-rTW`, `values-vi`, `values-ko`). Keep
@@ -40,7 +40,7 @@
    locale folder whose file still carries the old name - one failure per folder, not one in total.
 6. Moving hard-coded text into resources is welcome; do not bundle unrelated build changes with it.
 7. Check the size gate before you push. A language's strings ship in the release APK, and that APK has to
-   not exceed 1,048,576 B (1024 KiB / 1 MiB): `launcher/app/build/outputs/apk/release/app-release.apk`, measured with
+   not exceed 1,048,576 B (1024 KB / 1024 KiB / 1 MiB): `launcher/app/build/outputs/apk/release/app-release.apk`, measured with
    `stat -c %s` on Linux or `stat -f %z` on macOS, and checked inclusively by the "Launcher build and unit tests" job
    on every pull request. `README.md` quotes the launcher at about 609 KB, so a full language can be the
    difference between green and a failed build. A language that does not fit is a maintainer decision, not
