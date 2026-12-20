@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="ReferenceType">
-    <!-- Arabic UI uses bundled IBM Plex Sans Arabic for consistent typography across Home, clock and settings. -->
-    <string name="font_body" translatable="false">@font/ibm_plex_sans_arabic</string>
-    <string name="font_regular" translatable="false">@font/ibm_plex_sans_arabic</string>
-    <string name="font_light" translatable="false">@font/ibm_plex_sans_arabic</string>
-    <string name="font_extralight" translatable="false">@font/ibm_plex_sans_arabic</string>
-    <string name="font_medium" translatable="false">@font/ibm_plex_sans_arabic</string>
-</resources>
