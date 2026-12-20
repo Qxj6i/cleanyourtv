@@ -335,6 +335,7 @@ public final class LauncherSettingsActivity extends BaseActivity {
                             .putBoolean(Config.SHOW_CLOCK_KEY, showClock.isChecked())
                             .putBoolean(Config.SHOW_GREETING_KEY, showGreeting.isChecked())
                             .apply();
+                    applyWindowFraming();
                     changed();
                     refresh();
                 })
@@ -513,7 +514,7 @@ public final class LauncherSettingsActivity extends BaseActivity {
                 previewContent.setPivotY(height / 2f);
                 previewContent.setScaleX(scale);
                 previewContent.setScaleY(scale);
-                previewContent.setTranslationX(ScreenArea.horizontalOffsetPx(width, size, offset));
+                previewContent.setTranslationX(ScreenArea.horizontalOffsetPx(width, scale, offset));
                 previewContent.setTranslationY(ScreenArea.verticalOffsetPx(height, scale, verticalOffset));
                 previewContent.setRotationY(tilt);
                 previewContent.setCameraDistance(Math.max(width, height) * 4f);
@@ -573,6 +574,7 @@ public final class LauncherSettingsActivity extends BaseActivity {
                             ScreenArea.MIN_OFFSET_PERCENT + offsetBar.getProgress(),
                             ScreenArea.MIN_VERTICAL_OFFSET_PERCENT + verticalOffsetBar.getProgress(),
                             ScreenArea.MIN_TILT_DEGREES + tiltBar.getProgress() / 10f);
+                    applyWindowFraming();
                     changed();
                     refresh();
                 })
