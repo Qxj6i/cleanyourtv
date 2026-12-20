@@ -29,10 +29,17 @@
             android:paddingBottom="10dp"
             android:text="@string/quick_control_center_title" />
 
-        <LinearLayout
-            android:id="@+id/rows"
+        <ScrollView
+            android:id="@+id/rowsScroll"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
+            android:layout_height="520dp"
+            android:fillViewport="false"
+            android:scrollbars="none">
+            <LinearLayout
+                android:id="@+id/rows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </ScrollView>
     </LinearLayout>
 </FrameLayout>
