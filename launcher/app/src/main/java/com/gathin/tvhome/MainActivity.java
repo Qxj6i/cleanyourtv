@@ -956,6 +956,9 @@ public class MainActivity extends BaseActivity implements AppAdapter.TileListene
         // Keep focus on the top bar at its ends and at the top: Android's focus finder would otherwise
         // jump to a tile far below when there is nothing in that direction.
         boolean rtlMenuBar = getResources().getBoolean(R.bool.rtl_menu_bar);
+        // Explicitly wire visible top-bar neighbours. Android's default focus finder can skip hidden
+        // pills inconsistently on TV firmware; this graph is deterministic in both menu directions.
+        TopBarFocusGraph.connect((ViewGroup) findViewById(R.id.topButtons), rtlMenuBar);
         View.OnKeyListener pillKeys = (v, keyCode, event) -> {
             if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
             if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return true;
