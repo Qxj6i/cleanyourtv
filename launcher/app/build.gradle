@@ -79,6 +79,23 @@ android {
     }
 }
 
+
+// Decode the licensed source font into Android's generated res/font at build time.
+def ibmPlexFontInput = rootProject.file('font-assets/IBMPlexSansArabic-Regular.ttf.b64')
+def ibmPlexGeneratedRes = layout.buildDirectory.dir('generated/res/ibmPlexArabic')
+android.sourceSets.main.res.srcDir(ibmPlexGeneratedRes)
+tasks.register('prepareIbmPlexArabicFont') {
+    inputs.file(ibmPlexFontInput)
+    outputs.file(ibmPlexGeneratedRes.map { it.file('font/ibm_plex_sans_arabic.ttf') })
+    doLast {
+        def target = ibmPlexGeneratedRes.get().file('font/ibm_plex_sans_arabic.ttf').asFile
+        target.parentFile.mkdirs()
+        target.bytes = java.util.Base64.getDecoder().decode(ibmPlexFontInput.text.replaceAll('\\s', ''))
+    }
+}
+tasks.named('preBuild').configure { dependsOn('prepareIbmPlexArabicFont') }
+
+
 dependencies {
     implementation 'androidx.recyclerview:recyclerview:1.3.2'
     implementation 'androidx.dynamicanimation:dynamicanimation:1.0.0'
