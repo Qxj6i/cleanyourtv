@@ -96,7 +96,7 @@ import java.util.Set;
 /**
  * tvOS style home: black, a pinned dock row, an app grid, and one glass highlight that springs between tiles.
  */
-public class MainActivity extends Activity implements AppAdapter.TileListener {
+public class MainActivity extends BaseActivity implements AppAdapter.TileListener {
     @Override
     protected void attachBaseContext(android.content.Context base) {
         super.attachBaseContext(LauncherLocale.wrap(base));   // locale
@@ -528,7 +528,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         volumeOverlay = new VolumeOverlay(this, root);
         SharedPreferences screenAreaPrefs = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
         ScreenArea.recoverIfExpired(screenAreaPrefs);
-        ScreenArea.apply(root, screenAreaPrefs);
+
         String studioBackground = screenAreaPrefs.getString(Config.BACKGROUND_STYLE_KEY, "theme");
         if ("glass".equals(studioBackground)) {
             root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
@@ -1156,7 +1156,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         super.onResume();
         SharedPreferences screenAreaPrefs = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
         ScreenArea.recoverIfExpired(screenAreaPrefs);
-        ScreenArea.apply(root, screenAreaPrefs);
+
         resumed = true;
         inFront = true;
         // A festival that started or ended while Home was in the background: rebuild with or without it.
@@ -1226,7 +1226,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         long remaining = ScreenArea.remainingConfirmationMs(preferences);
         if (remaining <= 0L) {
             ScreenArea.revert(preferences);
-            ScreenArea.apply(root, preferences);
+
             return;
         }
         screenAreaConfirmShowing = true;
@@ -1255,7 +1255,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             ScreenArea.confirm(preferences);
         } else {
             ScreenArea.revert(preferences);
-            ScreenArea.apply(root, preferences);
+
         }
         screenAreaConfirmShowing = false;
         if (screenAreaConfirmDialog != null && screenAreaConfirmDialog.isShowing()) {
