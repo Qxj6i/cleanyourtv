@@ -13,6 +13,7 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
 import android.view.ViewGroup;
+import android.graphics.Rect;
 import android.widget.TextView;
 import android.widget.LinearLayout;
 import android.widget.FrameLayout;
@@ -200,6 +201,10 @@ public final class LauncherSettingsActivity extends BaseActivity {
         findViewById(R.id.backupChoice).setOnClickListener(v ->
                 open(new Intent(this, SettingsBackupActivity.class)));
         refresh();
+        ScrollView settingsScroll = findViewById(R.id.settingsScroll);
+        settingsScroll.setSmoothScrollingEnabled(true);
+        settingsScroll.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
+        installFocusAutoScroll(settingsScroll, settingsScroll);
         if (config.launcherSettingsButton) reorderChoice.requestFocus();
         else columnChoices[Math.max(0, Math.min(columns - 4, 3))].requestFocus();
     }
@@ -216,6 +221,24 @@ public final class LauncherSettingsActivity extends BaseActivity {
         animations = current.animations;
         advancedEffects = current.animations && current.advancedEffects;
         refresh();
+    }
+
+
+    /** Keep every focused D-pad target visible, including the lower display and tilt controls. */
+    private void installFocusAutoScroll(View view, ScrollView scroll) {
+        if (view.isFocusable()) {
+            view.setOnFocusChangeListener((target, focused) -> {
+                if (!focused) return;
+                scroll.post(() -> {
+                    Rect bounds = new Rect(0, 0, target.getWidth(), target.getHeight());
+                    scroll.requestChildRectangleOnScreen(target, bounds, true);
+                });
+            });
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) installFocusAutoScroll(group.getChildAt(i), scroll);
+        }
     }
 
     private void reverseRow(TextView[] views) {
