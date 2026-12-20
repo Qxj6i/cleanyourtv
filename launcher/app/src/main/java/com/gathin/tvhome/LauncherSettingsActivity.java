@@ -179,7 +179,8 @@ public final class LauncherSettingsActivity extends BaseActivity {
                     .remove(Config.BACKGROUND_STYLE_KEY).remove(Config.GLASS_OPACITY_KEY)
                     .remove(Config.ICON_SCALE_KEY).remove(Config.ARABIC_FONT_KEY)
                     .remove(Config.SHOW_CLOCK_KEY).remove(Config.SHOW_GREETING_KEY)
-                    .remove(ScreenArea.SIZE_KEY).remove(ScreenArea.OFFSET_X_KEY).remove(ScreenArea.OFFSET_Y_KEY).commit();
+                    .remove(ScreenArea.SIZE_KEY).remove(ScreenArea.SIZE_INCHES_KEY).remove(ScreenArea.OFFSET_X_KEY)
+                    .remove(ScreenArea.OFFSET_Y_KEY).remove(ScreenArea.TILT_KEY).commit();
             Config current = Config.load(this);
             columns = current.columns;
             rowsBelowDock = current.rowsBelowDock;
@@ -778,8 +779,9 @@ public final class LauncherSettingsActivity extends BaseActivity {
                 || choices.contains(Config.BACKGROUND_STYLE_KEY) || choices.contains(Config.GLASS_OPACITY_KEY)
                 || choices.contains(Config.ICON_SCALE_KEY) || choices.contains(Config.ARABIC_FONT_KEY)
                 || choices.contains(Config.SHOW_CLOCK_KEY) || choices.contains(Config.SHOW_GREETING_KEY)
-                || choices.contains(ScreenArea.SIZE_KEY) || choices.contains(ScreenArea.OFFSET_X_KEY)
-                || choices.contains(ScreenArea.OFFSET_Y_KEY);
+                || choices.contains(ScreenArea.SIZE_KEY) || choices.contains(ScreenArea.SIZE_INCHES_KEY)
+                || choices.contains(ScreenArea.OFFSET_X_KEY) || choices.contains(ScreenArea.OFFSET_Y_KEY)
+                || choices.contains(ScreenArea.TILT_KEY);
     }
 
     private void open(Intent intent) {
