@@ -124,7 +124,7 @@ jobs:
           size=$(stat -c %s launcher/app/build/outputs/apk/release/app-release.apk)
           echo "release APK: $((size / 1024)) KB"
           echo "release APK exact size: ${size} bytes (budget: 1024 KiB (1 MiB))"
-          test "$size" -lt 1048576 || { echo "APK is over the 1024 KiB (1 MiB) budget; keep the launcher efficient for low-memory TVs"; exit 1; }
+          test "$size" -le 1048576 || { echo "APK is over the 1024 KiB (1 MiB) budget; keep the launcher efficient for low-memory TVs"; exit 1; }
       - name: Haier release excludes Play Protect-sensitive helper services
         run: |
           apk=launcher/app/build/outputs/apk/release/app-release.apk
