@@ -99,7 +99,7 @@ final class OnePrayerService {
         AlarmManager a=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);if(a==null)return;
         if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.S && a.canScheduleExactAlarms()) a.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,e.atMillis,pi);
         else if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.M) a.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,e.atMillis,pi);
-        else a.set(AlarmManager.RTC_WAKEUP,e.atMillis,pi)
+        else a.set(AlarmManager.RTC_WAKEUP,e.atMillis,pi);
     }
     static void cancel(Context c){
         Intent i=new Intent(c,OnePrayerAlarmReceiver.class).setAction(ACTION_ALARM);
