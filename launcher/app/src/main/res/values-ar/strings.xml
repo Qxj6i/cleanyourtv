@@ -104,7 +104,7 @@
 
     <string name="screen_area_title">مساحة الشاشة النشطة</string>
     <string name="screen_area_row_label">مساحة الشاشة النشطة</string>
-    <string name="screen_area_hint_state">الحجم الحالي: %1$d%% · الموضع الأفقي: %2$d%%. الواجهة الرئيسية فقط.</string>
+    <string name="screen_area_hint_state">الحجم الحالي: %1$d%% · الموضع الأفقي: %2$d%%. جميع شاشات HAIER ONE.</string>
     <string name="screen_area_scope_hint">يُطبّق الإطار على شاشات HAIER ONE وإعداداتها معاً؛ ولا يغيّر التطبيقات الأخرى أو صفحات نظام Android أو تشغيل الفيديو. الهوامش السوداء جزء من الصورة.</string>
     <string name="screen_area_preview_label">معاينة الشاشة الرئيسية</string>
     <string name="screen_area_size_value">قطر الإطار: %1$.1f بوصة</string>
@@ -117,7 +117,7 @@
     <string name="screen_area_reset">إعادة ضبط المساحة</string>
 
     <string name="screen_area_confirm_title">الإبقاء على مساحة الشاشة؟</string>
-    <string name="screen_area_confirm_message">هل تريد الإبقاء على إطار الرئيسية هذا؟ إذا لم تؤكد خلال %1$d ثانية، ستعود إلى الإعداد السابق.</string>
+    <string name="screen_area_confirm_message">هل تريد الإبقاء على إطار HAIER ONE هذا؟ إذا لم تؤكد خلال %1$d ثانية، ستعود إلى الإعداد السابق.</string>
     <string name="screen_area_keep">الإبقاء</string>
     <string name="screen_area_revert">تراجع</string>
 
