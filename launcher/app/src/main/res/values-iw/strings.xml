@@ -161,9 +161,10 @@
     <string name="screen_area_row_label">אזור מסך פעיל</string>
     <string name="screen_area_scope_hint">מסך הבית בלבד. אפליקציות אחרות, תפריטי מערכת והפעלת וידאו אינם משתנים. השוליים השחורים הם חלק מהתמונה; פיקסלים במסך LCD אינם נכבים, והקטנה אינה משחזרת פרטים שאבדו.</string>
     <string name="screen_area_preview_label">תצוגה מקדימה של מסך הבית</string>
-    <string name="screen_area_size_value">גודל מסך הבית: %1$d%%</string>
+    <string name="screen_area_size_value">אלכסון המסגרת: %1$.1f אינץ׳</string>
     <string name="screen_area_offset_value">מיקום אופקי: %1$d%%</string>
     <string name="screen_area_vertical_offset_value">מיקום אנכי: %1$d%%</string>
+    <string name="screen_area_tilt_value">הטיית פרספקטיבה: %1$.1f°</string>
     <string name="screen_area_state">אזור מסך: %1$d%% · X %2$d%%</string>
     <string name="screen_area_hint_state">גודל נוכחי: %1$d%% · מיקום אופקי: %2$d%%. מסך הבית בלבד.</string>
     <string name="screen_area_center">מרכוז</string>
