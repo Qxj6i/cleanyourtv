@@ -23,7 +23,7 @@ class HaierSettingsLayoutTest(unittest.TestCase):
             "rows0", "rows1", "rows2", "rows3",
             "dock100", "dock70", "dock50", "dock30",
             "clockSystem", "clock12", "clock24",
-            "screenAreaChoice", "screenAreaHint", "wallpaperChoice",
+            "screenAreaChoice", "screenAreaHint", "wallpaperChoice", "themeStudioChoice",
             "animationsChoice", "advancedChoice", "openOnStartChoice",
             "followThemeChoice", "defaultHomeChoice", "soundSettingsChoice",
             "tvSettingsChoice", "diagnosticsChoice", "backupChoice",
