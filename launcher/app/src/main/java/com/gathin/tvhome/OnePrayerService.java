@@ -78,8 +78,7 @@ final class OnePrayerService {
             double offset=zone.getOffset(date.getTimeInMillis())/3600000d;
             OnePrayerCalculator.Times t=OnePrayerCalculator.calculate(date,lat,lon,offset,OnePrayerCalculator.Method.UMM_AL_QURA,false,1);
             double[] m={t.fajr,t.dhuhr,t.asr,t.maghrib,t.isha};
-            for(int i=0;i<5;i++){if(!Double.isFinite(m[i]))continue;Calendar at=(Calendar)date.clone();at.add(Calendar.MINUTE,(int)Math.round(m[i]));
-                if(at.getTimeInMillis()>now+1000)return new Event(at.getTimeInMillis(),names[i]);}
+            for(int i=0;i<5;i++){if(!Double.isFinite(m[i]))continue;long atMillis=OnePrayerCalculator.toEpochMillis(date,m[i]); if(atMillis>now+1000)return new Event(atMillis,names[i]);}
         }
         return null;
     }
@@ -98,7 +97,9 @@ final class OnePrayerService {
         Intent i=new Intent(c,OnePrayerAlarmReceiver.class).setAction(ACTION_ALARM).putExtra(EXTRA_PRAYER,c.getString(e.nameRes));
         PendingIntent pi=PendingIntent.getBroadcast(c,REQUEST,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         AlarmManager a=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);if(a==null)return;
-        if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.S && a.canScheduleExactAlarms()) a.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,e.atMillis,pi);\n        else if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.M) a.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,e.atMillis,pi);\n        else a.set(AlarmManager.RTC_WAKEUP,e.atMillis,pi);
+        if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.S && a.canScheduleExactAlarms()) a.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,e.atMillis,pi);
+        else if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.M) a.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,e.atMillis,pi);
+        else a.set(AlarmManager.RTC_WAKEUP,e.atMillis,pi)
     }
     static void cancel(Context c){
         Intent i=new Intent(c,OnePrayerAlarmReceiver.class).setAction(ACTION_ALARM);
