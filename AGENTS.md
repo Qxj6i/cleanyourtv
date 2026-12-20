@@ -63,9 +63,8 @@ to them for the detail.
   SmartCast: stop, nothing here applies. Send the person to https://cleanyour.tv/not-android, which turns
   off the tracking with the remote.
 
-The person's backups (`backup/`), screenshots (`shots/`), notes (`work/`) and the ADB key
-(`tools/adbkey/`) are listed in `.gitignore` and must never be committed. If the person wants to
-share their TV's list afterwards, follow [`docs/workflows/tv-list.md`](docs/workflows/tv-list.md).
+The person's backups, screenshots, notes and ADB key are git-ignored and must never be committed.
+To share a TV list, follow [`docs/workflows/tv-list.md`](docs/workflows/tv-list.md).
 
 ## Repo map
 
@@ -99,7 +98,7 @@ The core stays small on purpose. Pick the smallest home that fits (CONTRIBUTING,
 | A new look: colours, wallpaper, dock, columns, that existing config keys can carry | `themes/<name>/` |
 | A widget or tile that can be its own small app | `addons/<name>/`, as a module card that never touches `launcher/` |
 | A whole new launcher, a heavy restyle, a port to another platform, a lower `minSdk`, new permissions or network access, Fire TV Home takeover, a changed default for every TV | Your own repository, plus one row in `SHOWCASE.md` |
-| Safety rules in `PROMPT.md`, the Home-safety logic in the scripts, protected packages, CI and workflows, and the APK size gate | Require explicit repository-owner approval before changing these protected controls; approval was granted for the HAIER ONE 1 MiB gate on `haier-one/development`. |
+| Safety rules in `PROMPT.md`, the Home-safety logic in the scripts, protected packages, CI and workflows, and the APK size gate | Require explicit repository-owner approval before changing these protected controls; approval was granted for the HAIER ONE 1 MiB gate on its development branch. |
 
 Every PR is reviewed by the maintainer and by a bot that apply `.github/maintainer/MAINTAINER.md`: read its
 verdicts before a non-trivial PR. Changes to the Home or launch path (Home key, boot, return to Home, the
