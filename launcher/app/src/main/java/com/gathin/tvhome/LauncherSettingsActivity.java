@@ -210,6 +210,7 @@ public final class LauncherSettingsActivity extends BaseActivity {
                 open(new Intent(this, SettingsBackupActivity.class)));
         refresh();
         appendOneFeaturesPanel();
+        appendSystemStatusPanel();
         setupSettingsNavigation();
         ScrollView settingsScroll = findViewById(R.id.settingsScroll);
         settingsScroll.setSmoothScrollingEnabled(true);
@@ -260,6 +261,7 @@ public final class LauncherSettingsActivity extends BaseActivity {
         TextView soundSettings = oneFeatureRow(R.string.quick_sound);
         soundSettings.setOnClickListener(v -> open(SystemSettings.intent(this, Settings.ACTION_SOUND_SETTINGS)));
         audioPanel.addView(soundSettings);
+        addRemoteButtonAssignments(audioPanel);
         audioContent.addView(audioPanel, panelLayoutParams());
 
         LinearLayout prayerContent = findViewById(R.id.prayerContent);
@@ -308,6 +310,102 @@ public final class LauncherSettingsActivity extends BaseActivity {
         note.setTextColor(0xFF9EADBF); note.setTextSize(12); note.setPadding(0, dp(12), 0, 0);
         prayerPanel.addView(note);
         prayerContent.addView(prayerPanel, panelLayoutParams());
+    }
+
+    private void addRemoteButtonAssignments(LinearLayout panel) {
+        TextView heading = new TextView(this);
+        heading.setText(R.string.remote_button_assignments);
+        heading.setTextColor(0xFFF4F7FC); heading.setTextSize(17);
+        heading.setPadding(0, dp(16), 0, dp(4));
+        panel.addView(heading);
+        String[] keys = {"remote_red", "remote_green", "remote_yellow", "remote_blue", "remote_info"};
+        int[] labels = {R.string.remote_red, R.string.remote_green, R.string.remote_yellow,
+                R.string.remote_blue, R.string.remote_info};
+        for (int i = 0; i < keys.length; i++) {
+            final String prefKey = keys[i];
+            TextView row = oneFeatureRow(labels[i]);
+            refreshRemoteButtonRow(row, prefKey);
+            row.setOnClickListener(v -> {
+                String[] actions = {"none", "hdmi", "prayer", "remote", "tilt"};
+                int[] names = {R.string.remote_action_none, R.string.remote_action_hdmi,
+                        R.string.remote_action_prayer, R.string.remote_action_remote, R.string.remote_action_tilt};
+                new AlertDialog.Builder(this).setTitle(labelsForRemoteKey(prefKey))
+                        .setItems(names, (dialog, which) -> {
+                            choices.edit().putString(prefKey, actions[which]).apply();
+                            refreshRemoteButtonRow(row, prefKey);
+                        }).show();
+            });
+            panel.addView(row);
+        }
+    }
+
+    private int labelsForRemoteKey(String key) {
+        if ("remote_red".equals(key)) return R.string.remote_red;
+        if ("remote_green".equals(key)) return R.string.remote_green;
+        if ("remote_yellow".equals(key)) return R.string.remote_yellow;
+        if ("remote_blue".equals(key)) return R.string.remote_blue;
+        return R.string.remote_info;
+    }
+
+    private void refreshRemoteButtonRow(TextView row, String key) {
+        String action = choices.getString(key, "none");
+        int label = "hdmi".equals(action) ? R.string.remote_action_hdmi
+                : "prayer".equals(action) ? R.string.remote_action_prayer
+                : "remote".equals(action) ? R.string.remote_action_remote
+                : "tilt".equals(action) ? R.string.remote_action_tilt : R.string.remote_action_none;
+        row.setText(getString(labelsForRemoteKey(key)) + " · " + getString(label));
+    }
+
+    private void appendSystemStatusPanel() {
+        LinearLayout section = findViewById(R.id.settingsSectionSystem);
+        LinearLayout panel = oneGlassPanel(R.string.system_live_status);
+        String wifi = getString(R.string.diagnostics_unavailable);
+        String ip = getString(R.string.diagnostics_unavailable);
+        try {
+            android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager) getApplicationContext()
+                    .getSystemService(WIFI_SERVICE);
+            if (wm != null) {
+                android.net.wifi.WifiInfo info = wm.getConnectionInfo();
+                if (info != null && info.getSSID() != null) wifi = info.getSSID().replace("\"","").trim();
+                if (info != null && info.getIpAddress() != 0) {
+                    int raw = info.getIpAddress();
+                    ip = (raw & 255) + "." + ((raw >> 8) & 255) + "." + ((raw >> 16) & 255) + "." + ((raw >> 24) & 255);
+                }
+            }
+        } catch (SecurityException ignored) { }
+        addSystemInfoRow(panel, R.string.system_wifi, wifi + " · " + ip);
+        String bluetooth = getString(R.string.diagnostics_unavailable);
+        try {
+            android.bluetooth.BluetoothAdapter adapter = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
+            if (adapter == null) bluetooth = getString(R.string.system_not_supported);
+            else bluetooth = adapter.isEnabled() ? getString(R.string.on) : getString(R.string.off);
+        } catch (SecurityException ignored) { }
+        addSystemInfoRow(panel, R.string.system_bluetooth, bluetooth);
+        android.os.StatFs stat = new android.os.StatFs(android.os.Environment.getDataDirectory().getPath());
+        long total = stat.getTotalBytes() / (1024L * 1024L * 1024L);
+        long free = stat.getAvailableBytes() / (1024L * 1024L * 1024L);
+        addSystemInfoRow(panel, R.string.diagnostics_storage, getString(R.string.diagnostics_gb_free_of_total,
+                free + " GB", total + " GB"));
+        addSystemInfoRow(panel, R.string.diagnostics_cpu, android.os.Build.HARDWARE + " · "
+                + android.os.Build.SUPPORTED_ABIS[0]);
+        TextView sound = oneFeatureRow(R.string.quick_sound);
+        sound.setOnClickListener(v -> open(SystemSettings.intent(this, Settings.ACTION_SOUND_SETTINGS)));
+        panel.addView(sound);
+        TextView picture = oneFeatureRow(R.string.quick_picture);
+        picture.setOnClickListener(v -> open(SystemSettings.displayIntent(this)));
+        panel.addView(picture);
+        TextView apps = oneFeatureRow(R.string.quick_apps);
+        apps.setOnClickListener(v -> open(SystemSettings.intent(this, Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS)));
+        panel.addView(apps);
+        section.addView(panel, 0, panelLayoutParams());
+    }
+
+    private void addSystemInfoRow(LinearLayout panel, int title, String value) {
+        TextView row = new TextView(this);
+        row.setText(getString(title) + " · " + value);
+        row.setTextColor(0xFFDCE6F2); row.setTextSize(14);
+        row.setPadding(0, dp(9), 0, dp(9));
+        panel.addView(row);
     }
 
     private LinearLayout oneGlassPanel(int titleResource) {

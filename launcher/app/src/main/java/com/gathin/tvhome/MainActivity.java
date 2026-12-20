@@ -1693,6 +1693,69 @@ public class MainActivity extends BaseActivity implements AppAdapter.TileListene
         return false;
     }
 
+    /** Native Haier remote shortcuts. Power is intentionally never handled here. */
+    private boolean handleHaierRemoteKey(KeyEvent event) {
+        int code = event.getKeyCode();
+        boolean handled = code == KeyEvent.KEYCODE_SETTINGS || code == KeyEvent.KEYCODE_MENU
+                || code == KeyEvent.KEYCODE_BOOKMARK || code == KeyEvent.KEYCODE_PROG_RED
+                || code == KeyEvent.KEYCODE_PROG_GREEN || code == KeyEvent.KEYCODE_PROG_YELLOW
+                || code == KeyEvent.KEYCODE_PROG_BLUE || code == KeyEvent.KEYCODE_INFO;
+        if (!handled) return false;
+        if (event.getAction() != KeyEvent.ACTION_UP || event.isCanceled()) return true;
+        if (code == KeyEvent.KEYCODE_SETTINGS) {
+            open(new Intent(this, LauncherSettingsActivity.class));
+        } else if (code == KeyEvent.KEYCODE_MENU) {
+            open(new Intent(this, QuickSettingsActivity.class));
+        } else if (code == KeyEvent.KEYCODE_BOOKMARK) {
+            SharedPreferences p = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
+            float next = Math.abs(ScreenArea.sizeInches(p) - 32f) < 0.1f ? 55f : 32f;
+            if (setOneRemoteDisplay(this, next))
+                Toast.makeText(this, getString(R.string.remote_display_switched, next), Toast.LENGTH_SHORT).show();
+        } else {
+            String key = code == KeyEvent.KEYCODE_PROG_RED ? "remote_red"
+                    : code == KeyEvent.KEYCODE_PROG_GREEN ? "remote_green"
+                    : code == KeyEvent.KEYCODE_PROG_YELLOW ? "remote_yellow"
+                    : code == KeyEvent.KEYCODE_PROG_BLUE ? "remote_blue" : "remote_info";
+            runRemoteShortcut(getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE).getString(key, "none"));
+        }
+        return true;
+    }
+
+    private void runRemoteShortcut(String action) {
+        try {
+            if ("hdmi".equals(action)) {
+                open(new Intent(ACTION_VIEW_INPUTS));
+            } else if ("prayer".equals(action)) {
+                OnePrayerService.Dashboard dashboard = OnePrayerService.dashboard(this, System.currentTimeMillis());
+                if (dashboard != null && dashboard.nextPrayer != null) {
+                    Toast.makeText(this, getString(R.string.remote_prayer_next, dashboard.nextPrayer,
+                            dashboard.countdown), Toast.LENGTH_LONG).show();
+                } else {
+                    Toast.makeText(this, R.string.one_prayer_title, Toast.LENGTH_SHORT).show();
+                }
+            } else if ("remote".equals(action)) {
+                if (OneRemoteServer.isRunning()) {
+                    OneRemoteServer.stop();
+                    Toast.makeText(this, R.string.one_remote_stopped, Toast.LENGTH_SHORT).show();
+                } else {
+                    OneRemoteServer.Session session = OneRemoteServer.start(this);
+                    Toast.makeText(this, getString(R.string.remote_started, session.address), Toast.LENGTH_LONG).show();
+                }
+            } else if ("tilt".equals(action)) {
+                SharedPreferences p = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
+                float tilt = ScreenArea.tiltDegrees(p);
+                float next = tilt >= 20f ? -25f : Math.min(25f, tilt + 5f);
+                ScreenArea.stage(p, ScreenArea.sizeInches(p), ScreenArea.offsetPercent(p),
+                        ScreenArea.verticalOffsetPercent(p), next);
+                applyWindowFraming();
+                maybeConfirmScreenArea();
+                Toast.makeText(this, getString(R.string.remote_tilt_value, next), Toast.LENGTH_SHORT).show();
+            }
+        } catch (ActivityNotFoundException | SecurityException | IOException e) {
+            Toast.makeText(this, R.string.not_available, Toast.LENGTH_SHORT).show();
+        }
+    }
+
     // ---- reorder ---------------------------------------------------------------------------------
 
     /**
@@ -1715,6 +1778,7 @@ public class MainActivity extends BaseActivity implements AppAdapter.TileListene
         if (resumed && event.getKeyCode() >= 1000 && RemoteKeys.handle(this, event, homeAppKeys.get(event.getKeyCode()),
                 homeHoldAppKeys.get(event.getKeyCode()))) return true;
         if (handleSettingsKey(event)) return true;
+        if (handleHaierRemoteKey(event)) return true;
         if (holdOk(event)) return true;
         if (tileMenuEnabled && !reordering && openPopup == null && cardPrompt == null
                 && event.getKeyCode() == KeyEvent.KEYCODE_MENU) {
