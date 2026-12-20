@@ -92,8 +92,8 @@ class ArabicResourcesTest(unittest.TestCase):
                 self.assertIsNotNone(node, f"Missing Arabic font mapping {name}")
                 self.assertEqual(
                     (node.text or "").strip(),
-                    "sans-serif",
-                    f"Arabic {name} should not use a thin system weight at TV viewing distance",
+                    "@font/ibm_plex_sans_arabic",
+                    f"Arabic {name} must use the bundled regular face, not a thin system weight at TV viewing distance",
                 )
 
 
