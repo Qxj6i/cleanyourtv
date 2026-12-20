@@ -7,7 +7,11 @@
     <uses-feature android:name="android.hardware.wifi" android:required="false" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
+    <!-- ONE Remote: the app binds its opt-in HTTP server only to the TV LAN interface. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Optional Prayer overlay; the user must explicitly grant this special app access in Android Settings. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <!-- Required by AudioManager.adjustStreamVolume for the Home-only volume HUD. -->
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
