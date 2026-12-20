@@ -97,7 +97,7 @@ The core stays small. Pick the smallest home that fits (CONTRIBUTING, "Where doe
 | A small launcher switch that is off by default | A pull request here: see [`docs/workflows/launcher-switch.md`](docs/workflows/launcher-switch.md) |
 | A new look: colours, wallpaper, dock, columns, that existing config keys can carry | `themes/<name>/` |
 | A widget or tile that can be its own small app | `addons/<name>/`, as a module card that never touches `launcher/` |
-| A whole new launcher, a heavy restyle, a port to another platform, a lower `minSdk`, new permissions or network access, Fire TV Home takeover, a changed default for every TV | Your own repository, plus one row in `SHOWCASE.md` |
+| A whole new launcher, a heavy restyle, a port to another platform, a lower `minSdk`, new permissions or network access outside the owner-approved HAIER ONE development exception (INTERNET, ACCESS_NETWORK_STATE and optional SYSTEM_ALERT_WINDOW), Fire TV Home takeover, a changed default for every TV | Your own repository, plus one row in `SHOWCASE.md` |
 | Safety rules in `PROMPT.md`, the Home-safety logic in the scripts, protected packages, CI and workflows, and the APK size gate | Require explicit repository-owner approval before changing these protected controls; approval was granted for the HAIER ONE 1 MiB gate on its development branch. |
 
 Maintainer and bot review every PR (`.github/maintainer/MAINTAINER.md`). Home and install-script changes need a real-TV run.
@@ -141,7 +141,7 @@ Never do these in a PR:
 - **No prebuilt APKs or binaries** in the repo, not even as CI artifacts. People build from source.
 - **No uninstalling.** No `pm uninstall` in a list or a script. `pm hide` or `pm block` only with the matching
   undo written in the list header.
-- **No network in the launcher:** no `INTERNET` permission, no network features, no analytics or telemetry, no
+- **No network in the launcher:** no network features, no analytics or telemetry, no
   background services or polling, no blur or video. It targets TVs with 1 GB of RAM.
 - **No new launcher dependencies** without discussing them in an issue first.
 - **No changes to the safety rules** in `PROMPT.md`, the Home guard and other safety checks in
