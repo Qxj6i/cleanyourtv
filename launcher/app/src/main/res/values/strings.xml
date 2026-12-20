@@ -166,11 +166,12 @@
     <string name="screen_area_title">Active screen area</string>
     <string name="screen_area_row_label">Active screen area</string>
     <string name="screen_area_hint_state">Current: %1$d%% · horizontal position: %2$d%%. Home only.</string>
-    <string name="screen_area_scope_hint">Home only. Other apps, system menus and video playback are unchanged. The black margins are part of the picture; LCD pixels are not switched off, and scaling cannot restore lost detail.</string>
+    <string name="screen_area_scope_hint">Applies consistently to HAIER ONE screens and settings. Other apps, Android system pages and video playback are unchanged. Black margins are part of the picture; LCD pixels are not switched off.</string>
     <string name="screen_area_preview_label">Home preview</string>
-    <string name="screen_area_size_value">Home size: %1$d%%</string>
+    <string name="screen_area_size_value">Frame diagonal: %1$.1f in</string>
     <string name="screen_area_offset_value">Horizontal position: %1$d%%</string>
     <string name="screen_area_vertical_offset_value">Vertical position: %1$d%%</string>
+    <string name="screen_area_tilt_value">Perspective tilt: %1$.1f°</string>
     <string name="screen_area_state">Screen area: %1$d%% · X %2$d%%</string>
     <string name="screen_area_center">Center</string>
     <string name="screen_area_apply">Apply</string>
