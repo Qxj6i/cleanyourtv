@@ -171,7 +171,7 @@ class TranslationRecipeGateReaderTest(unittest.TestCase):
     def test_the_gate_is_read_out_of_ci_yml(self):
         ci = ("jobs:\n  launcher:\n    steps:\n      - run: |\n"
               "          size=$(stat -c %s launcher/app/build/outputs/apk/release/app-release.apk)\n"
-              "          test \"$size\" -lt 409600\n")
+              "          test \"$size\" -le 1048576\n")
         self.assertEqual(("launcher/app/build/outputs/apk/release/app-release.apk", 1048576), gate(ci))
 
     def test_a_ci_yml_without_the_check_is_refused(self):
