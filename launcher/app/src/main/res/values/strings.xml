@@ -237,4 +237,15 @@
     <string name="theme_show_clock">Show clock and date</string>
     <string name="theme_show_greeting">Show greeting</string>
     <string name="theme_columns">Apps per row</string>
+
+    <string name="one_experience_title">ONE Experience</string>
+    <string name="one_ui_sounds">Remote navigation sounds</string>
+    <string name="one_remote_title">ONE Remote · local web control</string>
+    <string name="one_remote_session">Open %1$s on your phone and enter PIN: %2$s. This build currently supports volume controls only.</string>
+    <string name="one_remote_stopped">ONE Remote stopped</string>
+    <string name="one_remote_unavailable">No private IPv4 network is available</string>
+    <string name="one_prayer_title">ONE Prayer</string>
+    <string name="one_prayer_local_core">Offline calculation core · location and alarms not configured</string>
+    <string name="one_services_note">Remote starts only when enabled and stops when switched off. Keep the PIN private. Prayer calculations require your chosen coordinates and local scheduling before alerts can be enabled.</string>
+
 </resources>

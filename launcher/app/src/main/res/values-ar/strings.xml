@@ -235,4 +235,15 @@
     <string name="theme_show_clock">إظهار الساعة والتاريخ</string>
     <string name="theme_show_greeting">إظهار عبارة الترحيب</string>
     <string name="theme_columns">عدد التطبيقات في الصف</string>
+
+    <string name="one_experience_title">تجربة ONE</string>
+    <string name="one_ui_sounds">أصوات التنقل بجهاز التحكم</string>
+    <string name="one_remote_title">ONE Remote · تحكم محلي عبر الويب</string>
+    <string name="one_remote_session">افتح %1$s على هاتفك وأدخل الرمز: %2$s. هذا الإصدار يدعم التحكم بالصوت فقط حالياً.</string>
+    <string name="one_remote_stopped">تم إيقاف ONE Remote</string>
+    <string name="one_remote_unavailable">لا تتوفر شبكة IPv4 محلية خاصة</string>
+    <string name="one_prayer_title">ONE Prayer</string>
+    <string name="one_prayer_local_core">محرك حساب محلي دون إنترنت · لم تُضبط الإحداثيات والتنبيهات</string>
+    <string name="one_services_note">لا يبدأ الريموت إلا عند تفعيله ويمكن إيقافه من هنا. احتفظ بالرمز سرياً. تتطلب مواقيت الصلاة تحديد الإحداثيات وجدولة التنبيهات قبل تفعيلها.</string>
+
 </resources>

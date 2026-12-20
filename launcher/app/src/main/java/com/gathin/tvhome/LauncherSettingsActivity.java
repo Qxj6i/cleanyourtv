@@ -202,12 +202,84 @@ public final class LauncherSettingsActivity extends BaseActivity {
         findViewById(R.id.backupChoice).setOnClickListener(v ->
                 open(new Intent(this, SettingsBackupActivity.class)));
         refresh();
+        appendOneFeaturesPanel();
         ScrollView settingsScroll = findViewById(R.id.settingsScroll);
         settingsScroll.setSmoothScrollingEnabled(true);
         settingsScroll.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
         installFocusAutoScroll(settingsScroll, settingsScroll);
         if (config.launcherSettingsButton) reorderChoice.requestFocus();
         else columnChoices[Math.max(0, Math.min(columns - 4, 3))].requestFocus();
+    }
+
+
+    /** ONE's opt-in services are appended as a compact glass panel; they remain off until selected. */
+    private void appendOneFeaturesPanel() {
+        ScrollView scroll = findViewById(R.id.settingsScroll);
+        LinearLayout content = (LinearLayout) scroll.getChildAt(0);
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(22), dp(18), dp(22), dp(18));
+        GradientDrawable glass = new GradientDrawable();
+        glass.setColor(0xE61A2432); glass.setCornerRadius(dp(22));
+        glass.setStroke(dp(1), 0x334E91D8); panel.setBackground(glass);
+        LinearLayout.LayoutParams card = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        card.topMargin = dp(20);
+        TextView title = new TextView(this); title.setText(R.string.one_experience_title);
+        title.setTextColor(0xFFF4F7FC); title.setTextSize(20); title.setTypeface(title.getTypeface(), 1);
+        panel.addView(title);
+        TextView sound = oneFeatureRow(R.string.one_ui_sounds);
+        sound.setText(getString(R.string.one_ui_sounds) + " · " +
+                (choices.getBoolean("ui_sounds", true) ? getString(R.string.on) : getString(R.string.off)));
+        sound.setOnClickListener(v -> {
+            boolean enabled = !choices.getBoolean("ui_sounds", true);
+            choices.edit().putBoolean("ui_sounds", enabled).apply();
+            sound.setText(getString(R.string.one_ui_sounds) + " · " +
+                    (enabled ? getString(R.string.on) : getString(R.string.off)));
+        });
+        panel.addView(sound);
+        TextView remote = oneFeatureRow(R.string.one_remote_title);
+        remote.setOnClickListener(v -> {
+            if (OneRemoteServer.isRunning()) {
+                OneRemoteServer.stop();
+                remote.setText(getString(R.string.one_remote_title) + " · " + getString(R.string.off));
+                Toast.makeText(this, R.string.one_remote_stopped, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            try {
+                OneRemoteServer.Session session = OneRemoteServer.start(this);
+                remote.setText(getString(R.string.one_remote_title) + " · " + getString(R.string.on));
+                new AlertDialog.Builder(this).setTitle(R.string.one_remote_title)
+                        .setMessage(getString(R.string.one_remote_session, session.address, session.pin))
+                        .setPositiveButton(android.R.string.ok, null).show();
+            } catch (java.io.IOException | SecurityException e) {
+                Toast.makeText(this, R.string.one_remote_unavailable, Toast.LENGTH_LONG).show();
+            }
+        });
+        remote.setText(getString(R.string.one_remote_title) + " · " +
+                (OneRemoteServer.isRunning() ? getString(R.string.on) : getString(R.string.off)));
+        panel.addView(remote);
+        TextView prayer = oneFeatureRow(R.string.one_prayer_title);
+        prayer.setText(getString(R.string.one_prayer_title) + " · " + getString(R.string.one_prayer_local_core));
+        panel.addView(prayer);
+        TextView note = new TextView(this); note.setText(R.string.one_services_note);
+        note.setTextColor(0xFF9EADBF); note.setTextSize(12); note.setPadding(0, dp(10), 0, 0);
+        panel.addView(note);
+        content.addView(panel, card);
+    }
+
+    private TextView oneFeatureRow(int label) {
+        TextView row = new TextView(this);
+        row.setText(label); row.setTextColor(0xFFF0F5FC); row.setTextSize(16);
+        row.setFocusable(true); row.setClickable(true);
+        row.setPadding(dp(14), dp(13), dp(14), dp(13));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(0x1FFFFFFF); bg.setCornerRadius(dp(12));
+        row.setBackground(bg);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(9); row.setLayoutParams(lp);
+        return row;
     }
 
     @Override
