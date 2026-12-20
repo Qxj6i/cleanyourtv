@@ -19,7 +19,7 @@ class HaierSettingsLayoutTest(unittest.TestCase):
 
     def test_all_existing_remote_settings_controls_remain_in_the_layout(self):
         expected = {
-            "reorderChoice", "columns4", "columns5", "columns6", "columns7",
+            "settingsScroll", "reorderChoice", "columns4", "columns5", "columns6", "columns7",
             "rows0", "rows1", "rows2", "rows3",
             "dock100", "dock70", "dock50", "dock30",
             "clockSystem", "clock12", "clock24",
