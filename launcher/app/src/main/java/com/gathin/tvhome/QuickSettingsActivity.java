@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -39,6 +40,9 @@ public final class QuickSettingsActivity extends BaseActivity {
             panel.setLayoutParams(position);
         }
         findViewById(R.id.scrim).setOnClickListener(v -> finish());
+        android.widget.ScrollView rowsScroll = findViewById(R.id.rowsScroll);
+        rowsScroll.setSmoothScrollingEnabled(true);
+        rowsScroll.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
         LinearLayout rows = findViewById(R.id.rows);
         addRow(rows, R.drawable.ic_settings, R.string.tv_settings, 0, SystemSettings.intent(this, Settings.ACTION_SETTINGS));
         addRow(rows, R.drawable.ic_picture, R.string.quick_picture, 0, SystemSettings.displayIntent(this));
