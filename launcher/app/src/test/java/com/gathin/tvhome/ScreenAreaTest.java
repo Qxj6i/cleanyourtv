@@ -82,6 +82,15 @@ public class ScreenAreaTest {
     }
 
     @Test
+    public void legacyRoundedPresetPercentagesMigrateBackToExactDiagonals() {
+        assertEquals(27.0f, ScreenArea.inchesForLegacyPercent(49), 0.0001f);
+        assertEquals(32.0f, ScreenArea.inchesForLegacyPercent(58), 0.0001f);
+        assertEquals(40.0f, ScreenArea.inchesForLegacyPercent(73), 0.0001f);
+        assertEquals(43.0f, ScreenArea.inchesForLegacyPercent(78), 0.0001f);
+        assertEquals(55.0f, ScreenArea.inchesForLegacyPercent(100), 0.0001f);
+    }
+
+    @Test
     public void decimalInchPresetsKeepTheirExactRequestedDiagonal() {
         assertEquals(27.0f, ScreenArea.clampInches(27.0f), 0.0001f);
         assertEquals(32.0f, ScreenArea.clampInches(32.0f), 0.0001f);
