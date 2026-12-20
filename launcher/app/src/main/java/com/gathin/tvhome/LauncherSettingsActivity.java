@@ -400,7 +400,8 @@ public final class LauncherSettingsActivity extends BaseActivity {
                 }
             } else if (focused != null && isInside(focused, sectionPanels[activeSection])
                     && event.getKeyCode() == towardSidebar) {
-                View candidate = focused.focusSearch(towardSidebar);
+                int focusDirection = towardSidebar == KeyEvent.KEYCODE_DPAD_LEFT ? View.FOCUS_LEFT : View.FOCUS_RIGHT;
+                View candidate = focused.focusSearch(focusDirection);
                 if (candidate == null || !isInside(candidate, sectionPanels[activeSection])) {
                     sectionNav[activeSection].requestFocus();
                     return true;
