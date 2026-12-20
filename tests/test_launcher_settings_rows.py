@@ -78,7 +78,7 @@ def row_labels(layout_text, activity_text, strings):
         else:
             continue
         label = row_label(name, strings)
-        if label:
+        if label and not label.startswith("·"):
             rows.append((attr(view, "id").split("/")[-1] or name, label))
     return rows
 
