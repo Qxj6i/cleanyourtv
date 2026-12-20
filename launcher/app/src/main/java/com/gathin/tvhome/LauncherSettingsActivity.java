@@ -17,6 +17,7 @@ import android.widget.TextView;
 import android.widget.LinearLayout;
 import android.widget.FrameLayout;
 import android.widget.SeekBar;
+import android.widget.ScrollView;
 import android.widget.CheckBox;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
@@ -376,7 +377,7 @@ public final class LauncherSettingsActivity extends BaseActivity {
     }
 
     private void showScreenAreaDialog() {
-        int initialSize = ScreenArea.sizePercent(choices);
+        float initialInches = ScreenArea.sizeInches(choices);
         int initialOffset = ScreenArea.offsetPercent(choices);
         int initialVerticalOffset = ScreenArea.verticalOffsetPercent(choices);
         LinearLayout panel = new LinearLayout(this);
@@ -429,8 +430,8 @@ public final class LauncherSettingsActivity extends BaseActivity {
         sizeValue.setPadding(0, dp(4), 0, 0);
         panel.addView(sizeValue);
         SeekBar sizeBar = new SeekBar(this);
-        sizeBar.setMax(ScreenArea.MAX_SIZE_PERCENT - ScreenArea.MIN_SIZE_PERCENT);
-        sizeBar.setProgress(initialSize - ScreenArea.MIN_SIZE_PERCENT);
+        sizeBar.setMax(Math.round((ScreenArea.MAX_SIZE_INCHES - ScreenArea.MIN_SIZE_INCHES) * 10f));
+        sizeBar.setProgress(Math.round((initialInches - ScreenArea.MIN_SIZE_INCHES) * 10f));
         sizeBar.setProgressTintList(ColorStateList.valueOf(getColor(R.color.one_accent)));
         sizeBar.setThumbTintList(ColorStateList.valueOf(getColor(R.color.one_text_primary)));
         sizeBar.setProgressBackgroundTintList(ColorStateList.valueOf(getColor(R.color.one_border_subtle)));
@@ -452,8 +453,7 @@ public final class LauncherSettingsActivity extends BaseActivity {
             LinearLayout.LayoutParams presetParams = new LinearLayout.LayoutParams(0, dp(38), 1f);
             presetParams.setMargins(dp(2), dp(2), dp(2), dp(2));
             presets.addView(preset, presetParams);
-            preset.setOnClickListener(v -> sizeBar.setProgress(
-                    ScreenArea.percentForInches(inches) - ScreenArea.MIN_SIZE_PERCENT));
+            preset.setOnClickListener(v -> sizeBar.setProgress(Math.round((inches - ScreenArea.MIN_SIZE_INCHES) * 10f)));
         }
         panel.addView(presets);
         TextView offsetValue = new TextView(this);
@@ -482,24 +482,41 @@ public final class LauncherSettingsActivity extends BaseActivity {
         verticalOffsetBar.setProgressBackgroundTintList(ColorStateList.valueOf(getColor(R.color.one_border_subtle)));
         verticalOffsetBar.setFocusable(true);
         panel.addView(verticalOffsetBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
+        TextView tiltValue = new TextView(this);
+        tiltValue.setTextColor(getColor(R.color.one_text_primary));
+        tiltValue.setTextSize(15);
+        tiltValue.setPadding(0, dp(8), 0, 0);
+        panel.addView(tiltValue);
+        SeekBar tiltBar = new SeekBar(this);
+        tiltBar.setMax(Math.round((ScreenArea.MAX_TILT_DEGREES - ScreenArea.MIN_TILT_DEGREES) * 10f));
+        tiltBar.setProgress(Math.round((ScreenArea.tiltDegrees(choices) - ScreenArea.MIN_TILT_DEGREES) * 10f));
+        tiltBar.setProgressTintList(ColorStateList.valueOf(getColor(R.color.one_accent)));
+        tiltBar.setThumbTintList(ColorStateList.valueOf(getColor(R.color.one_text_primary)));
+        tiltBar.setProgressBackgroundTintList(ColorStateList.valueOf(getColor(R.color.one_border_subtle)));
+        tiltBar.setFocusable(true);
+        panel.addView(tiltBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
         Runnable updatePreview = () -> {
-            int size = ScreenArea.MIN_SIZE_PERCENT + sizeBar.getProgress();
+            float inches = ScreenArea.MIN_SIZE_INCHES + sizeBar.getProgress() / 10f;
             int offset = ScreenArea.MIN_OFFSET_PERCENT + offsetBar.getProgress();
             int verticalOffset = ScreenArea.MIN_VERTICAL_OFFSET_PERCENT + verticalOffsetBar.getProgress();
-            sizeValue.setText(getString(R.string.screen_area_size_value, size) + " · " + getString(R.string.screen_area_inches_value, ScreenArea.diagonalInches(size)));
+            float tilt = ScreenArea.MIN_TILT_DEGREES + tiltBar.getProgress() / 10f;
+            sizeValue.setText(getString(R.string.screen_area_size_value, inches));
             offsetValue.setText(getString(R.string.screen_area_offset_value, offset));
             verticalOffsetValue.setText(getString(R.string.screen_area_vertical_offset_value, verticalOffset));
+            tiltValue.setText(getString(R.string.screen_area_tilt_value, tilt));
             previewContent.post(() -> {
                 int width = previewContent.getWidth();
                 int height = previewContent.getHeight();
                 if (width <= 0 || height <= 0) return;
-                float scale = ScreenArea.scaleForPercent(size);
+                float scale = ScreenArea.scaleForInches(inches);
                 previewContent.setPivotX(width / 2f);
                 previewContent.setPivotY(height / 2f);
                 previewContent.setScaleX(scale);
                 previewContent.setScaleY(scale);
                 previewContent.setTranslationX(ScreenArea.horizontalOffsetPx(width, size, offset));
-                previewContent.setTranslationY(ScreenArea.verticalOffsetPx(height, size, verticalOffset));
+                previewContent.setTranslationY(ScreenArea.verticalOffsetPx(height, scale, verticalOffset));
+                previewContent.setRotationY(tilt);
+                previewContent.setCameraDistance(Math.max(width, height) * 4f);
             });
         };
         sizeBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -513,6 +530,11 @@ public final class LauncherSettingsActivity extends BaseActivity {
             @Override public void onStopTrackingTouch(SeekBar seekBar) { }
         });
         verticalOffsetBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) { updatePreview.run(); }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) { }
+            @Override public void onStopTrackingTouch(SeekBar seekBar) { }
+        });
+        tiltBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) { updatePreview.run(); }
             @Override public void onStartTrackingTouch(SeekBar seekBar) { }
             @Override public void onStopTrackingTouch(SeekBar seekBar) { }
@@ -534,21 +556,28 @@ public final class LauncherSettingsActivity extends BaseActivity {
         centerButton.setOnClickListener(v -> {
             offsetBar.setProgress(-ScreenArea.MIN_OFFSET_PERCENT);
             verticalOffsetBar.setProgress(-ScreenArea.MIN_VERTICAL_OFFSET_PERCENT);
+            tiltBar.setProgress(Math.round((0f - ScreenArea.MIN_TILT_DEGREES) * 10f));
             updatePreview.run();
         });
+        ScrollView dialogScroll = new ScrollView(this);
+        dialogScroll.setFillViewport(false);
+        dialogScroll.setSmoothScrollingEnabled(true);
+        dialogScroll.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
+        dialogScroll.addView(panel, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         new AlertDialog.Builder(this)
                 .setTitle(R.string.screen_area_title)
-                .setView(panel)
+                .setView(dialogScroll)
                 .setPositiveButton(R.string.screen_area_apply, (dialog, which) -> {
                     ScreenArea.stage(choices,
-                            ScreenArea.MIN_SIZE_PERCENT + sizeBar.getProgress(),
+                            ScreenArea.MIN_SIZE_INCHES + sizeBar.getProgress() / 10f,
                             ScreenArea.MIN_OFFSET_PERCENT + offsetBar.getProgress(),
-                            ScreenArea.MIN_VERTICAL_OFFSET_PERCENT + verticalOffsetBar.getProgress());
+                            ScreenArea.MIN_VERTICAL_OFFSET_PERCENT + verticalOffsetBar.getProgress(),
+                            ScreenArea.MIN_TILT_DEGREES + tiltBar.getProgress() / 10f);
                     changed();
                     refresh();
                 })
                 .setNeutralButton(R.string.screen_area_reset, (dialog, which) -> {
-                    ScreenArea.stage(choices, ScreenArea.DEFAULT_SIZE_PERCENT, ScreenArea.DEFAULT_OFFSET_PERCENT, ScreenArea.DEFAULT_VERTICAL_OFFSET_PERCENT);
+                    ScreenArea.stage(choices, ScreenArea.DEFAULT_SIZE_INCHES, ScreenArea.DEFAULT_OFFSET_PERCENT, ScreenArea.DEFAULT_VERTICAL_OFFSET_PERCENT, ScreenArea.DEFAULT_TILT_DEGREES);
                     changed();
                     refresh();
                 })
