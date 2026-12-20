@@ -40,9 +40,9 @@ public class TopBarFocusGraphTest {
     @Test public void rtlReversesHorizontalNeighboursWithoutEdgeEscape() {
         LinearLayout bar = bar(false);
         TopBarFocusGraph.connect(bar, true);
-        assertEquals(101, bar.getChildAt(0).getNextFocusLeftId());
-        assertEquals(102, bar.getChildAt(0).getNextFocusRightId());
-        assertEquals(103, bar.getChildAt(2).getNextFocusLeftId());
+        assertEquals(102, bar.getChildAt(0).getNextFocusLeftId());
+        assertEquals(101, bar.getChildAt(0).getNextFocusRightId());
+        assertEquals(104, bar.getChildAt(2).getNextFocusLeftId());
         assertEquals(102, bar.getChildAt(2).getNextFocusRightId());
         assertEquals(104, bar.getChildAt(3).getNextFocusLeftId());
         assertEquals(103, bar.getChildAt(3).getNextFocusRightId());
