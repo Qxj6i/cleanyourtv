@@ -6,6 +6,15 @@ APK: the launcher reads `config.json` as an overlay over its built-in `config.xm
 Choices made in Launcher settings take priority until you choose Follow theme. Pushing a theme or
 using `tools/theme.sh --reset` also clears those on-TV column and motion choices.
 
+## HAIER ONE on-device controls (not theme keys)
+
+| Settings row | On-TV behaviour |
+|---|---|
+| **ONE Display** | Decimal diagonal size, horizontal/vertical offsets and ±25° perspective tilt. Applies to HAIER ONE activity windows and supports a timed revert. |
+| **Theme & Layout Studio** | Background style, glass opacity, icon scale, columns, clock and greeting visibility. These are saved user preferences; they are not written to a theme's `config.json`. |
+| **Control Center** | Remote shortcuts for display/picture, sound, Wi-Fi, HDMI/input selection, app management, launcher settings, diagnostics and backup. Android/OEM settings remain system-owned. |
+
+
 ```bash
 TV_HOST=192.168.1.50 tools/theme.sh themes/aurora          # push a theme and restart Home
 TV_HOST=192.168.1.50 tools/theme.sh --reset                # back to the built-in config.xml
