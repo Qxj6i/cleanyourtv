@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">HAIER ONE</string>
-    <string name="home">Home</string>
     <string name="search">Search</string>
     <string name="library">App Library</string>
     <string name="inputs">Inputs</string>
@@ -14,7 +13,11 @@
     <string name="horizontal">Horizontal position</string>
     <string name="vertical">Vertical position</string>
     <string name="tilt">3D tilt</string>
-    <string name="oled">Pure black background</string>
-    <string name="back">Back</string>
+    <string name="oled_on">OLED · ON</string>
+    <string name="oled_off">OLED · OFF</string>
+    <string name="sound_on">Navigation sound · ON</string>
+    <string name="sound_off">Navigation sound · OFF</string>
+    <string name="open_tv_inputs">Open TV input selector</string>
+    <string name="inputs_unavailable">Input names are not exposed by the TV firmware. Open the system input selector.</string>
     <string name="no_apps">No launchable apps found</string>
 </resources>

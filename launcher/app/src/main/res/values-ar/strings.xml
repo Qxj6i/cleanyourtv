@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">HAIER ONE</string>
-    <string name="home">الرئيسية</string>
     <string name="search">بحث</string>
     <string name="library">مكتبة التطبيقات</string>
     <string name="inputs">المداخل</string>
@@ -14,7 +13,11 @@
     <string name="horizontal">الإزاحة الأفقية</string>
     <string name="vertical">الإزاحة العمودية</string>
     <string name="tilt">الإمالة ثلاثية الأبعاد</string>
-    <string name="oled">خلفية سوداء خالصة</string>
-    <string name="back">رجوع</string>
+    <string name="oled_on">OLED · مفعّل</string>
+    <string name="oled_off">OLED · متوقف</string>
+    <string name="sound_on">صوت التنقل · مفعّل</string>
+    <string name="sound_off">صوت التنقل · مكتوم</string>
+    <string name="open_tv_inputs">فتح محدد مداخل التلفزيون</string>
+    <string name="inputs_unavailable">تعذّر عرض أسماء المداخل؛ افتح محدد المداخل في النظام.</string>
     <string name="no_apps">لم يتم العثور على تطبيقات قابلة للتشغيل</string>
 </resources>
