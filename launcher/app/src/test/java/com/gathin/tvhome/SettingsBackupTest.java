@@ -18,6 +18,12 @@ public class SettingsBackupTest {
         assertFalse(SettingsBackup.validValue(Config.DOCK_OPACITY_KEY, 75));
         assertTrue(SettingsBackup.validValue(ScreenArea.SIZE_KEY, 50));
         assertTrue(SettingsBackup.validValue(ScreenArea.SIZE_KEY, 49));
+        assertTrue(SettingsBackup.validValue(ScreenArea.SIZE_INCHES_KEY, 32.0));
+        assertTrue(SettingsBackup.validValue(ScreenArea.SIZE_INCHES_KEY, 27.0));
+        assertFalse(SettingsBackup.validValue(ScreenArea.SIZE_INCHES_KEY, 26.9));
+        assertTrue(SettingsBackup.validValue(ScreenArea.TILT_KEY, -25.0));
+        assertTrue(SettingsBackup.validValue(ScreenArea.TILT_KEY, 25.0));
+        assertFalse(SettingsBackup.validValue(ScreenArea.TILT_KEY, 25.1));
         assertTrue(SettingsBackup.validValue(ScreenArea.OFFSET_X_KEY, -100));
         assertFalse(SettingsBackup.validValue(ScreenArea.OFFSET_X_KEY, 101));
         assertTrue(SettingsBackup.validValue(ScreenArea.OFFSET_Y_KEY, -100));
