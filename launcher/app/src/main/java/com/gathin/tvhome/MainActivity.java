@@ -379,6 +379,20 @@ public class MainActivity extends BaseActivity implements AppAdapter.TileListene
     private RecyclerView.OnScrollListener pendingFocusScroll;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private static volatile MainActivity activePrayerHome;
+    private android.widget.LinearLayout onePrayerDashboard;
+    private android.widget.TextView onePrayerNext, onePrayerTimes;
+    private android.view.View onePrayerAlertView;
+    private final Runnable hideOnePrayerAlert = () -> {
+        if (onePrayerAlertView != null && root != null) { root.removeView(onePrayerAlertView); onePrayerAlertView = null; }
+    };
+    private final Runnable onePrayerDashboardTick = new Runnable() {
+        @Override public void run() {
+            if (!resumed || isFinishing() || isDestroyed()) return;
+            updateOnePrayerDashboard();
+            handler.postDelayed(this, MINUTE_MS);
+        }
+    };
     private AlertDialog screenAreaConfirmDialog;
     private Runnable screenAreaConfirmRunnable;
     private boolean screenAreaConfirmShowing;
@@ -526,6 +540,7 @@ public class MainActivity extends BaseActivity implements AppAdapter.TileListene
         coocaaSources = cfg.coocaaSources;
 
         root = findViewById(R.id.root);
+        buildOnePrayerDashboard();
         volumeOverlay = new VolumeOverlay(this, root);
         SharedPreferences screenAreaPrefs = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
         ScreenArea.recoverIfExpired(screenAreaPrefs);
@@ -1163,6 +1178,10 @@ public class MainActivity extends BaseActivity implements AppAdapter.TileListene
 
         resumed = true;
         inFront = true;
+        activePrayerHome = this;
+        updateOnePrayerDashboard();
+        handler.removeCallbacks(onePrayerDashboardTick);
+        handler.postDelayed(onePrayerDashboardTick, MINUTE_MS);
         remoteTarget = this;
         // A festival that started or ended while Home was in the background: rebuild with or without it.
         if (festive != festival.active(LocalDate.now())) {
@@ -1463,6 +1482,10 @@ public class MainActivity extends BaseActivity implements AppAdapter.TileListene
         if (volumeOverlay != null) volumeOverlay.dismiss();
         resumed = false;
         inFront = false;
+        if (activePrayerHome == this) activePrayerHome = null;
+        handler.removeCallbacks(onePrayerDashboardTick);
+        handler.removeCallbacks(hideOnePrayerAlert);
+        hideOnePrayerAlert.run();
         if (remoteTarget == this) remoteTarget = null;
         // No UP reaches a paused Home, so a vendor-key hold it saw go down would still open its app later.
         // Only Home's own share is dropped: a key service that saw the same DOWN keeps its hold.
@@ -1487,6 +1510,70 @@ public class MainActivity extends BaseActivity implements AppAdapter.TileListene
         if (cardPrompt != null) cardPrompt.dismiss();
         if (appLibrary != null) appLibrary.close();
         if (openPopup != null) openPopup.dismiss();
+    }
+
+    private int prayerDp(int value) { return Math.round(value * density); }
+
+    private void buildOnePrayerDashboard() {
+        onePrayerDashboard = new android.widget.LinearLayout(this);
+        onePrayerDashboard.setOrientation(android.widget.LinearLayout.VERTICAL);
+        onePrayerDashboard.setPadding(prayerDp(16), prayerDp(12), prayerDp(16), prayerDp(12));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR, new int[]{0xD91D2B3B, 0xC90B1420});
+        bg.setCornerRadius(prayerDp(18)); bg.setStroke(prayerDp(1), 0x405E9BD7);
+        onePrayerDashboard.setBackground(bg); onePrayerDashboard.setElevation(prayerDp(8));
+        android.widget.TextView title = new android.widget.TextView(this);
+        title.setText(R.string.one_prayer_title); title.setTextColor(0xFF9FCBFA);
+        title.setTextSize(11); title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
+        onePrayerDashboard.addView(title);
+        onePrayerNext = new android.widget.TextView(this);
+        onePrayerNext.setTextColor(0xFFF5F8FC); onePrayerNext.setTextSize(17);
+        onePrayerNext.setPadding(0, prayerDp(5), 0, prayerDp(5)); onePrayerDashboard.addView(onePrayerNext);
+        onePrayerTimes = new android.widget.TextView(this);
+        onePrayerTimes.setTextColor(0xFFB7C5D5); onePrayerTimes.setTextSize(11);
+        onePrayerTimes.setLineSpacing(prayerDp(2), 1f); onePrayerDashboard.addView(onePrayerTimes);
+        android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(
+                prayerDp(300), android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.BOTTOM | android.view.Gravity.END);
+        lp.setMargins(prayerDp(24), prayerDp(16), prayerDp(24), prayerDp(24));
+        root.addView(onePrayerDashboard, lp); onePrayerDashboard.setVisibility(View.GONE);
+        onePrayerDashboard.setOnClickListener(v -> startActivity(new Intent(this, LauncherSettingsActivity.class)));
+    }
+
+    private void updateOnePrayerDashboard() {
+        if (onePrayerDashboard == null) return;
+        OnePrayerService.Dashboard d = OnePrayerService.dashboard(this, System.currentTimeMillis());
+        if (d == null) { onePrayerDashboard.setVisibility(View.GONE); return; }
+        onePrayerDashboard.setVisibility(View.VISIBLE);
+        onePrayerNext.setText(getString(R.string.one_prayer_next, d.nextPrayer,
+                OnePrayerService.formatCountdown(d.nextAt - System.currentTimeMillis())));
+        onePrayerTimes.setText(getString(R.string.one_prayer_city, d.city) + "\n"
+                + getString(R.string.one_prayer_times, d.times[0], d.times[1], d.times[2], d.times[3], d.times[4]));
+    }
+
+    static boolean showPrayerAlertInHome(android.content.Context context, String prayer) {
+        MainActivity target = activePrayerHome;
+        if (target == null || !target.resumed || target.isFinishing() || target.isDestroyed()) return false;
+        target.runOnUiThread(() -> {
+            if (!target.resumed || target.root == null) return;
+            target.handler.removeCallbacks(target.hideOnePrayerAlert); target.hideOnePrayerAlert.run();
+            android.widget.TextView pill = new android.widget.TextView(target);
+            pill.setText(target.getString(R.string.one_prayer_alert_message, prayer));
+            pill.setTextColor(0xFFF6F9FD); pill.setTextSize(14);
+            pill.setTypeface(pill.getTypeface(), android.graphics.Typeface.BOLD);
+            pill.setPadding(target.prayerDp(20), target.prayerDp(13), target.prayerDp(20), target.prayerDp(13));
+            android.graphics.drawable.GradientDrawable shape = new android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TL_BR, new int[]{0xE62A3C50, 0xD90C1724});
+            shape.setCornerRadius(target.prayerDp(28)); shape.setStroke(target.prayerDp(1), 0x665E9BD7);
+            pill.setBackground(shape); pill.setElevation(target.prayerDp(16));
+            android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                    android.view.Gravity.TOP | android.view.Gravity.END);
+            lp.setMargins(target.prayerDp(24), target.prayerDp(28), target.prayerDp(24), 0);
+            target.root.addView(pill, lp); target.onePrayerAlertView = pill;
+            target.handler.postDelayed(target.hideOnePrayerAlert, 15_000L);
+        });
+        return true;
     }
 
     @Override

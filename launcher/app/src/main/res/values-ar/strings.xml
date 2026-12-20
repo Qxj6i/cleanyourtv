@@ -246,4 +246,24 @@
     <string name="one_prayer_local_core">محرك حساب محلي دون إنترنت · لم تُضبط الإحداثيات والتنبيهات</string>
     <string name="one_services_note">لا يبدأ الريموت إلا عند تفعيله ويمكن إيقافه من هنا. احتفظ بالرمز سرياً. تتطلب مواقيت الصلاة تحديد الإحداثيات وجدولة التنبيهات قبل تفعيلها.</string>
 
+
+    <string name="one_prayer_city_setting">موقع مواقيت الصلاة</string>
+    <string name="one_prayer_alerts">تنبيهات الصلاة المحلية</string>
+    <string name="one_prayer_overlay_permission">بطاقة الأذان الزجاجية فوق التطبيقات</string>
+    <string name="one_prayer_overlay_enabled">صلاحية الظهور فوق التطبيقات مفعّلة.</string>
+    <string name="one_prayer_overlay_unavailable">إعدادات صلاحية الظهور غير متاحة.</string>
+    <string name="one_prayer_overlay_granted">مسموح</string><string name="one_prayer_overlay_required">يتطلب صلاحية</string>
+    <string name="one_prayer_custom_coordinates">إدخال الإحداثيات يدوياً</string><string name="one_prayer_choose_city">اختر موقع الصلاة</string>
+    <string name="one_prayer_latitude">خط العرض</string><string name="one_prayer_longitude">خط الطول</string>
+    <string name="one_prayer_invalid_coordinates">أدخل خط عرض وخط طول صحيحين.</string>
+    <string name="one_prayer_next">صلاة %1$s بعد %2$s</string><string name="one_prayer_city">الموقع: %1$s</string>
+    <string name="one_prayer_times">الفجر %1$s · الظهر %2$s · العصر %3$s · المغرب %4$s · العشاء %5$s</string>
+    <string name="one_prayer_alert_message">حان الآن وقت صلاة %1$s</string>
+    <string name="one_prayer_city_jazan">جازان</string><string name="one_prayer_city_riyadh">الرياض</string>
+    <string name="one_prayer_city_makkah">مكة المكرمة</string><string name="one_prayer_city_jeddah">جدة</string>
+    <string name="one_prayer_city_madinah">المدينة المنورة</string><string name="one_prayer_city_dammam">الدمام</string>
+    <string name="one_prayer_city_dubai">دبي</string><string name="one_prayer_city_cairo">القاهرة</string>
+    <string name="one_prayer_fajr">الفجر</string><string name="one_prayer_dhuhr">الظهر</string><string name="one_prayer_asr">العصر</string>
+    <string name="one_prayer_maghrib">المغرب</string><string name="one_prayer_isha">العشاء</string>
+
 </resources>

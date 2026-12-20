@@ -264,13 +264,87 @@ public final class LauncherSettingsActivity extends BaseActivity {
         remote.setContentDescription(getString(R.string.one_remote_title) + " · " +
                 (OneRemoteServer.isRunning() ? getString(R.string.on) : getString(R.string.off)));
         panel.addView(remote);
-        TextView prayer = oneFeatureRow(R.string.one_prayer_title);
-        prayer.setText(getString(R.string.one_prayer_title) + " · " + getString(R.string.one_prayer_local_core));
+        TextView prayer = oneFeatureRow(R.string.one_prayer_city_setting);
+        refreshPrayerCityRow(prayer);
+        prayer.setOnClickListener(v -> showPrayerCityPicker(prayer));
         panel.addView(prayer);
+        TextView prayerAlerts = oneFeatureRow(R.string.one_prayer_alerts);
+        refreshPrayerAlertsRow(prayerAlerts);
+        prayerAlerts.setOnClickListener(v -> {
+            boolean enabled = !OnePrayerService.alertsEnabled(this);
+            getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE).edit()
+                    .putBoolean(OnePrayerService.KEY_ENABLED, enabled).apply();
+            if (enabled) OnePrayerService.schedule(this); else OnePrayerService.cancel(this);
+            refreshPrayerAlertsRow(prayerAlerts);
+        });
+        panel.addView(prayerAlerts);
+        TextView prayerOverlay = oneFeatureRow(R.string.one_prayer_overlay_permission);
+        refreshPrayerOverlayRow(prayerOverlay);
+        prayerOverlay.setOnClickListener(v -> {
+            if (android.provider.Settings.canDrawOverlays(this)) {
+                Toast.makeText(this, R.string.one_prayer_overlay_enabled, Toast.LENGTH_SHORT).show();
+            } else {
+                try { startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        android.net.Uri.parse("package:" + getPackageName()))); }
+                catch (ActivityNotFoundException e) {
+                    Toast.makeText(this, R.string.one_prayer_overlay_unavailable, Toast.LENGTH_LONG).show();
+                }
+            }
+        });
+        panel.addView(prayerOverlay);
         TextView note = new TextView(this); note.setText(R.string.one_services_note);
         note.setTextColor(0xFF9EADBF); note.setTextSize(12); note.setPadding(0, dp(10), 0, 0);
         panel.addView(note);
         content.addView(panel, card);
+    }
+
+    private void refreshPrayerCityRow(TextView row) {
+        row.setText(getString(R.string.one_prayer_city_setting) + " · " + OnePrayerService.cityLabel(this));
+        row.setContentDescription(row.getText());
+    }
+    private void refreshPrayerAlertsRow(TextView row) {
+        row.setText(getString(R.string.one_prayer_alerts) + " · "
+                + getString(OnePrayerService.alertsEnabled(this) ? R.string.on : R.string.off));
+        row.setContentDescription(row.getText());
+    }
+    private void refreshPrayerOverlayRow(TextView row) {
+        row.setText(getString(R.string.one_prayer_overlay_permission) + " · "
+                + getString(android.provider.Settings.canDrawOverlays(this)
+                        ? R.string.one_prayer_overlay_granted : R.string.one_prayer_overlay_required));
+        row.setContentDescription(row.getText());
+    }
+    private void showPrayerCityPicker(TextView row) {
+        OnePrayerService.City[] cities = OnePrayerService.cities();
+        String[] labels = new String[cities.length + 1];
+        for (int i = 0; i < cities.length; i++) labels[i] = OnePrayerService.cityLabel(this, cities[i].id);
+        labels[cities.length] = getString(R.string.one_prayer_custom_coordinates);
+        new AlertDialog.Builder(this).setTitle(R.string.one_prayer_choose_city).setItems(labels, (d, which) -> {
+            if (which == cities.length) showPrayerCoordinatesDialog(row);
+            else { OnePrayerService.saveCity(this, cities[which]); OnePrayerService.schedule(this); refreshPrayerCityRow(row); }
+        }).show();
+    }
+    private void showPrayerCoordinatesDialog(TextView row) {
+        LinearLayout fields = new LinearLayout(this); fields.setOrientation(LinearLayout.VERTICAL);
+        fields.setPadding(dp(22), dp(8), dp(22), dp(4));
+        android.widget.EditText lat = new android.widget.EditText(this); lat.setSingleLine(true);
+        lat.setHint(R.string.one_prayer_latitude);
+        lat.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+                | android.text.InputType.TYPE_NUMBER_FLAG_SIGNED);
+        android.widget.EditText lon = new android.widget.EditText(this); lon.setSingleLine(true);
+        lon.setHint(R.string.one_prayer_longitude);
+        lon.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+                | android.text.InputType.TYPE_NUMBER_FLAG_SIGNED);
+        fields.addView(lat); fields.addView(lon);
+        new AlertDialog.Builder(this).setTitle(R.string.one_prayer_custom_coordinates).setView(fields)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    try {
+                        OnePrayerService.saveCustom(this, Double.parseDouble(lat.getText().toString().trim()),
+                                Double.parseDouble(lon.getText().toString().trim()), java.util.TimeZone.getDefault().getID());
+                        OnePrayerService.schedule(this); refreshPrayerCityRow(row);
+                    } catch (RuntimeException e) {
+                        Toast.makeText(this, R.string.one_prayer_invalid_coordinates, Toast.LENGTH_LONG).show();
+                    }
+                }).setNegativeButton(android.R.string.cancel, null).show();
     }
 
     private TextView oneFeatureRow(int label) {

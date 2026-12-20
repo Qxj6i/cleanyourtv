@@ -245,4 +245,22 @@
     <string name="one_prayer_local_core">מנוע חישוב לא מקוון · מיקום והתראות עדיין לא הוגדרו</string>
     <string name="one_services_note">השלט מופעל רק לאחר בחירה וניתן לעצור אותו כאן. יש לשמור את הקוד בסוד. לחישוב זמני תפילה נדרשים קואורדינטות ולוח התראות מקומי.</string>
 
+
+    <string name="one_prayer_city_setting">מיקום התפילה</string><string name="one_prayer_alerts">התראות תפילה מקומיות</string>
+    <string name="one_prayer_overlay_permission">בועת אדהאן מזכוכית מעל אפליקציות</string>
+    <string name="one_prayer_overlay_enabled">הרשאת שכבת העל מופעלת.</string><string name="one_prayer_overlay_unavailable">הגדרות שכבת העל אינן זמינות.</string>
+    <string name="one_prayer_overlay_granted">מאושר</string><string name="one_prayer_overlay_required">נדרשת הרשאה</string>
+    <string name="one_prayer_custom_coordinates">הזנת קואורדינטות ידנית</string><string name="one_prayer_choose_city">בחירת מיקום לתפילה</string>
+    <string name="one_prayer_latitude">קו רוחב</string><string name="one_prayer_longitude">קו אורך</string>
+    <string name="one_prayer_invalid_coordinates">יש להזין קווי רוחב ואורך תקינים.</string>
+    <string name="one_prayer_next">%1$s בעוד %2$s</string><string name="one_prayer_city">%1$s</string>
+    <string name="one_prayer_times">שחרית %1$s · צהריים %2$s · מנחה %3$s · שקיעה %4$s · ערבית %5$s</string>
+    <string name="one_prayer_alert_message">הגיע זמן תפילת %1$s</string>
+    <string name="one_prayer_city_jazan">ג׳אזאן</string><string name="one_prayer_city_riyadh">ריאד</string>
+    <string name="one_prayer_city_makkah">מכה</string><string name="one_prayer_city_jeddah">ג׳דה</string>
+    <string name="one_prayer_city_madinah">אל-מדינה</string><string name="one_prayer_city_dammam">דמאם</string>
+    <string name="one_prayer_city_dubai">דובאי</string><string name="one_prayer_city_cairo">קהיר</string>
+    <string name="one_prayer_fajr">שחרית</string><string name="one_prayer_dhuhr">צהריים</string>
+    <string name="one_prayer_asr">מנחה</string><string name="one_prayer_maghrib">שקיעה</string><string name="one_prayer_isha">ערבית</string>
+
 </resources>

@@ -248,4 +248,28 @@
     <string name="one_prayer_local_core">Offline calculation core · location and alarms not configured</string>
     <string name="one_services_note">Remote starts only when enabled and stops when switched off. Keep the PIN private. Prayer calculations require your chosen coordinates and local scheduling before alerts can be enabled.</string>
 
+
+    <string name="one_prayer_city_setting">Prayer location</string>
+    <string name="one_prayer_alerts">Local prayer alerts</string>
+    <string name="one_prayer_overlay_permission">Glass adhan pill over apps</string>
+    <string name="one_prayer_overlay_enabled">Overlay permission is enabled.</string>
+    <string name="one_prayer_overlay_unavailable">Overlay settings are unavailable.</string>
+    <string name="one_prayer_overlay_granted">Allowed</string>
+    <string name="one_prayer_overlay_required">Permission needed</string>
+    <string name="one_prayer_custom_coordinates">Enter coordinates manually</string>
+    <string name="one_prayer_choose_city">Choose prayer location</string>
+    <string name="one_prayer_latitude">Latitude</string>
+    <string name="one_prayer_longitude">Longitude</string>
+    <string name="one_prayer_invalid_coordinates">Enter valid latitude and longitude.</string>
+    <string name="one_prayer_next">%1$s in %2$s</string>
+    <string name="one_prayer_city">%1$s</string>
+    <string name="one_prayer_times">Fajr %1$s · Dhuhr %2$s · Asr %3$s · Maghrib %4$s · Isha %5$s</string>
+    <string name="one_prayer_alert_message">It is time for %1$s</string>
+    <string name="one_prayer_city_jazan">Jazan</string><string name="one_prayer_city_riyadh">Riyadh</string>
+    <string name="one_prayer_city_makkah">Makkah</string><string name="one_prayer_city_jeddah">Jeddah</string>
+    <string name="one_prayer_city_madinah">Madinah</string><string name="one_prayer_city_dammam">Dammam</string>
+    <string name="one_prayer_city_dubai">Dubai</string><string name="one_prayer_city_cairo">Cairo</string>
+    <string name="one_prayer_fajr">Fajr</string><string name="one_prayer_dhuhr">Dhuhr</string>
+    <string name="one_prayer_asr">Asr</string><string name="one_prayer_maghrib">Maghrib</string><string name="one_prayer_isha">Isha</string>
+
 </resources>
