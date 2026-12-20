@@ -2,6 +2,7 @@
 <resources>
     <style name="Theme.TvHome" parent="android:Theme.Material.NoActionBar.Fullscreen">
         <item name="android:windowBackground">@color/one_canvas</item>
+        <item name="android:fontFamily">@font/ibm_plex_sans_arabic</item>
         <item name="android:colorBackground">@color/one_canvas</item>
         <item name="android:windowAnimationStyle">@null</item>
     </style>
