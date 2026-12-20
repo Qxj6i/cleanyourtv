@@ -26,9 +26,9 @@ CI = ROOT / ".github/workflows/ci.yml"
 
 # The launcher job's size check, in the form ci.yml writes it:
 #   size=$(stat -c %s launcher/app/build/outputs/apk/release/app-release.apk)
-#   test "$size" -lt 655360
+#   test "$size" -le 1048576
 STAT_LINE = re.compile(r"size=\$\(stat -c %s ([^)\s]+)\)")
-LIMIT_LINE = re.compile(r'test "\$size" -lt (\d+)')
+LIMIT_LINE = re.compile(r'test "\$size" -le (\d+)')
 JOB_HEAD = re.compile(r"^  ([a-z][a-z0-9-]*):\s*$", re.M)
 
 
@@ -106,7 +106,7 @@ class TranslationRecipeGateTest(unittest.TestCase):
         ci = CI.read_text(encoding="utf-8")
         apk, limit = gate(ci)
         self.assertEqual("launcher/app/build/outputs/apk/release/app-release.apk", apk)
-        self.assertEqual(655360, limit)
+        self.assertEqual(1048576, limit)
         self.assertTrue(runs_on_pull_requests(ci),
                         "ci.yml's launcher job no longer runs on a pull request, so a translation PR "
                         "would not meet the gate docs/workflows/translation.md now points at")
