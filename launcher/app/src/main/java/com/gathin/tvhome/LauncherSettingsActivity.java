@@ -13,6 +13,7 @@ import android.content.pm.ResolveInfo;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
+import android.view.KeyEvent;
 import android.view.ViewGroup;
 import android.graphics.Rect;
 import android.widget.TextView;
@@ -59,6 +60,11 @@ public final class LauncherSettingsActivity extends BaseActivity {
     private String clockFormat;
     private boolean animations;
     private boolean advancedEffects;
+    private static final int SECTION_DISPLAY = 0, SECTION_APPEARANCE = 1, SECTION_AUDIO = 2, SECTION_PRAYER = 3, SECTION_SYSTEM = 4;
+    private final View[] sectionNav = new View[5];
+    private final View[] sectionPanels = new View[5];
+    private int activeSection = SECTION_DISPLAY;
+    private TextView previewTitle, previewSummary, previewIcon;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -204,54 +210,42 @@ public final class LauncherSettingsActivity extends BaseActivity {
                 open(new Intent(this, SettingsBackupActivity.class)));
         refresh();
         appendOneFeaturesPanel();
+        setupSettingsNavigation();
         ScrollView settingsScroll = findViewById(R.id.settingsScroll);
         settingsScroll.setSmoothScrollingEnabled(true);
         settingsScroll.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
         installFocusAutoScroll(settingsScroll, settingsScroll);
-        if (config.launcherSettingsButton) reorderChoice.requestFocus();
-        else columnChoices[Math.max(0, Math.min(columns - 4, 3))].requestFocus();
+        sectionNav[SECTION_DISPLAY].requestFocus();
     }
 
 
-    /** ONE's opt-in services are appended as a compact glass panel; they remain off until selected. */
+    /** ONE services are grouped into Audio and Prayer glass cards. */
     private void appendOneFeaturesPanel() {
-        ScrollView scroll = findViewById(R.id.settingsScroll);
-        LinearLayout content = (LinearLayout) scroll.getChildAt(0);
-        LinearLayout panel = new LinearLayout(this);
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(dp(22), dp(18), dp(22), dp(18));
-        GradientDrawable glass = new GradientDrawable();
-        glass.setColor(0xE61A2432); glass.setCornerRadius(dp(22));
-        glass.setStroke(dp(1), 0x334E91D8); panel.setBackground(glass);
-        LinearLayout.LayoutParams card = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        card.topMargin = dp(20);
-        TextView title = new TextView(this); title.setText(R.string.one_experience_title);
-        title.setTextColor(0xFFF4F7FC); title.setTextSize(20); title.setTypeface(title.getTypeface(), Typeface.BOLD);
-        panel.addView(title);
+        LinearLayout audioContent = findViewById(R.id.audioContent);
+        LinearLayout audioPanel = oneGlassPanel(R.string.settings_category_audio);
         TextView sound = oneFeatureRow(R.string.one_ui_sounds);
-        sound.setText(getString(R.string.one_ui_sounds) + " · " +
-                (choices.getBoolean("ui_sounds", true) ? getString(R.string.on) : getString(R.string.off)));
+        sound.setText(getString(R.string.one_ui_sounds) + " · "
+                + (choices.getBoolean("ui_sounds", true) ? getString(R.string.on) : getString(R.string.off)));
         sound.setOnClickListener(v -> {
             boolean enabled = !choices.getBoolean("ui_sounds", true);
             choices.edit().putBoolean("ui_sounds", enabled).apply();
-            sound.setText(getString(R.string.one_ui_sounds) + " · " +
-                    (enabled ? getString(R.string.on) : getString(R.string.off)));
+            sound.setText(getString(R.string.one_ui_sounds) + " · "
+                    + (enabled ? getString(R.string.on) : getString(R.string.off)));
         });
-        panel.addView(sound);
+        audioPanel.addView(sound);
         TextView remote = oneFeatureRow(R.string.one_remote_title);
         remote.setOnClickListener(v -> {
             if (OneRemoteServer.isRunning()) {
                 OneRemoteServer.stop();
                 remote.setText(getString(R.string.one_remote_title) + " · " + getString(R.string.off));
-                remote.setContentDescription(getString(R.string.one_remote_title) + " · " + getString(R.string.off));
+                remote.setContentDescription(remote.getText());
                 Toast.makeText(this, R.string.one_remote_stopped, Toast.LENGTH_SHORT).show();
                 return;
             }
             try {
                 OneRemoteServer.Session session = OneRemoteServer.start(this);
                 remote.setText(getString(R.string.one_remote_title) + " · " + getString(R.string.on));
-                remote.setContentDescription(getString(R.string.one_remote_title) + " · " + getString(R.string.on));
+                remote.setContentDescription(remote.getText());
                 new AlertDialog.Builder(this).setTitle(R.string.one_remote_title)
                         .setMessage(getString(R.string.one_remote_session, session.address, session.pin))
                         .setPositiveButton(android.R.string.ok, null).show();
@@ -259,15 +253,21 @@ public final class LauncherSettingsActivity extends BaseActivity {
                 Toast.makeText(this, R.string.one_remote_unavailable, Toast.LENGTH_LONG).show();
             }
         });
-        remote.setText(getString(R.string.one_remote_title) + " · " +
-                (OneRemoteServer.isRunning() ? getString(R.string.on) : getString(R.string.off)));
-        remote.setContentDescription(getString(R.string.one_remote_title) + " · " +
-                (OneRemoteServer.isRunning() ? getString(R.string.on) : getString(R.string.off)));
-        panel.addView(remote);
+        remote.setText(getString(R.string.one_remote_title) + " · "
+                + (OneRemoteServer.isRunning() ? getString(R.string.on) : getString(R.string.off)));
+        remote.setContentDescription(remote.getText());
+        audioPanel.addView(remote);
+        TextView soundSettings = oneFeatureRow(R.string.quick_sound);
+        soundSettings.setOnClickListener(v -> open(SystemSettings.intent(this, Settings.ACTION_SOUND_SETTINGS)));
+        audioPanel.addView(soundSettings);
+        audioContent.addView(audioPanel, panelLayoutParams());
+
+        LinearLayout prayerContent = findViewById(R.id.prayerContent);
+        LinearLayout prayerPanel = oneGlassPanel(R.string.one_prayer_title);
         TextView prayer = oneFeatureRow(R.string.one_prayer_city_setting);
         refreshPrayerCityRow(prayer);
         prayer.setOnClickListener(v -> showPrayerCityPicker(prayer));
-        panel.addView(prayer);
+        prayerPanel.addView(prayer);
         TextView prayerAlerts = oneFeatureRow(R.string.one_prayer_alerts);
         refreshPrayerAlertsRow(prayerAlerts);
         prayerAlerts.setOnClickListener(v -> {
@@ -287,25 +287,150 @@ public final class LauncherSettingsActivity extends BaseActivity {
             } else OnePrayerService.cancel(this);
             refreshPrayerAlertsRow(prayerAlerts);
         });
-        panel.addView(prayerAlerts);
+        prayerPanel.addView(prayerAlerts);
         TextView prayerOverlay = oneFeatureRow(R.string.one_prayer_overlay_permission);
         refreshPrayerOverlayRow(prayerOverlay);
         prayerOverlay.setOnClickListener(v -> {
             if (android.provider.Settings.canDrawOverlays(this)) {
                 Toast.makeText(this, R.string.one_prayer_overlay_enabled, Toast.LENGTH_SHORT).show();
             } else {
-                try { startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                        android.net.Uri.parse("package:" + getPackageName()))); }
-                catch (ActivityNotFoundException e) {
+                try {
+                    startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            android.net.Uri.parse("package:" + getPackageName())));
+                } catch (ActivityNotFoundException e) {
                     Toast.makeText(this, R.string.one_prayer_overlay_unavailable, Toast.LENGTH_LONG).show();
                 }
             }
         });
-        panel.addView(prayerOverlay);
-        TextView note = new TextView(this); note.setText(R.string.one_services_note);
-        note.setTextColor(0xFF9EADBF); note.setTextSize(12); note.setPadding(0, dp(10), 0, 0);
-        panel.addView(note);
-        content.addView(panel, card);
+        prayerPanel.addView(prayerOverlay);
+        TextView note = new TextView(this);
+        note.setText(R.string.one_services_note);
+        note.setTextColor(0xFF9EADBF); note.setTextSize(12); note.setPadding(0, dp(12), 0, 0);
+        prayerPanel.addView(note);
+        prayerContent.addView(prayerPanel, panelLayoutParams());
+    }
+
+    private LinearLayout oneGlassPanel(int titleResource) {
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(22), dp(18), dp(22), dp(18));
+        GradientDrawable glass = new GradientDrawable();
+        glass.setColor(0xE61A2432); glass.setCornerRadius(dp(22));
+        glass.setStroke(dp(1), 0x334E91D8); panel.setBackground(glass);
+        TextView title = new TextView(this);
+        title.setText(titleResource); title.setTextColor(0xFFF4F7FC);
+        title.setTextSize(20); title.setTypeface(title.getTypeface(), Typeface.BOLD);
+        panel.addView(title);
+        return panel;
+    }
+
+    private LinearLayout.LayoutParams panelLayoutParams() {
+        LinearLayout.LayoutParams card = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        card.topMargin = dp(4);
+        return card;
+    }
+
+    private void setupSettingsNavigation() {
+        sectionNav[SECTION_DISPLAY] = findViewById(R.id.navDisplay);
+        sectionNav[SECTION_APPEARANCE] = findViewById(R.id.navAppearance);
+        sectionNav[SECTION_AUDIO] = findViewById(R.id.navAudio);
+        sectionNav[SECTION_PRAYER] = findViewById(R.id.navPrayer);
+        sectionNav[SECTION_SYSTEM] = findViewById(R.id.navSystem);
+        sectionPanels[SECTION_DISPLAY] = findViewById(R.id.settingsSectionDisplay);
+        sectionPanels[SECTION_APPEARANCE] = findViewById(R.id.settingsSectionAppearance);
+        sectionPanels[SECTION_AUDIO] = findViewById(R.id.settingsSectionAudio);
+        sectionPanels[SECTION_PRAYER] = findViewById(R.id.settingsSectionPrayer);
+        sectionPanels[SECTION_SYSTEM] = findViewById(R.id.settingsSectionSystem);
+        previewTitle = findViewById(R.id.settingsPreviewTitle);
+        previewSummary = findViewById(R.id.settingsPreviewSummary);
+        previewIcon = findViewById(R.id.settingsPreviewIcon);
+        int[] labels = {R.string.settings_category_display, R.string.settings_category_appearance,
+                R.string.settings_category_audio, R.string.settings_category_prayer, R.string.settings_category_system};
+        int[] icons = {R.id.navDisplayIcon, R.id.navAppearanceIcon, R.id.navAudioIcon, R.id.navPrayerIcon, R.id.navSystemIcon};
+        int[] colors = {0xFF55B8FF, 0xFFB68CFF, 0xFF65D6C2, 0xFFFFC56D, 0xFFFF8C85};
+        int[] glyphs = {0x25A3, 0x2726, 0x266B, 0x25F7, 0x2302};
+        for (int i = 0; i < sectionNav.length; i++) {
+            final int section = i;
+            TextView icon = findViewById(icons[i]);
+            icon.setText(new String(Character.toChars(glyphs[i])));
+            icon.setTextColor(colors[i]);
+            sectionNav[i].setOnClickListener(v -> selectSettingsSection(section, true));
+            sectionNav[i].setOnFocusChangeListener((v, focused) -> {
+                if (focused) selectSettingsSection(section, false);
+                v.setSelected(activeSection == section);
+            });
+            sectionNav[i].setContentDescription(getString(labels[i]));
+        }
+        if (getResources().getBoolean(R.bool.rtl_menu_bar))
+            findViewById(R.id.settingsRoot).setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        selectSettingsSection(SECTION_DISPLAY, false);
+    }
+
+    private void selectSettingsSection(int section, boolean resetScroll) {
+        activeSection = SettingsNavigation.clampSection(section);
+        for (int i = 0; i < sectionPanels.length; i++) {
+            sectionPanels[i].setVisibility(i == activeSection ? View.VISIBLE : View.GONE);
+            sectionNav[i].setSelected(i == activeSection);
+        }
+        int[] titles = {R.string.settings_preview_display_title, R.string.settings_preview_appearance_title,
+                R.string.settings_preview_audio_title, R.string.settings_preview_prayer_title,
+                R.string.settings_preview_system_title};
+        int[] summaries = {R.string.settings_preview_display_summary, R.string.settings_preview_appearance_summary,
+                R.string.settings_preview_audio_summary, R.string.settings_preview_prayer_summary,
+                R.string.settings_preview_system_summary};
+        int[] glyphs = {0x25A3, 0x2726, 0x266B, 0x25F7, 0x2302};
+        previewTitle.setText(titles[activeSection]);
+        previewSummary.setText(summaries[activeSection]);
+        previewIcon.setText(new String(Character.toChars(glyphs[activeSection])));
+        if (resetScroll) ((ScrollView) findViewById(R.id.settingsScroll)).smoothScrollTo(0, 0);
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getAction() == KeyEvent.ACTION_DOWN) {
+            View focused = getCurrentFocus();
+            boolean rtl = getResources().getBoolean(R.bool.rtl_menu_bar);
+            int towardDetails = SettingsNavigation.detailKey(rtl);
+            int towardSidebar = SettingsNavigation.sidebarKey(rtl);
+            if (focused != null && isInside(focused, findViewById(R.id.settingsNav))) {
+                if (event.getKeyCode() == towardDetails) {
+                    View first = firstFocusable(sectionPanels[activeSection]);
+                    if (first != null) { first.requestFocus(); return true; }
+                }
+            } else if (focused != null && isInside(focused, sectionPanels[activeSection])
+                    && event.getKeyCode() == towardSidebar) {
+                View candidate = focused.focusSearch(towardSidebar);
+                if (candidate == null || !isInside(candidate, sectionPanels[activeSection])) {
+                    sectionNav[activeSection].requestFocus();
+                    return true;
+                }
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    private boolean isInside(View child, View parent) {
+        View current = child;
+        while (current != null) {
+            if (current == parent) return true;
+            if (!(current.getParent() instanceof View)) return false;
+            current = (View) current.getParent();
+        }
+        return false;
+    }
+
+    private View firstFocusable(View view) {
+        if (view == null || view.getVisibility() != View.VISIBLE) return null;
+        if (view.isFocusable() && view.isEnabled()) return view;
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View found = firstFocusable(group.getChildAt(i));
+                if (found != null) return found;
+            }
+        }
+        return null;
     }
 
     private void refreshPrayerCityRow(TextView row) {

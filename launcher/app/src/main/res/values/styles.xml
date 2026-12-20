@@ -79,4 +79,34 @@
         <item name="android:layout_marginEnd">10dp</item>
         <item name="android:gravity">center</item>
     </style>
+
+    <style name="SettingsNavRow">
+        <item name="android:layout_width">match_parent</item><item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item><item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item><item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">10dp</item><item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item><item name="android:background">@drawable/settings_choice_bg</item>
+        <item name="android:focusable">true</item><item name="android:clickable">true</item>
+        <item name="android:descendantFocusability">blocksDescendants</item>
+    </style>
+    <style name="SettingsNavIcon">
+        <item name="android:layout_width">34dp</item><item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item><item name="android:textSize">23sp</item>
+        <item name="android:fontFamily">@font/ibm_plex_sans_arabic</item>
+    </style>
+    <style name="SettingsNavLabel">
+        <item name="android:layout_width">0dp</item><item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item><item name="android:paddingStart">8dp</item>
+        <item name="android:textColor">@color/one_text_primary</item><item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">@font/ibm_plex_sans_arabic</item>
+    </style>
+    <style name="SettingsGlassGroup">
+        <item name="android:layout_width">match_parent</item><item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">16dp</item><item name="android:orientation">vertical</item>
+        <item name="android:padding">22dp</item><item name="android:background">@drawable/glass_panel</item>
+    </style>
+    <style name="SettingsChoiceRow">
+        <item name="android:layout_width">match_parent</item><item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item><item name="android:orientation">horizontal</item>
+    </style>
 </resources>
