@@ -100,7 +100,7 @@ The core stays small. Pick the smallest home that fits (CONTRIBUTING, "Where doe
 | A whole new launcher, a heavy restyle, a port to another platform, a lower `minSdk`, new permissions or network access, Fire TV Home takeover, a changed default for every TV | Your own repository, plus one row in `SHOWCASE.md` |
 | Safety rules in `PROMPT.md`, the Home-safety logic in the scripts, protected packages, CI and workflows, and the APK size gate | Require explicit repository-owner approval before changing these protected controls; approval was granted for the HAIER ONE 1 MiB gate on its development branch. |
 
-Maintainer and bot review every PR (`.github/maintainer/MAINTAINER.md`). Home, boot, return-to-Home and install-script changes usually wait for a real-TV run.
+Maintainer and bot review every PR (`.github/maintainer/MAINTAINER.md`). Home and install-script changes need a real-TV run.
 
 ## Workflows
 
@@ -154,7 +154,7 @@ Never do these in a PR:
   already has the optional DNS extra; a note that Private DNS works on that TV is fine.
 - **No secrets or identifiers** in commits, lists or screenshots: no IP addresses, Wi-Fi names, account emails,
   serial numbers, Android IDs, MAC addresses or ADB keys. Use `<tv ip>` or `192.168.1.50` in docs.
-- **Don't edit `.github/workflows/`** or the APK size gate without explicit repository-owner approval. The owner-approved HAIER ONE development-branch exception sets the release APK cap to 1,048,576 B (1024 KiB / 1 MiB); a PR whose main content is a new CI workflow that builds or publishes releases is closed.
+- **Don't edit `.github/workflows/`** or the APK size gate without explicit repository-owner approval. The owner-approved HAIER ONE development-branch exception sets the release APK cap to 1,048,576 B (1024 KB / 1024 KiB / 1 MiB); CI workflows that build or publish releases need owner approval.
 - **No root, no getting around app-store protection, no private builds** others cannot reproduce from this repo.
 - **No extras added to the PROMPT flow** beyond debloating and the launcher.
 - **Don't relax `minSdk`** (26) or the launcher's permissions; those are forks for `SHOWCASE.md`.
