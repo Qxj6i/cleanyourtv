@@ -38,6 +38,8 @@ final class SettingsBackup {
             Config.WALLPAPER_CHOICE_KEY,
             OpenOnStart.KEY,
             ScreenArea.SIZE_KEY,
+            ScreenArea.SIZE_INCHES_KEY,
+            ScreenArea.TILT_KEY,
             ScreenArea.OFFSET_X_KEY,
             ScreenArea.OFFSET_Y_KEY
     ));
@@ -58,6 +60,8 @@ final class SettingsBackup {
         Object advanced = values.get("advanced_effects");
         settings.put("advanced_effects", advanced instanceof Boolean ? advanced : config.advancedEffects);
         settings.put(ScreenArea.SIZE_KEY, ScreenArea.sizePercent(preferences));
+        settings.put(ScreenArea.SIZE_INCHES_KEY, (double) ScreenArea.sizeInches(preferences));
+        settings.put(ScreenArea.TILT_KEY, (double) ScreenArea.tiltDegrees(preferences));
         settings.put(ScreenArea.OFFSET_X_KEY, ScreenArea.offsetPercent(preferences));
         settings.put(ScreenArea.OFFSET_Y_KEY, ScreenArea.verticalOffsetPercent(preferences));
 
@@ -118,6 +122,7 @@ final class SettingsBackup {
             String key = entry.getKey();
             Object value = entry.getValue();
             if (value instanceof Boolean) editor.putBoolean(key, (Boolean) value);
+            else if (ScreenArea.SIZE_INCHES_KEY.equals(key) || ScreenArea.TILT_KEY.equals(key)) editor.putFloat(key, ((Number) value).floatValue());
             else if (value instanceof Number) editor.putInt(key, ((Number) value).intValue());
             else if (value instanceof String) editor.putString(key, (String) value);
         }
@@ -138,6 +143,10 @@ final class SettingsBackup {
                         || integerEquals(value, 50) || integerEquals(value, 30));
             case ScreenArea.SIZE_KEY:
                 return integerIn(value, ScreenArea.MIN_SIZE_PERCENT, ScreenArea.MAX_SIZE_PERCENT);
+            case ScreenArea.SIZE_INCHES_KEY:
+                return decimalIn(value, ScreenArea.MIN_SIZE_INCHES, ScreenArea.MAX_SIZE_INCHES);
+            case ScreenArea.TILT_KEY:
+                return decimalIn(value, ScreenArea.MIN_TILT_DEGREES, ScreenArea.MAX_TILT_DEGREES);
             case ScreenArea.OFFSET_X_KEY:
             case ScreenArea.OFFSET_Y_KEY:
                 return integerIn(value, ScreenArea.MIN_OFFSET_PERCENT, ScreenArea.MAX_OFFSET_PERCENT);
@@ -171,6 +180,12 @@ final class SettingsBackup {
         if (!(value instanceof Number)) return false;
         double number = ((Number) value).doubleValue();
         return number == Math.rint(number) && number >= min && number <= max;
+    }
+
+    private static boolean decimalIn(Object value, float min, float max) {
+        if (!(value instanceof Number)) return false;
+        double number = ((Number) value).doubleValue();
+        return !Double.isNaN(number) && !Double.isInfinite(number) && number >= min && number <= max;
     }
 
     private static boolean integerEquals(Object value, int expected) {
