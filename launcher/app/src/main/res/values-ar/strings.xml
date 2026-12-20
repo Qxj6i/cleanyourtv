@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">الرئيسية</string>
+    <string name="app_name">HAIER ONE</string>
     <string name="inputs">المدخلات</string>
     <string name="wifi">واي فاي</string>
     <string name="settings">الإعدادات</string>
@@ -26,8 +26,8 @@
     <string name="dream_name">الساعة</string>
     <string name="vpn">VPN</string>
     <string name="vpn_off">VPN متوقف</string>
-    <string name="home_settings">الشاشة الرئيسية الافتراضية</string>
-    <string name="home_settings_help">اختر الشاشة الرئيسية الأصلية لإيقاف استخدام CleanYourTV افتراضيًا، أو اختر CleanYourTV للعودة. يجب أن يكون المشغّل الأصلي مفعّلًا وأن يدعم التلفاز اختيار الشاشة الرئيسية. إذا عُطّل، استخدم برنامج الاستعادة أولًا.</string>
+    <string name="home_settings">تعيين HAIER ONE كشاشة رئيسية</string>
+    <string name="home_settings_help">لجعل HAIER ONE واجهة التلفزيون الأساسية، اختر HAIER ONE من قائمة الشاشات الرئيسية ثم اختر «دائمًا». للرجوع إلى واجهة هاير الأصلية، اخترها من القائمة نفسها. لا تعطّل واجهة هاير الأصلية.</string>
     <string name="input_key_service_description">يفتح قائمة المدخلات عند الضغط على زر المدخلات في جهاز التحكم.</string>
     <string name="home_key_name">زر الرئيسية</string>
     <string name="home_key_description">يجعل زر الرئيسية في جهاز التحكم يفتح هذه الشاشة.</string>
@@ -50,7 +50,7 @@
     <string name="card_state_new">جديدة</string>
     <string name="card_state_new_key">مفتاح جديد</string>
     <string name="card_state_new_label">اسم جديد</string>
-    <string name="launcher_settings">إعدادات المشغّل</string>
+    <string name="launcher_settings">إعدادات HAIER ONE</string>
     <string name="native_settings">إعدادات المُصنّع</string>
     <string name="columns_label">تطبيقات في كل صف</string>
     <string name="dock_opacity_label">عتامة شريط التطبيقات</string>
@@ -101,4 +101,208 @@
     <string name="clock_format_system">النظام</string>
     <string name="clock_format_12">12 ساعة</string>
     <string name="clock_format_24">24 ساعة</string>
+
+    <string name="screen_area_title">مساحة الشاشة النشطة</string>
+    <string name="screen_area_row_label">مساحة الشاشة النشطة</string>
+    <string name="screen_area_hint_state">الحجم الحالي: %1$d%% · الموضع الأفقي: %2$d%%. جميع شاشات HAIER ONE.</string>
+    <string name="screen_area_scope_hint">يُطبّق الإطار على شاشات HAIER ONE وإعداداتها معاً؛ ولا يغيّر التطبيقات الأخرى أو صفحات نظام Android أو تشغيل الفيديو. الهوامش السوداء جزء من الصورة.</string>
+    <string name="screen_area_preview_label">معاينة الشاشة الرئيسية</string>
+    <string name="screen_area_size_value">قطر الإطار: %1$.1f بوصة</string>
+    <string name="screen_area_offset_value">الموضع الأفقي: %1$d%%</string>
+    <string name="screen_area_vertical_offset_value">الموضع العمودي: %1$d%%</string>
+    <string name="screen_area_tilt_value">إمالة المنظور: %1$.1f°</string>
+    <string name="screen_area_state">مساحة الشاشة: %1$d%% · س %2$d%%</string>
+    <string name="screen_area_center">توسيط</string>
+    <string name="screen_area_apply">تطبيق</string>
+    <string name="screen_area_reset">إعادة ضبط المساحة</string>
+
+    <string name="screen_area_confirm_title">الإبقاء على مساحة الشاشة؟</string>
+    <string name="screen_area_confirm_message">هل تريد الإبقاء على إطار HAIER ONE هذا؟ إذا لم تؤكد خلال %1$d ثانية، ستعود إلى الإعداد السابق.</string>
+    <string name="screen_area_keep">الإبقاء</string>
+    <string name="screen_area_revert">تراجع</string>
+
+    <string name="good_forenoon">أهلاً بك</string>
+    <string name="festival_dussehra_greeting">نتمنى لك يوماً سعيداً</string>
+    <string name="festival_diwali_greeting">نتمنى لك يوماً سعيداً</string>
+    <string name="festival_halloween_greeting">مرحباً بك</string>
+    <string name="date_format_home" translatable="false">@string/date_format</string>
+    <string name="shamsi_month_farvardin">فروردين</string>
+    <string name="shamsi_month_ordibehesht">أرديبهشت</string>
+    <string name="shamsi_month_khordad">خرداد</string>
+    <string name="shamsi_month_tir">تير</string>
+    <string name="shamsi_month_mordad">مرداد</string>
+    <string name="shamsi_month_shahrivar">شهريور</string>
+    <string name="shamsi_month_mehr">مهر</string>
+    <string name="shamsi_month_aban">آبان</string>
+    <string name="shamsi_month_azar">آذر</string>
+    <string name="shamsi_month_dey">دي</string>
+    <string name="shamsi_month_bahman">بهمن</string>
+    <string name="shamsi_month_esfand">اسفند</string>
+    <string name="storage_gb_whole">%1$.0f جيجابايت</string>
+    <string name="storage_gb_decimal">%1$.1f جيجابايت</string>
+    <string name="rows_below_dock_label">صفوف التطبيقات أسفل الشريط</string>
+    <string name="wallpaper_label">الخلفية</string>
+    <string name="wallpaper_state">الخلفية: %1$s</string>
+    <string name="wallpaper_none">بدون خلفية</string>
+    <string name="wallpaper_applied">تم تغيير الخلفية</string>
+    <string name="wallpaper_theme_default">خلفية السمة الافتراضية</string>
+    <string name="quick_picture">الصورة والشاشة</string>
+    <string name="quick_sound">الصوت ومخارج الصوت</string>
+    <string name="settings_section_layout">تخطيط الشاشة الرئيسية</string>
+    <string name="settings_section_display">الصورة والحركة</string>
+    <string name="settings_section_system">نظام التلفزيون</string>
+    <string name="quick_network">الشبكة والاتصال</string>
+    <string name="quick_apps">التطبيقات</string>
+    <string name="quick_apps_hint">إعادة التفعيل</string>
+    <string name="race_kicker">الجولة %1$d · %2$s · %3$s</string>
+    <string name="race_kicker_no_place">الجولة %1$d · %2$s</string>
+    <string name="race_next">‏%1$s خلال %2$s</string>
+    <string name="race_lights_out">بداية السباق خلال %1$s</string>
+    <string name="race_live">‏%1$s · مباشر</string>
+    <string name="race_finished">نهاية السباق</string>
+    <string name="race_practice_1">التجارب الحرة الأولى</string>
+    <string name="race_practice_2">التجارب الحرة الثانية</string>
+    <string name="race_practice_3">التجارب الحرة الثالثة</string>
+    <string name="race_sprint_qualifying">تصفيات السباق القصير</string>
+    <string name="race_sprint">السباق القصير</string>
+    <string name="race_qualifying">التصفيات</string>
+    <string name="race_race">السباق</string>
+    <string name="race_practice_1_short">ت ح 1</string>
+    <string name="race_practice_2_short">ت ح 2</string>
+    <string name="race_practice_3_short">ت ح 3</string>
+    <string name="race_sprint_qualifying_short">ت ق</string>
+    <string name="race_sprint_short">قصير</string>
+    <string name="race_qualifying_short">تصفيات</string>
+    <string name="race_race_short">سباق</string>
+    <string name="race_countdown_minutes">%1$d دقيقة</string>
+    <string name="race_countdown_hours">%1$d س %2$d د</string>
+    <string name="race_countdown_days">%1$d يوم %2$d س</string>
+    <string name="last_opened">آخر فتح: %1$s</string>
+
+    <string name="volume_label">الصوت</string>
+    <string name="volume_percent">%1$d%%</string>
+
+    <string name="diagnostics_title">تشخيص النظام</string>
+    <string name="diagnostics_scope">معلومات قراءة فقط عن الجهاز والأداء. لا يتصل بالإنترنت ولا يغيّر إعدادات النظام.</string>
+    <string name="diagnostics_device_section">الجهاز</string>
+    <string name="diagnostics_performance_section">الأداء</string>
+    <string name="diagnostics_model">الجهاز</string>
+    <string name="diagnostics_android">إصدار أندرويد</string>
+    <string name="diagnostics_build">إصدار النظام</string>
+    <string name="diagnostics_resolution">دقة الشاشة</string>
+    <string name="diagnostics_app_memory">استهلاك HAIER ONE</string>
+    <string name="diagnostics_cpu">استخدام المعالج</string>
+    <string name="diagnostics_ram">ذاكرة RAM</string>
+    <string name="diagnostics_storage">التخزين الداخلي</string>
+    <string name="diagnostics_reading">جارٍ القراءة…</string>
+    <string name="diagnostics_unavailable">غير متاح</string>
+    <string name="diagnostics_percent">%1$d%%</string>
+    <string name="diagnostics_mb_of_mb">استخدام %1$d من %2$d ميجابايت</string>
+    <string name="diagnostics_gb_free_of_total">المتاح %1$s من %2$s</string>
+    <string name="diagnostics_mb_value">%1$d ميجابايت</string>
+    <string name="diagnostics_refresh">تحديث التشخيص</string>
+    <string name="quick_control_center_title">مركز التحكم</string>
+
+    <string name="intelligence_title">ذكاء HAIER</string>
+    <string name="intelligence_disable_effects">ذاكرة التلفزيون محدودة؛ يفضّل إبقاء المؤثرات البصرية المتقدمة معطّلة لضمان تنقّل أكثر ثباتاً.</string>
+    <string name="intelligence_light_profile">ذاكرة التلفزيون محدودة؛ حافظ على حركة قصيرة واستخدم خلفيات ثابتة أو خفيفة.</string>
+    <string name="intelligence_low_storage">مساحة التخزين الداخلية منخفضة؛ راجع التطبيقات الكبيرة والتنزيلات غير المستخدمة من إعدادات أندرويد.</string>
+    <string name="intelligence_high_cpu">استخدام المعالج مرتفع في هذه القراءة؛ أعد الفحص بعد إغلاق التطبيقات النشطة.</string>
+    <string name="intelligence_screen_scaling" formatted="false">حجم واجهة الرئيسية أقل من 100٪؛ قد يقلل التصغير من حدة التفاصيل. أعد الحجم إلى 100٪ إذا لاحظت نعومة في النصوص أو الأيقونات.</string>
+    <string name="intelligence_balanced_motion">القراءات الحالية متوازنة؛ حافظ على الحركة القصيرة القابلة للمقاطعة.</string>
+    <string name="intelligence_balanced_static">القراءات الحالية متوازنة؛ وضع الحركة الثابتة مفعّل.</string>
+
+    <string name="backup_title">نسخ الإعدادات واستعادتها</string>
+    <string name="backup_scope">صدّر أو استعد تخطيط HAIER ONE ومظهره في ملف JSON. لا يشمل بيانات التطبيقات أو الحسابات أو إعدادات نظام التلفزيون.</string>
+    <string name="backup_export">تصدير الإعدادات</string>
+    <string name="backup_import">استيراد الإعدادات</string>
+    <string name="backup_export_success">تم حفظ نسخة الإعدادات.</string>
+    <string name="backup_import_success">تمت استعادة الإعدادات. ستتحدث الرئيسية عند الرجوع.</string>
+    <string name="backup_failed">تعذرت قراءة النسخة أو حفظها.</string>
+    <string name="intelligence_unavailable">النظام يحجب قراءات الأداء؛ لم يتم تغيير أي إعداد.</string>
+    <string name="screen_area_inches_value">حوالي %1$.1f بوصة</string>
+    <string name="theme_studio">استوديو المظهر والتخطيط</string>
+    <string name="theme_studio_summary">%1$s · شفافية الزجاج %2$d%% · حجم الأيقونات %3$d%% · %4$d أعمدة</string>
+    <string name="theme_background">خلفية الشاشة الرئيسية</string>
+    <string name="theme_background_theme">اتباع المظهر الحالي</string>
+    <string name="theme_background_oled">أسود OLED خالص</string>
+    <string name="theme_background_glass">تدرج زجاجي مدمج</string>
+    <string name="theme_glass_opacity_value">شفافية الزجاج: %1$d%%</string>
+    <string name="theme_icon_size_value">حجم الأيقونات والبطاقات: %1$d%%</string>
+    <string name="theme_arabic_font">الخط العربي</string>
+    <string name="theme_font_system">خط النظام العربي</string>
+    <string name="theme_font_naskh">خط عربي بنمط النسخ</string>
+    <string name="theme_show_clock">إظهار الساعة والتاريخ</string>
+    <string name="theme_show_greeting">إظهار عبارة الترحيب</string>
+    <string name="theme_columns">عدد التطبيقات في الصف</string>
+
+    <string name="one_experience_title">تجربة ONE</string>
+    <string name="one_ui_sounds">أصوات التنقل بجهاز التحكم</string>
+    <string name="one_remote_title">ONE Remote · تحكم محلي عبر الويب</string>
+    <string name="one_remote_session">افتح %1$s على هاتفك وأدخل رمز PIN: %2$s. تحكّم بالتنقل والصوت ومقاس ONE Display (32.0 أو 55.0 بوصة). تتطلب أوامر التنقل والعرض بقاء واجهة HAIER ONE الرئيسية في المقدمة.</string>
+    <string name="one_remote_stopped">تم إيقاف ONE Remote</string>
+    <string name="one_remote_unavailable">لا تتوفر شبكة IPv4 محلية خاصة</string>
+    <string name="one_prayer_title">ONE Prayer</string>
+    <string name="one_prayer_local_core">مواقيت محلية دون إنترنت · جدولة دقيقة للتنبيهات عند منح الصلاحية</string>
+    <string name="one_services_note">لا يبدأ الريموت إلا عند تفعيله ويمكن إيقافه من هنا. احتفظ بالرمز سرياً. تتطلب مواقيت الصلاة تحديد الإحداثيات وجدولة التنبيهات قبل تفعيلها.</string>
+
+
+    <string name="one_prayer_city_setting">موقع مواقيت الصلاة</string>
+    <string name="one_prayer_alerts">تنبيهات الصلاة المحلية</string>
+    <string name="one_prayer_overlay_permission">بطاقة الأذان الزجاجية فوق التطبيقات</string>
+    <string name="one_prayer_overlay_enabled">صلاحية الظهور فوق التطبيقات مفعّلة.</string>
+    <string name="one_prayer_overlay_unavailable">إعدادات صلاحية الظهور غير متاحة.</string>
+    <string name="one_prayer_overlay_granted">مسموح</string><string name="one_prayer_overlay_required">يتطلب صلاحية</string>
+    <string name="one_prayer_custom_coordinates">إدخال الإحداثيات يدوياً</string><string name="one_prayer_choose_city">اختر موقع الصلاة</string>
+    <string name="one_prayer_latitude">خط العرض</string><string name="one_prayer_longitude">خط الطول</string>
+    <string name="one_prayer_invalid_coordinates">أدخل خط عرض وخط طول صحيحين.</string>
+    <string name="one_prayer_next">صلاة %1$s بعد %2$s</string><string name="one_prayer_city">الموقع: %1$s</string>
+    <string name="one_prayer_times">الفجر %1$s · الظهر %2$s · العصر %3$s · المغرب %4$s · العشاء %5$s</string>
+    <string name="one_prayer_alert_message">حان الآن وقت صلاة %1$s</string>
+    <string name="one_prayer_city_jazan">جازان</string><string name="one_prayer_city_riyadh">الرياض</string>
+    <string name="one_prayer_city_makkah">مكة المكرمة</string><string name="one_prayer_city_jeddah">جدة</string>
+    <string name="one_prayer_city_madinah">المدينة المنورة</string><string name="one_prayer_city_dammam">الدمام</string>
+    <string name="one_prayer_city_dubai">دبي</string><string name="one_prayer_city_cairo">القاهرة</string>
+    <string name="one_prayer_fajr">الفجر</string><string name="one_prayer_dhuhr">الظهر</string><string name="one_prayer_asr">العصر</string>
+    <string name="one_prayer_maghrib">المغرب</string><string name="one_prayer_isha">العشاء</string>
+
+    <string name="settings_nav_hint">اختر أحد الأقسام</string>
+    <string name="settings_nav_footer">ONE EXPERIENCE · ONE INTERFACE</string>
+    <string name="settings_category_display">العرض و ONE Display</string>
+    <string name="settings_category_appearance">المظهر والاستوديو</string>
+    <string name="settings_category_audio">الصوت والريموت</string>
+    <string name="settings_category_prayer">مواقيت الصلاة · ONE Prayer</string>
+    <string name="settings_category_system">النظام و HDMI</string>
+    <string name="settings_preview_kicker">HAIER ONE · الإعدادات</string>
+    <string name="settings_preview_display_title">ONE Display</string>
+    <string name="settings_preview_display_summary">إطار الشاشة وتخطيط الرئيسية وإعدادات شبكة التطبيقات.</string>
+    <string name="settings_preview_appearance_title">استوديو المظهر</string>
+    <string name="settings_preview_appearance_summary">الخلفية والأسطح الزجاجية والخطوط والحركة.</string>
+    <string name="settings_preview_audio_title">الصوت والريموت</string>
+    <string name="settings_preview_audio_summary">أصوات التنقل وإعدادات الصوت والتحكم المحلي.</string>
+    <string name="settings_preview_prayer_title">ONE Prayer</string>
+    <string name="settings_preview_prayer_summary">موقع الصلاة والتنبيهات المحلية وصلاحية الظهور.</string>
+    <string name="settings_preview_system_title">النظام و HDMI</string>
+    <string name="settings_preview_system_summary">اختيار الشاشة الرئيسية ومصادر HDMI وتشخيصات التلفاز.</string>
+    <string name="settings_hdmi_sources">مصادر HDMI ومداخل التلفاز</string>
+    <string name="settings_hdmi_hint">يفتح قائمة مصادر التلفاز إذا كان البرنامج الثابت يوفّرها.</string>
+    <string name="remote_display_switched">ONE Display · %1$.1f بوصة</string>
+    <string name="remote_prayer_next">الصلاة القادمة: %1$s · %2$s</string>
+    <string name="remote_started">تم تشغيل ONE Remote · %1$s</string>
+    <string name="remote_tilt_value">إمالة الشاشة · %1$.1f°</string>
+    <string name="remote_button_assignments">تخصيص أزرار الريموت</string>
+    <string name="remote_red">الزر الأحمر</string>
+    <string name="remote_green">الزر الأخضر</string>
+    <string name="remote_yellow">الزر الأصفر</string>
+    <string name="remote_blue">الزر الأزرق</string>
+    <string name="remote_info">زر المعلومات INFO</string>
+    <string name="remote_action_none">بدون وظيفة</string>
+    <string name="remote_action_hdmi">فتح قائمة مداخل HDMI</string>
+    <string name="remote_action_prayer">عرض الصلاة القادمة</string>
+    <string name="remote_action_remote">تشغيل أو إيقاف ONE Remote</string>
+    <string name="remote_action_tilt">إمالة الشاشة +5°</string>
+    <string name="system_live_status">حالة النظام المباشرة</string>
+    <string name="system_wifi">الواي فاي · الاسم / IP</string>
+    <string name="system_bluetooth">البلوتوث</string>
+    <string name="system_not_supported">غير مدعوم</string>
 </resources>

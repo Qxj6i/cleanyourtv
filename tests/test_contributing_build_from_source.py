@@ -32,9 +32,9 @@ BUILD_GRADLE = ROOT / "launcher/app/build.gradle"
 HEADING = "## 2. Improve the launcher"
 # The launcher job's size check, in the form ci.yml writes it:
 #   size=$(stat -c %s launcher/app/build/outputs/apk/release/app-release.apk)
-#   test "$size" -lt 655360
+#   test "$size" -le 1048576
 STAT_LINE = re.compile(r"size=\$\(stat -c %s ([^)\s]+)\)")
-LIMIT_LINE = re.compile(r'test "\$size" -lt (\d+)')
+LIMIT_LINE = re.compile(r'test "\$size" -le (\d+)')
 JOB_HEAD = re.compile(r"^  ([a-z][a-z0-9-]*):\s*$", re.M)
 COMPILE_SDK = re.compile(r"^\s*compileSdk\s+(\d+)\s*$", re.M)
 

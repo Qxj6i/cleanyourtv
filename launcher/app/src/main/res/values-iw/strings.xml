@@ -85,6 +85,10 @@
     <string name="card_state_new_key">מפתח חדש</string>
     <string name="card_state_new_label">שם חדש</string>
     <string name="quick_picture">תצוגה</string>
+    <string name="quick_sound">צליל ופלט שמע</string>
+    <string name="settings_section_layout">פריסת מסך הבית</string>
+    <string name="settings_section_display">תצוגה ותנועה</string>
+    <string name="settings_section_system">מערכת הטלוויזיה</string>
     <string name="quick_network">רשת</string>
     <string name="quick_apps">אפליקציות</string>
     <string name="quick_apps_hint">הפעלת אפליקציות שהושבתו</string>
@@ -152,4 +156,150 @@
     <string name="clock_format_system">מערכת</string>
     <string name="clock_format_12">12 שעות</string>
     <string name="clock_format_24">24 שעות</string>
+
+    <string name="screen_area_title">אזור מסך פעיל</string>
+    <string name="screen_area_row_label">אזור מסך פעיל</string>
+    <string name="screen_area_scope_hint">חל על כל מסכי HAIER ONE וההגדרות שלו. אפליקציות אחרות, דפי מערכת Android והפעלת וידאו אינם משתנים. השוליים השחורים הם חלק מהתמונה.</string>
+    <string name="screen_area_preview_label">תצוגה מקדימה של מסך הבית</string>
+    <string name="screen_area_size_value">אלכסון המסגרת: %1$.1f אינץ׳</string>
+    <string name="screen_area_offset_value">מיקום אופקי: %1$d%%</string>
+    <string name="screen_area_vertical_offset_value">מיקום אנכי: %1$d%%</string>
+    <string name="screen_area_tilt_value">הטיית פרספקטיבה: %1$.1f°</string>
+    <string name="screen_area_state">אזור מסך: %1$d%% · X %2$d%%</string>
+    <string name="screen_area_hint_state">גודל נוכחי: %1$d%% · מיקום אופקי: %2$d%%. כל מסכי HAIER ONE.</string>
+    <string name="screen_area_center">מרכוז</string>
+    <string name="screen_area_apply">החלה</string>
+    <string name="screen_area_reset">איפוס אזור</string>
+
+    <string name="screen_area_confirm_title">לשמור את אזור המסך?</string>
+    <string name="screen_area_confirm_message">להשאיר את מסגור HAIER ONE הזה? אם לא תאשר בתוך %1$d שניות, ההגדרה תחזור לערך הקודם.</string>
+    <string name="screen_area_keep">שמירה</string>
+    <string name="screen_area_revert">שחזור</string>
+
+    <string name="date_format_home" translatable="false">@string/date_format</string>
+
+    <string name="volume_label">עוצמת קול</string>
+    <string name="volume_percent">%1$d%%</string>
+
+    <string name="diagnostics_title">אבחון מערכת</string>
+    <string name="diagnostics_scope">מידע לקריאה בלבד על המכשיר והביצועים. אין גישה לרשת ולא מתבצעים שינויים בהגדרות המערכת.</string>
+    <string name="diagnostics_device_section">מכשיר</string>
+    <string name="diagnostics_performance_section">ביצועים</string>
+    <string name="diagnostics_model">דגם המכשיר</string>
+    <string name="diagnostics_android">Android</string>
+    <string name="diagnostics_build">גרסת קושחה</string>
+    <string name="diagnostics_resolution">תצוגה</string>
+    <string name="diagnostics_app_memory">זיכרון HAIER ONE</string>
+    <string name="diagnostics_cpu">עומס המעבד</string>
+    <string name="diagnostics_ram">זיכרון RAM</string>
+    <string name="diagnostics_storage">אחסון פנימי</string>
+    <string name="diagnostics_reading">קורא…</string>
+    <string name="diagnostics_unavailable">לא זמין</string>
+    <string name="diagnostics_percent">%1$d%%</string>
+    <string name="diagnostics_mb_of_mb">%1$d / %2$d MB בשימוש</string>
+    <string name="diagnostics_gb_free_of_total">%1$s פנויים מתוך %2$s</string>
+    <string name="diagnostics_mb_value">%1$d MB</string>
+    <string name="diagnostics_refresh">רענון האבחון</string>
+    <string name="quick_control_center_title">מרכז הבקרה</string>
+
+    <string name="intelligence_title">HAIER Intelligence</string>
+    <string name="intelligence_disable_effects">לזיכרון הטלוויזיה יש קיבולת מוגבלת. מומלץ להשאיר את האפקטים החזותיים המתקדמים כבויים כדי לשמור על ניווט יציב.</string>
+    <string name="intelligence_light_profile">לזיכרון הטלוויזיה יש קיבולת מוגבלת. מומלץ להשתמש בתנועה קצרה ובטפטים סטטיים או קלים.</string>
+    <string name="intelligence_low_storage">שטח האחסון הפנימי נמוך. בדקו אפליקציות גדולות והורדות שאינן בשימוש בהגדרות Android.</string>
+    <string name="intelligence_high_cpu">עומס המעבד גבוה במדידה זו. חזרו על הבדיקה לאחר סגירת האפליקציות הפעילות.</string>
+    <string name="intelligence_screen_scaling" formatted="false">מסך הבית מוקטן מתחת ל־100%. ההקטנה עלולה לרכך פרטים עדינים; החזירו ל־100% אם הטקסט או הסמלים נראים פחות חדים.</string>
+    <string name="intelligence_balanced_motion">המדדים הנוכחיים נראים מאוזנים. השאירו את פרופיל התנועה הקצרה שניתן להפסיק בכל עת.</string>
+    <string name="intelligence_balanced_static">המדדים הנוכחיים נראים מאוזנים. פרופיל התנועה הסטטית פעיל.</string>
+
+    <string name="backup_title">גיבוי הגדרות</string>
+    <string name="backup_scope">ייצוא או שחזור של פריסת HAIER ONE והעדפות המראה בקובץ JSON. נתוני אפליקציות, חשבונות והגדרות מערכת הטלוויזיה אינם נכללים.</string>
+    <string name="backup_export">ייצוא הגדרות</string>
+    <string name="backup_import">ייבוא הגדרות</string>
+    <string name="backup_export_success">גיבוי ההגדרות נשמר.</string>
+    <string name="backup_import_success">ההגדרות שוחזרו. מסך הבית יתרענן כשתחזרו אליו.</string>
+    <string name="backup_failed">לא ניתן לקרוא את הגיבוי או לשמור אותו.</string>
+    <string name="intelligence_unavailable">המערכת מגבילה את קריאות הנתונים האלה. לא שונו הגדרות.</string>
+    <string name="screen_area_inches_value">כ־%1$.1f אינץ׳</string>
+    <string name="theme_studio">סטודיו עיצוב ופריסה</string>
+    <string name="theme_studio_summary">%1$s · אטימות זכוכית %2$d%% · גודל סמלים %3$d%% · %4$d עמודות</string>
+    <string name="theme_background">רקע מסך הבית</string>
+    <string name="theme_background_theme">לפי ערכת הנושא הנוכחית</string>
+    <string name="theme_background_oled">שחור OLED מלא</string>
+    <string name="theme_background_glass">מעבר זכוכית מובנה</string>
+    <string name="theme_glass_opacity_value">אטימות זכוכית: %1$d%%</string>
+    <string name="theme_icon_size_value">גודל סמלים ואריחים: %1$d%%</string>
+    <string name="theme_arabic_font">גופן ערבי</string>
+    <string name="theme_font_system">גופן ערבי של המערכת</string>
+    <string name="theme_font_naskh">גופן ערבי בסגנון נסח׳</string>
+    <string name="theme_show_clock">הצגת שעון ותאריך</string>
+    <string name="theme_show_greeting">הצגת ברכת פתיחה</string>
+    <string name="theme_columns">אפליקציות בשורה</string>
+
+    <string name="one_experience_title">חוויית ONE</string>
+    <string name="one_ui_sounds">צלילי ניווט בשלט</string>
+    <string name="one_remote_title">ONE Remote · שליטה מקומית בדפדפן</string>
+    <string name="one_remote_session">פתחו %1$s בטלפון והזינו קוד PIN: %2$s. שליטה בניווט, בעוצמת הקול ובתצוגת ONE (32.0 או 55.0 אינץ׳). פקודות ניווט ותצוגה דורשות שמסך הבית של HAIER ONE יהיה בחזית.</string>
+    <string name="one_remote_stopped">ONE Remote הופסק</string>
+    <string name="one_remote_unavailable">לא זמינה רשת IPv4 פרטית</string>
+    <string name="one_prayer_title">ONE Prayer</string>
+    <string name="one_prayer_local_core">זמני תפילה ללא רשת · תזמון מדויק בכפוף להרשאה</string>
+    <string name="one_services_note">השלט מופעל רק לאחר בחירה וניתן לעצור אותו כאן. יש לשמור את הקוד בסוד. לחישוב זמני תפילה נדרשים קואורדינטות ולוח התראות מקומי.</string>
+
+
+    <string name="one_prayer_city_setting">מיקום התפילה</string><string name="one_prayer_alerts">התראות תפילה מקומיות</string>
+    <string name="one_prayer_overlay_permission">בועת אדהאן מזכוכית מעל אפליקציות</string>
+    <string name="one_prayer_overlay_enabled">הרשאת שכבת העל מופעלת.</string><string name="one_prayer_overlay_unavailable">הגדרות שכבת העל אינן זמינות.</string>
+    <string name="one_prayer_overlay_granted">מאושר</string><string name="one_prayer_overlay_required">נדרשת הרשאה</string>
+    <string name="one_prayer_custom_coordinates">הזנת קואורדינטות ידנית</string><string name="one_prayer_choose_city">בחירת מיקום לתפילה</string>
+    <string name="one_prayer_latitude">קו רוחב</string><string name="one_prayer_longitude">קו אורך</string>
+    <string name="one_prayer_invalid_coordinates">יש להזין קווי רוחב ואורך תקינים.</string>
+    <string name="one_prayer_next">%1$s בעוד %2$s</string><string name="one_prayer_city">%1$s</string>
+    <string name="one_prayer_times">שחרית %1$s · צהריים %2$s · מנחה %3$s · שקיעה %4$s · ערבית %5$s</string>
+    <string name="one_prayer_alert_message">הגיע זמן תפילת %1$s</string>
+    <string name="one_prayer_city_jazan">ג׳אזאן</string><string name="one_prayer_city_riyadh">ריאד</string>
+    <string name="one_prayer_city_makkah">מכה</string><string name="one_prayer_city_jeddah">ג׳דה</string>
+    <string name="one_prayer_city_madinah">אל-מדינה</string><string name="one_prayer_city_dammam">דמאם</string>
+    <string name="one_prayer_city_dubai">דובאי</string><string name="one_prayer_city_cairo">קהיר</string>
+    <string name="one_prayer_fajr">שחרית</string><string name="one_prayer_dhuhr">צהריים</string>
+    <string name="one_prayer_asr">מנחה</string><string name="one_prayer_maghrib">שקיעה</string><string name="one_prayer_isha">ערבית</string>
+
+    <string name="settings_nav_hint">בחירת קטגוריה</string>
+    <string name="settings_nav_footer">ONE EXPERIENCE · ONE INTERFACE</string>
+    <string name="settings_category_display">תצוגה ו־ONE Display</string>
+    <string name="settings_category_appearance">מראה וסטודיו</string>
+    <string name="settings_category_audio">שמע ושלט רחוק</string>
+    <string name="settings_category_prayer">זמני תפילה · ONE Prayer</string>
+    <string name="settings_category_system">מערכת ו־HDMI</string>
+    <string name="settings_preview_kicker">HAIER ONE · הגדרות</string>
+    <string name="settings_preview_display_title">ONE Display</string>
+    <string name="settings_preview_display_summary">מסגור המסך, פריסת הבית והגדרות רשת האפליקציות.</string>
+    <string name="settings_preview_appearance_title">סטודיו מראה</string>
+    <string name="settings_preview_appearance_summary">טפט, משטחי זכוכית, טיפוגרפיה ותנועה.</string>
+    <string name="settings_preview_audio_title">שמע ושלט רחוק</string>
+    <string name="settings_preview_audio_summary">צלילי ניווט, הגדרות שמע ושלט מקומי.</string>
+    <string name="settings_preview_prayer_title">ONE Prayer</string>
+    <string name="settings_preview_prayer_summary">מיקום תפילה, התראות מקומיות והרשאות שכבת-על.</string>
+    <string name="settings_preview_system_title">מערכת ו־HDMI</string>
+    <string name="settings_preview_system_summary">בחירת מסך הבית, מקורות HDMI ואבחון הטלוויזיה.</string>
+    <string name="settings_hdmi_sources">מקורות HDMI וכניסות טלוויזיה</string>
+    <string name="settings_hdmi_hint">פותח את בורר הכניסות אם קושחת הטלוויזיה מספקת אותו.</string>
+    <string name="remote_display_switched">ONE Display · %1$.1f אינץ׳</string>
+    <string name="remote_prayer_next">התפילה הבאה: %1$s · %2$s</string>
+    <string name="remote_started">ONE Remote פועל · %1$s</string>
+    <string name="remote_tilt_value">הטיית מסך · %1$.1f°</string>
+    <string name="remote_button_assignments">התאמת לחצני השלט</string>
+    <string name="remote_red">לחצן אדום</string>
+    <string name="remote_green">לחצן ירוק</string>
+    <string name="remote_yellow">לחצן צהוב</string>
+    <string name="remote_blue">לחצן כחול</string>
+    <string name="remote_info">לחצן INFO</string>
+    <string name="remote_action_none">ללא פעולה</string>
+    <string name="remote_action_hdmi">פתיחת בורר כניסות HDMI</string>
+    <string name="remote_action_prayer">הצגת התפילה הבאה</string>
+    <string name="remote_action_remote">הפעלה או עצירה של ONE Remote</string>
+    <string name="remote_action_tilt">הטיית המסך +5°</string>
+    <string name="system_live_status">מצב מערכת בזמן אמת</string>
+    <string name="system_wifi">Wi-Fi · שם / כתובת IP</string>
+    <string name="system_bluetooth">Bluetooth</string>
+    <string name="system_not_supported">לא נתמך</string>
 </resources>

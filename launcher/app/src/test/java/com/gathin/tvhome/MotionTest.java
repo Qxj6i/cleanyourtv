@@ -23,4 +23,12 @@ public class MotionTest {
     public void reducedAnimationsLastAtMost100ms() {
         assertTrue(Motion.REDUCED_MS <= 100);
     }
+
+    @Test
+    public void normalFocusMotionStaysResponsive() {
+        assertTrue(Motion.FOCUS_ENTER_MS >= 100 && Motion.FOCUS_ENTER_MS <= 150);
+        assertTrue(Motion.FOCUS_EXIT_MS >= 80 && Motion.FOCUS_EXIT_MS <= 120);
+        assertTrue(Motion.FOCUS_LABEL_MS >= 90 && Motion.FOCUS_LABEL_MS <= 140);
+        assertTrue(Motion.ADVANCED_BANNER_MS >= 100 && Motion.ADVANCED_BANNER_MS <= 150);
+    }
 }

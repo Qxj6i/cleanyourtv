@@ -68,6 +68,10 @@
     <string name="follow_theme_hint">Uses the current theme or built-in layout and motion settings. Pushing or resetting a theme also clears your on-TV choices.</string>
     <string name="tv_settings">TV system settings</string>
     <string name="quick_picture">Display</string>
+    <string name="quick_sound">Sound and audio output</string>
+    <string name="settings_section_layout">Home layout</string>
+    <string name="settings_section_display">Display and motion</string>
+    <string name="settings_section_system">TV system</string>
     <string name="quick_network">Network</string>
     <string name="quick_apps">Apps</string>
     <string name="quick_apps_hint">Re-enable</string>
@@ -158,4 +162,153 @@
     <string name="clock_format_system">System</string>
     <string name="clock_format_12">12-hour</string>
     <string name="clock_format_24">24-hour</string>
+
+    <string name="screen_area_title">Active screen area</string>
+    <string name="screen_area_row_label">Active screen area</string>
+    <string name="screen_area_hint_state">Current: %1$d%% · horizontal position: %2$d%%. All HAIER ONE screens.</string>
+    <string name="screen_area_scope_hint">Applies consistently to HAIER ONE screens and settings. Other apps, Android system pages and video playback are unchanged. Black margins are part of the picture; LCD pixels are not switched off.</string>
+    <string name="screen_area_preview_label">Home preview</string>
+    <string name="screen_area_size_value">Frame diagonal: %1$.1f in</string>
+    <string name="screen_area_offset_value">Horizontal position: %1$d%%</string>
+    <string name="screen_area_vertical_offset_value">Vertical position: %1$d%%</string>
+    <string name="screen_area_tilt_value">Perspective tilt: %1$.1f°</string>
+    <string name="screen_area_state">Screen area: %1$d%% · X %2$d%%</string>
+    <string name="screen_area_center">Center</string>
+    <string name="screen_area_apply">Apply</string>
+    <string name="screen_area_reset">Reset area</string>
+
+    <string name="screen_area_confirm_title">Keep this screen area?</string>
+    <string name="screen_area_confirm_message">Keep this HAIER ONE framing? If you do not confirm within %1$d seconds, it will return to the previous setting.</string>
+    <string name="screen_area_keep">Keep</string>
+    <string name="screen_area_revert">Revert</string>
+    <string name="volume_label">Volume</string>
+    <string name="volume_percent">%1$d%%</string>
+
+    <string name="diagnostics_title">System diagnostics</string>
+    <string name="diagnostics_scope">Read-only device and performance information. No network access or system settings are changed.</string>
+    <string name="diagnostics_device_section">Device</string>
+    <string name="diagnostics_performance_section">Performance</string>
+    <string name="diagnostics_model">Device</string>
+    <string name="diagnostics_android">Android</string>
+    <string name="diagnostics_build">Firmware build</string>
+    <string name="diagnostics_resolution">Display</string>
+    <string name="diagnostics_app_memory">HAIER ONE memory</string>
+    <string name="diagnostics_cpu">CPU load</string>
+    <string name="diagnostics_ram">System RAM</string>
+    <string name="diagnostics_storage">Internal storage</string>
+    <string name="diagnostics_reading">Reading…</string>
+    <string name="diagnostics_unavailable">Not available</string>
+    <string name="diagnostics_percent">%1$d%%</string>
+    <string name="diagnostics_mb_of_mb">%1$d / %2$d MB used</string>
+    <string name="diagnostics_gb_free_of_total">%1$s free of %2$s</string>
+    <string name="diagnostics_mb_value">%1$d MB</string>
+    <string name="diagnostics_refresh">Refresh diagnostics</string>
+    <string name="quick_control_center_title">Control Center</string>
+
+    <string name="intelligence_title">HAIER Intelligence</string>
+    <string name="intelligence_disable_effects">This TV has limited memory. Keep advanced visual effects off for steadier navigation.</string>
+    <string name="intelligence_light_profile">The TV has limited memory. Keep motion short and use static or lightweight wallpapers.</string>
+    <string name="intelligence_low_storage">Internal storage is low. Review large apps and unused downloads in Android Settings.</string>
+    <string name="intelligence_high_cpu">CPU load is high in this sample. Repeat the check after closing active apps.</string>
+    <string name="intelligence_screen_scaling" formatted="false">Home is scaled below 100%. Scaling can soften fine detail; restore 100% if text or icons look less sharp.</string>
+    <string name="intelligence_balanced_motion">The current readings look balanced. Keep the short, interruptible motion profile.</string>
+    <string name="intelligence_balanced_static">The current readings look balanced. The static motion profile is active.</string>
+
+    <string name="backup_title">Settings backup</string>
+    <string name="backup_scope">Export or restore HAIER ONE layout and appearance preferences as a JSON file. No app data, accounts or system settings are included.</string>
+    <string name="backup_export">Export settings</string>
+    <string name="backup_import">Import settings</string>
+    <string name="backup_export_success">Settings backup saved.</string>
+    <string name="backup_import_success">Settings restored. Home will refresh when you return.</string>
+    <string name="backup_failed">The backup could not be read or saved.</string>
+    <string name="intelligence_unavailable">The system restricts these readings. No settings were changed.</string>
+    <string name="screen_area_inches_value">Approx. %1$.1f in</string>
+    <string name="theme_studio">Theme &amp; Layout Studio</string>
+    <string name="theme_studio_summary">%1$s · Glass %2$d%% · Icons %3$d%% · %4$d columns</string>
+    <string name="theme_background">Home background</string>
+    <string name="theme_background_theme">Follow current theme</string>
+    <string name="theme_background_oled">Pure black OLED</string>
+    <string name="theme_background_glass">Built-in glass gradient</string>
+    <string name="theme_glass_opacity_value">Glass opacity: %1$d%%</string>
+    <string name="theme_icon_size_value">App icon and tile size: %1$d%%</string>
+    <string name="theme_arabic_font">Arabic typeface</string>
+    <string name="theme_font_system">System Arabic</string>
+    <string name="theme_font_naskh">Naskh-style Arabic</string>
+    <string name="theme_show_clock">Show clock and date</string>
+    <string name="theme_show_greeting">Show greeting</string>
+    <string name="theme_columns">Apps per row</string>
+
+    <string name="one_experience_title">ONE Experience</string>
+    <string name="one_ui_sounds">Remote navigation sounds</string>
+    <string name="one_remote_title">ONE Remote · local web control</string>
+    <string name="one_remote_session">Open %1$s on your phone and enter PIN: %2$s. Use navigation, volume and ONE Display presets (32.0 or 55.0 inches). Navigation and display controls require HAIER ONE Home in the foreground.</string>
+    <string name="one_remote_stopped">ONE Remote stopped</string>
+    <string name="one_remote_unavailable">No private IPv4 network is available</string>
+    <string name="one_prayer_title">ONE Prayer</string>
+    <string name="one_prayer_local_core">Offline prayer times · local alarms with exact scheduling when permitted</string>
+    <string name="one_services_note">Remote starts only when enabled and stops when switched off. Keep the PIN private. Prayer calculations require your chosen coordinates and local scheduling before alerts can be enabled.</string>
+
+
+    <string name="one_prayer_city_setting">Prayer location</string>
+    <string name="one_prayer_alerts">Local prayer alerts</string>
+    <string name="one_prayer_overlay_permission">Glass adhan pill over apps</string>
+    <string name="one_prayer_overlay_enabled">Overlay permission is enabled.</string>
+    <string name="one_prayer_overlay_unavailable">Overlay settings are unavailable.</string>
+    <string name="one_prayer_overlay_granted">Allowed</string>
+    <string name="one_prayer_overlay_required">Permission needed</string>
+    <string name="one_prayer_custom_coordinates">Enter coordinates manually</string>
+    <string name="one_prayer_choose_city">Choose prayer location</string>
+    <string name="one_prayer_latitude">Latitude</string>
+    <string name="one_prayer_longitude">Longitude</string>
+    <string name="one_prayer_invalid_coordinates">Enter valid latitude and longitude.</string>
+    <string name="one_prayer_next">%1$s in %2$s</string>
+    <string name="one_prayer_city">%1$s</string>
+    <string name="one_prayer_times">Fajr %1$s · Dhuhr %2$s · Asr %3$s · Maghrib %4$s · Isha %5$s</string>
+    <string name="one_prayer_alert_message">It is time for %1$s</string>
+    <string name="one_prayer_city_jazan">Jazan</string><string name="one_prayer_city_riyadh">Riyadh</string>
+    <string name="one_prayer_city_makkah">Makkah</string><string name="one_prayer_city_jeddah">Jeddah</string>
+    <string name="one_prayer_city_madinah">Madinah</string><string name="one_prayer_city_dammam">Dammam</string>
+    <string name="one_prayer_city_dubai">Dubai</string><string name="one_prayer_city_cairo">Cairo</string>
+    <string name="one_prayer_fajr">Fajr</string><string name="one_prayer_dhuhr">Dhuhr</string>
+    <string name="one_prayer_asr">Asr</string><string name="one_prayer_maghrib">Maghrib</string><string name="one_prayer_isha">Isha</string>
+
+    <string name="settings_nav_hint">CHOOSE A CATEGORY</string>
+    <string name="settings_nav_footer">ONE EXPERIENCE · ONE INTERFACE</string>
+    <string name="settings_category_display">Display &amp; ONE Display</string>
+    <string name="settings_category_appearance">Appearance &amp; Studio</string>
+    <string name="settings_category_audio">Sound &amp; Remote</string>
+    <string name="settings_category_prayer">Prayer times · ONE Prayer</string>
+    <string name="settings_category_system">System &amp; HDMI</string>
+    <string name="settings_preview_kicker">HAIER ONE · SETTINGS</string>
+    <string name="settings_preview_display_title">ONE Display</string>
+    <string name="settings_preview_display_summary">Screen framing, home layout and grid controls.</string>
+    <string name="settings_preview_appearance_title">Appearance Studio</string>
+    <string name="settings_preview_appearance_summary">Wallpaper, glass surfaces, typography and motion.</string>
+    <string name="settings_preview_audio_title">Sound &amp; Remote</string>
+    <string name="settings_preview_audio_summary">Navigation feedback, volume settings and local remote.</string>
+    <string name="settings_preview_prayer_title">ONE Prayer</string>
+    <string name="settings_preview_prayer_summary">Prayer location, local reminders and overlay permissions.</string>
+    <string name="settings_preview_system_title">System &amp; HDMI</string>
+    <string name="settings_preview_system_summary">Home selection, HDMI input switcher and TV diagnostics.</string>
+    <string name="settings_hdmi_sources">HDMI and input sources</string>
+    <string name="settings_hdmi_hint">Opens the TV input switcher when the firmware provides one.</string>
+    <string name="remote_display_switched">ONE Display · %1$.1f in</string>
+    <string name="remote_prayer_next">Next prayer: %1$s · %2$s</string>
+    <string name="remote_started">ONE Remote running · %1$s</string>
+    <string name="remote_tilt_value">Screen perspective · %1$.1f°</string>
+    <string name="remote_button_assignments">Remote button shortcuts</string>
+    <string name="remote_red">Red button</string>
+    <string name="remote_green">Green button</string>
+    <string name="remote_yellow">Yellow button</string>
+    <string name="remote_blue">Blue button</string>
+    <string name="remote_info">INFO button</string>
+    <string name="remote_action_none">No action</string>
+    <string name="remote_action_hdmi">Open HDMI input picker</string>
+    <string name="remote_action_prayer">Show next prayer</string>
+    <string name="remote_action_remote">Toggle ONE Remote server</string>
+    <string name="remote_action_tilt">Tilt screen +5°</string>
+    <string name="system_live_status">Live system status</string>
+    <string name="system_wifi">Wi-Fi · SSID / IP</string>
+    <string name="system_bluetooth">Bluetooth</string>
+    <string name="system_not_supported">Not supported</string>
 </resources>

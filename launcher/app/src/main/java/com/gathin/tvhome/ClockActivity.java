@@ -11,7 +11,7 @@ import android.view.View;
  * screens (CVTE's live TV) do not keep the screen on, so the system screensaver would cut into programmes;
  * this one only ever starts from Home. Any key returns to Home.
  */
-public class ClockActivity extends Activity {
+public class ClockActivity extends BaseActivity {
     @Override
     protected void attachBaseContext(android.content.Context base) {
         super.attachBaseContext(LauncherLocale.wrap(base));   // locale

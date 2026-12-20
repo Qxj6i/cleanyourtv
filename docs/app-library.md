@@ -4,7 +4,9 @@
 
 Set `"app_library_selection": true` along with `"app_library": true` in a theme,
 or enable both booleans in `config.xml`, to use the library as a Home visibility
-picker. It is off by default and the standard behavior below is unchanged.
+picker.
+
+Selection mode is off by default; set `"app_library_selection": true` to enable it. The standard behavior below is unchanged.
 
 In selection mode, OK toggles the green checkmark. Checked apps come first; both
 groups are alphabetized by displayed name using the TV's locale. After hiding an
@@ -18,14 +20,15 @@ Home shortcuts and never uninstalls apps.
 Set `"library_ok_opens": true` along with `"app_library": true` when the library is where you open the
 apps a theme keeps off Home with `hidden_apps`. OK then opens every app, not only the ones on Home. Hold
 OK for Add to Home or Remove from Home, as before. Cards that are not on Home drop their "Add to Home"
-line (a new app keeps its green dot), and the hint reads "Press to open" for every app. It is off by
-default, and with `app_library_selection` also on, selection mode wins.
+line (a new app keeps its green dot), and the hint reads "Press to open" for every app.
+
+The all-apps behavior is off by default; set `"library_ok_opens": true` to enable it. With `app_library_selection` also on, selection mode wins.
 
 ## Standard behavior
 
 Set `"app_library": true` in a theme’s `config.json`, or enable the `app_library`
-bool in `config.xml`. It is off by default. A small glass pill appears after the
-last row of Home apps.
+bool in `config.xml`. HAIER ONE ships with the library enabled by default. Its round top-bar button is
+the entry point; the bottom pill is hidden to keep the Home grid uncluttered.
 
 The horizontal library lists installed apps with a TV or ordinary Android launch
 activity, preferring the TV entry when both exist. It excludes services and apps

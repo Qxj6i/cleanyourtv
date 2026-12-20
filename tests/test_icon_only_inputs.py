@@ -12,6 +12,7 @@ lists it. Each hop gets its own assertion, as in test_key_filter.py.
 Run from the repository root: python3 -m unittest discover -s tests -v
 """
 from pathlib import Path
+import re
 import unittest
 
 
@@ -48,10 +49,13 @@ class TestIconOnlyInputsWiring(unittest.TestCase):
                       "MainActivity must make the Inputs pill icon-only with makeIconOnly, as #556 does for "
                       "Wi-Fi and Settings")
 
-    def test_theme_table_lists_it_off_by_default(self):
+    def test_theme_table_documents_the_config_default(self):
         row = next((line for line in THEMES_README.splitlines() if line.startswith("| `icon_only_inputs`")), "")
         self.assertTrue(row, "themes/README.md's config.json table must list icon_only_inputs")
-        self.assertIn("`false` by default", row, "the table must say it is off by default")
+        match = re.search(r'<bool name="icon_only_inputs">(true|false)</bool>', CONFIG_XML)
+        self.assertIsNotNone(match, "config.xml must define the actual default")
+        expected = f"`{match.group(1)}` by default"
+        self.assertIn(expected, row, "the table must match this fork's actual config default")
 
 
 if __name__ == "__main__":

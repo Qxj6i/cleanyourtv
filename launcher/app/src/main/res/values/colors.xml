@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- HAIER ONE: restrained tvOS-inspired graphite surfaces and a minimal system-blue accent. -->
+    <color name="one_canvas">#08080A</color>
+    <color name="one_surface">#1C1C1E</color>
+    <color name="one_surface_raised">#2C2C2E</color>
+    <color name="one_surface_selected">#3A3A3C</color>
+    <color name="one_text_primary">#F5F5F7</color>
+    <color name="one_text_secondary">#98989D</color>
+    <color name="one_text_on_focus">#08080A</color>
+    <color name="one_accent">#0A84FF</color>
+    <color name="one_accent_soft">#330A84FF</color>
+    <color name="one_accent_active">#596EC1FF</color>
+    <color name="one_accent_reorder">#FF6EC1FF</color>
+    <color name="one_border_subtle">#24FFFFFF</color>
+    <color name="one_border_focus">#E6FFFFFF</color>
+    <color name="one_focus_fill">#1AFFFFFF</color>
+    <!-- Named opacity roles for artwork-backed header and metadata text. -->
+    <color name="one_text_white">#FFFFFFFF</color>
+    <color name="one_text_high">#E6FFFFFF</color>
+    <color name="one_text_strong">#D9FFFFFF</color>
+    <color name="one_text_medium">#B3FFFFFF</color>
+    <color name="one_text_soft">#A6FFFFFF</color>
+    <color name="one_text_low">#99FFFFFF</color>
+    <color name="one_text_faint">#8CFFFFFF</color>
+    <color name="one_text_quiet">#80FFFFFF</color>
+    <color name="one_divider">#33FFFFFF</color>
+    <!-- Brief remote-activation feedback, distinct from the persistent D-pad focus state. -->
+    <color name="one_press_fill">#33FFFFFF</color>
+    <color name="one_border_pressed">#80FFFFFF</color>
+    <!-- Popup/list semantics: readable focused rows, secondary metadata and connected status. -->
+    <color name="one_row_focus_fill">#F5FFFFFF</color>
+    <color name="one_text_secondary_on_focus">#E6111111</color>
+    <color name="one_text_muted">#73FFFFFF</color>
+    <color name="one_status_connected">#FF34C759</color>
+    <!-- App-library card and status roles. -->
+    <color name="one_text_emphasis">#BBFFFFFF</color>
+    <color name="one_library_added_fill">#1475BBA4</color>
+    <color name="one_library_idle_fill">#0CFFFFFF</color>
+    <color name="one_library_border">#18FFFFFF</color>
+    <color name="one_status_added">#FF70D9A0</color>
+    <color name="one_status_added_deep">#246E58</color>
+</resources>

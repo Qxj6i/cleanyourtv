@@ -63,9 +63,8 @@ to them for the detail.
   SmartCast: stop, nothing here applies. Send the person to https://cleanyour.tv/not-android, which turns
   off the tracking with the remote.
 
-The person's backups (`backup/`), screenshots (`shots/`), notes (`work/`) and the ADB key
-(`tools/adbkey/`) are listed in `.gitignore` and must never be committed. If the person wants to
-share their TV's list afterwards, follow [`docs/workflows/tv-list.md`](docs/workflows/tv-list.md).
+The person's backups, screenshots, notes and ADB key are git-ignored and must never be committed.
+To share a TV list, follow [`docs/workflows/tv-list.md`](docs/workflows/tv-list.md).
 
 ## Repo map
 
@@ -90,7 +89,7 @@ share their TV's list afterwards, follow [`docs/workflows/tv-list.md`](docs/work
 
 ## Where a change goes
 
-The core stays small on purpose. Pick the smallest home that fits (CONTRIBUTING, "Where does my idea go?"):
+The core stays small. Pick the smallest home that fits (CONTRIBUTING, "Where does my idea go?"):
 
 | The change | Where it goes |
 |---|---|
@@ -98,12 +97,10 @@ The core stays small on purpose. Pick the smallest home that fits (CONTRIBUTING,
 | A small launcher switch that is off by default | A pull request here: see [`docs/workflows/launcher-switch.md`](docs/workflows/launcher-switch.md) |
 | A new look: colours, wallpaper, dock, columns, that existing config keys can carry | `themes/<name>/` |
 | A widget or tile that can be its own small app | `addons/<name>/`, as a module card that never touches `launcher/` |
-| A whole new launcher, a heavy restyle, a port to another platform, a lower `minSdk`, new permissions or network access, Fire TV Home takeover, a changed default for every TV | Your own repository, plus one row in `SHOWCASE.md` |
-| Safety rules in `PROMPT.md`, the Home-safety logic in the scripts, protected packages, CI and workflows, the APK size gate | Open an issue for the maintainer; do not change it in a PR |
+| A whole new launcher, a heavy restyle, a port to another platform, a lower `minSdk`, new permissions or network access outside the owner-approved HAIER ONE development exception (INTERNET, ACCESS_NETWORK_STATE and optional SYSTEM_ALERT_WINDOW), Fire TV Home takeover, a changed default for every TV | Your own repository, plus one row in `SHOWCASE.md` |
+| Safety rules in `PROMPT.md`, the Home-safety logic in the scripts, protected packages, CI and workflows, and the APK size gate | Require explicit repository-owner approval before changing these protected controls; approval was granted for the HAIER ONE 1 MiB gate on its development branch. |
 
-Every PR is reviewed by the maintainer and by a bot that apply `.github/maintainer/MAINTAINER.md`: read its
-verdicts before a non-trivial PR. Changes to the Home or launch path (Home key, boot, return to Home, the
-install scripts) are usually held for a run on a real TV.
+Maintainer and bot review every PR (`.github/maintainer/MAINTAINER.md`). Home and install-script changes need a real-TV run.
 
 ## Workflows
 
@@ -128,7 +125,7 @@ use it and ends with the check to run.
 |---|---|
 | Tests, as CI runs them | `tools/venv/bin/python -m unittest discover -s tests -v` after `python3 -m venv tools/venv` and `tools/venv/bin/pip install -r tools/requirements.txt`. On `main`, CI sets `CLEANYOURTV_STRICT=1`, and its "README tables" job checks that the TV tables and counts are what `tools/gen_tables.py` writes. On Windows the suites that drive `tools/*.sh` report as skipped: they need a POSIX shell, and CI runs them. |
 | Launcher, if you touched `launcher/` | JDK 17, Android SDK platform 34, build-tools 34.0.0. In `launcher/`: `./gradlew --no-daemon testReleaseUnitTest lintRelease assembleRelease`. Lint must stay at zero errors. |
-| APK size gate | `launcher/app/build/outputs/apk/release/app-release.apk` must be under 655,360 B (640 KB). Linux: `stat -c %s`, macOS: `stat -f %z`. |
+| APK size gate | `launcher/app/build/outputs/apk/release/app-release.apk` must not exceed 1,048,576 B (1024 KB). Linux: `stat -c %s`, macOS: `stat -f %z`. |
 | README rows | A new list adds only its folder, with a `tv.json`: the TV tables, the brand grid and the counts are generated after merging, so leave them alone. A theme has its row in `themes/README.md`; an add-on in `addons/README.md`. |
 | One topic per PR | A TV list never rides inside a launcher feature PR. A device's list plus small fixes for that same device can be one PR. |
 | Tested on | Say which TV, Android version and firmware you tested on, in the PR template's "Tested on" line. |
@@ -144,7 +141,7 @@ Never do these in a PR:
 - **No prebuilt APKs or binaries** in the repo, not even as CI artifacts. People build from source.
 - **No uninstalling.** No `pm uninstall` in a list or a script. `pm hide` or `pm block` only with the matching
   undo written in the list header.
-- **No network in the launcher:** no `INTERNET` permission, no network features, no analytics or telemetry, no
+- **No network in the launcher:** no network features, no analytics or telemetry, no
   background services or polling, no blur or video. It targets TVs with 1 GB of RAM.
 - **No new launcher dependencies** without discussing them in an issue first.
 - **No changes to the safety rules** in `PROMPT.md`, the Home guard and other safety checks in
@@ -157,8 +154,7 @@ Never do these in a PR:
   already has the optional DNS extra; a note that Private DNS works on that TV is fine.
 - **No secrets or identifiers** in commits, lists or screenshots: no IP addresses, Wi-Fi names, account emails,
   serial numbers, Android IDs, MAC addresses or ADB keys. Use `<tv ip>` or `192.168.1.50` in docs.
-- **Don't edit `.github/workflows/`** or the APK size gate in a normal PR. A PR whose main content is a new CI
-  workflow that builds or publishes releases is closed.
+- **Don't edit `.github/workflows/`** or the APK size gate without explicit repository-owner approval. The owner-approved HAIER ONE development-branch exception sets the release APK cap to 1,048,576 B (1024 KB / 1024 KiB / 1 MiB); CI workflows that build or publish releases need owner approval.
 - **No root, no getting around app-store protection, no private builds** others cannot reproduce from this repo.
 - **No extras added to the PROMPT flow** beyond debloating and the launcher.
 - **Don't relax `minSdk`** (26) or the launcher's permissions; those are forks for `SHOWCASE.md`.

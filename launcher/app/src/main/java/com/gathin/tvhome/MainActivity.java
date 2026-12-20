@@ -3,6 +3,7 @@ package com.gathin.tvhome;
 import android.animation.ArgbEvaluator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
@@ -29,6 +30,7 @@ import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.Typeface;
 import android.media.tv.TvContract;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
@@ -94,7 +96,7 @@ import java.util.Set;
 /**
  * tvOS style home: black, a pinned dock row, an app grid, and one glass highlight that springs between tiles.
  */
-public class MainActivity extends Activity implements AppAdapter.TileListener {
+public class MainActivity extends BaseActivity implements AppAdapter.TileListener {
     @Override
     protected void attachBaseContext(android.content.Context base) {
         super.attachBaseContext(LauncherLocale.wrap(base));   // locale
@@ -144,6 +146,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private AppAdapter adapter;
     private RecyclerView grid;
     private FrameLayout root;
+    /** In-launcher volume HUD; other apps continue to use Android's native volume UI. */
+    private VolumeOverlay volumeOverlay;
     private WallpaperPlayer wallpaperPlayer;
     private GlassView glass;
     private View ambient;
@@ -337,6 +341,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private boolean resumed;
     /** Some Home between onResume and onPause, for HomeKeyService's second look after a stock_home_redirect. */
     static volatile boolean inFront;
+    private static volatile MainActivity remoteTarget;
     /** Rebuild the tiles on the way back to Home only when apps changed meanwhile (TileRefresh). */
     private final TileRefresh tileRefresh = new TileRefresh();
     /** PackageManager's change counter at the last rebuild, to catch a package broadcast that never arrived. */
@@ -374,6 +379,23 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private RecyclerView.OnScrollListener pendingFocusScroll;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private static volatile MainActivity activePrayerHome;
+    private android.widget.LinearLayout onePrayerDashboard;
+    private android.widget.TextView onePrayerNext, onePrayerTimes;
+    private android.view.View onePrayerAlertView;
+    private final Runnable hideOnePrayerAlert = () -> {
+        if (onePrayerAlertView != null && root != null) { root.removeView(onePrayerAlertView); onePrayerAlertView = null; }
+    };
+    private final Runnable onePrayerDashboardTick = new Runnable() {
+        @Override public void run() {
+            if (!resumed || isFinishing() || isDestroyed()) return;
+            updateOnePrayerDashboard();
+            handler.postDelayed(this, MINUTE_MS);
+        }
+    };
+    private AlertDialog screenAreaConfirmDialog;
+    private Runnable screenAreaConfirmRunnable;
+    private boolean screenAreaConfirmShowing;
     /** Refreshes the network pill when the connection changes: at boot Wi-Fi often connects after Home is shown. */
     private final ConnectivityManager.NetworkCallback networkCallback = new ConnectivityManager.NetworkCallback() {
         @Override
@@ -518,7 +540,25 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         coocaaSources = cfg.coocaaSources;
 
         root = findViewById(R.id.root);
-        root.setBackgroundColor(cfg.backgroundColor);
+        buildOnePrayerDashboard();
+        volumeOverlay = new VolumeOverlay(this, root);
+        SharedPreferences screenAreaPrefs = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
+        ScreenArea.recoverIfExpired(screenAreaPrefs);
+
+        String studioBackground = screenAreaPrefs.getString(Config.BACKGROUND_STYLE_KEY, "theme");
+        if ("glass".equals(studioBackground)) {
+            root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                    new int[]{0xFF172637, 0xFF0B121C, 0xFF030609}));
+        } else if ("oled".equals(studioBackground)) {
+            root.setBackgroundColor(Color.BLACK);
+        } else {
+            root.setBackgroundColor(cfg.backgroundColor);
+        }
+        String arabicFont = screenAreaPrefs.getString(Config.ARABIC_FONT_KEY, "system");
+        if ("naskh".equals(arabicFont)) {
+            Typeface naskh = Typeface.create("serif", Typeface.NORMAL);
+            root.post(() -> applyArabicTypeface(root, naskh));
+        }
         // root fills the window with an opaque colour (Config keeps background_color opaque), so the window's own
         // black under it is a second full-screen fill on every frame for nothing. The starting window still uses
         // the theme's background, so launch looks the same.
@@ -528,6 +568,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         sky.setIntensity(cfg.skyIntensity);
         glass = findViewById(R.id.glass);
         glass.setStyle(cfg.glassStyle);
+        glass.setAlpha(Math.max(20, Math.min(100,
+                screenAreaPrefs.getInt(Config.GLASS_OPACITY_KEY, 88))) / 100f);
         if (festive) glass.setAccent(festival.accentColor());
         ambient = findViewById(R.id.ambient);
         // The glow is one bitmap, so its alpha can be applied while drawing it. Otherwise every frame of
@@ -558,16 +600,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         clockBlock = findViewById(R.id.leftBlock);
         clockRefresh = new ClockRefresh(clockBlock);
         greetingColor = greeting.getCurrentTextColor();
-        if (!cfg.showGreeting) greeting.setVisibility(View.GONE);
+        boolean showClock = screenAreaPrefs.getBoolean(Config.SHOW_CLOCK_KEY, true);
+        if (!showClock) clockBlock.setVisibility(View.GONE);
+        boolean showGreeting = screenAreaPrefs.getBoolean(Config.SHOW_GREETING_KEY, cfg.showGreeting);
+        if (!showGreeting) greeting.setVisibility(View.GONE);
         // Keep the other header layouts as designed: their extra lines change the block's centre.
-        if (!cfg.showGreeting && !cfg.dateBelowClock && !cfg.shamsiDate && !cfg.lunarDate
+        if (!showGreeting && !cfg.dateBelowClock && !cfg.shamsiDate && !cfg.lunarDate
                 && !cfg.topMenu && !getResources().getBoolean(R.bool.rtl_menu_bar)) {
             centerCompactHeader();
         }
         if (cfg.headerWhite) {
             // The clock's own white for the date and the line before it, instead of their dimmed whites.
-            ((TextView) findViewById(R.id.date)).setTextColor(Color.WHITE);
-            findViewById(R.id.clockDivider).setBackgroundColor(Color.WHITE);
+            ((TextView) findViewById(R.id.date)).setTextColor(getColor(R.color.one_text_white));
+            findViewById(R.id.clockDivider).setBackgroundColor(getColor(R.color.one_text_white));
         }
         if (getResources().getBoolean(R.bool.rtl_menu_bar)) {
             // Center Hebrew greetings over the numeric time, independent of a visible AM/PM label. The clock's row
@@ -927,6 +972,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // Keep focus on the top bar at its ends and at the top: Android's focus finder would otherwise
         // jump to a tile far below when there is nothing in that direction.
         boolean rtlMenuBar = getResources().getBoolean(R.bool.rtl_menu_bar);
+        // Explicitly wire visible top-bar neighbours. Android's default focus finder can skip hidden
+        // pills inconsistently on TV firmware; this graph is deterministic in both menu directions.
+        TopBarFocusGraph.connect((ViewGroup) findViewById(R.id.topButtons), rtlMenuBar);
         View.OnKeyListener pillKeys = (v, keyCode, event) -> {
             if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
             if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return true;
@@ -954,7 +1002,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             for (View button : pills) {
                 button.setOnFocusChangeListener((view, focused) -> view.animate()
                         .scaleX(focused ? 1.04f : 1f).scaleY(focused ? 1.04f : 1f)
-                        .setDuration(reducedMotion ? Motion.REDUCED_MS : 160).start());
+                        .setDuration(reducedMotion ? Motion.REDUCED_MS : Motion.FOCUS_ENTER_MS).start());
             }
         }
         if (festive) applyFestiveSkin((TextView) btnInputs, (TextView) btnSettings);
@@ -1125,8 +1173,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onResume() {
         super.onResume();
+        SharedPreferences screenAreaPrefs = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
+        ScreenArea.recoverIfExpired(screenAreaPrefs);
+
         resumed = true;
         inFront = true;
+        activePrayerHome = this;
+        updateOnePrayerDashboard();
+        handler.removeCallbacks(onePrayerDashboardTick);
+        handler.postDelayed(onePrayerDashboardTick, MINUTE_MS);
+        remoteTarget = this;
         // A festival that started or ended while Home was in the background: rebuild with or without it.
         if (festive != festival.active(LocalDate.now())) {
             recreate();
@@ -1185,6 +1241,51 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 handler.postDelayed(this::playPetalShower, 450);
             }
         }
+        maybeConfirmScreenArea();
+    }
+
+    private void maybeConfirmScreenArea() {
+        SharedPreferences preferences = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
+        if (!ScreenArea.isPending(preferences) || screenAreaConfirmShowing) return;
+        long remaining = ScreenArea.remainingConfirmationMs(preferences);
+        if (remaining <= 0L) {
+            ScreenArea.revert(preferences);
+
+            return;
+        }
+        screenAreaConfirmShowing = true;
+        int seconds = (int) Math.max(1L, (remaining + 999L) / 1000L);
+        screenAreaConfirmDialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.screen_area_confirm_title)
+                .setMessage(getString(R.string.screen_area_confirm_message, seconds))
+                .setPositiveButton(R.string.screen_area_keep, (dialog, which) ->
+                        finishScreenAreaConfirmation(true))
+                .setNegativeButton(R.string.screen_area_revert, (dialog, which) ->
+                        finishScreenAreaConfirmation(false))
+                .create();
+        screenAreaConfirmDialog.setOnCancelListener(dialog -> finishScreenAreaConfirmation(false));
+        screenAreaConfirmRunnable = () -> finishScreenAreaConfirmation(false);
+        screenAreaConfirmDialog.show();
+        handler.postDelayed(screenAreaConfirmRunnable, remaining);
+    }
+
+    private void finishScreenAreaConfirmation(boolean keep) {
+        if (screenAreaConfirmRunnable != null) {
+            handler.removeCallbacks(screenAreaConfirmRunnable);
+            screenAreaConfirmRunnable = null;
+        }
+        SharedPreferences preferences = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
+        if (keep) {
+            ScreenArea.confirm(preferences);
+        } else {
+            ScreenArea.revert(preferences);
+
+        }
+        screenAreaConfirmShowing = false;
+        if (screenAreaConfirmDialog != null && screenAreaConfirmDialog.isShowing()) {
+            screenAreaConfirmDialog.dismiss();
+        }
+        screenAreaConfirmDialog = null;
     }
 
     /** Launcher settings' change count (Config.SETTINGS_REVISION_KEY); onResume rebuilds Home when it moved. */
@@ -1339,11 +1440,53 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (resumed && idleClockMs > 0) root.postDelayed(showIdleClock, idleClockMs);
     }
 
+    /** LAN remote commands are confined to the foreground HAIER ONE launcher. */
+    static boolean dispatchOneRemoteNavigation(android.content.Context context, String command) {
+        if ("home".equals(command)) {
+            try { context.startActivity(new Intent(context, MainActivity.class).addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP)); return true; }
+            catch (RuntimeException error) { return false; }
+        }
+        MainActivity target = remoteTarget;
+        if (target == null || !inFront || target.isFinishing() || target.isDestroyed()) return false;
+        final int code = OneRemoteProtocol.keyCode(command);
+        if (code < 0) return false;
+        target.runOnUiThread(() -> {
+            if (!target.resumed || !inFront || target.isFinishing() || target.isDestroyed()) return;
+            long now = android.os.SystemClock.uptimeMillis();
+            target.dispatchKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, code, 0));
+            target.dispatchKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, code, 0));
+        });
+        return true;
+    }
+
+    /** ONE Display affects only this launcher's window and uses the existing timed rollback. */
+    static boolean setOneRemoteDisplay(android.content.Context context, float inches) {
+        MainActivity target = remoteTarget;
+        if (target == null || !inFront || target.isFinishing() || target.isDestroyed()) return false;
+        final float safe = ScreenArea.clampInches(inches);
+        if (Math.abs(safe - 32f) > 0.01f && Math.abs(safe - 55f) > 0.01f) return false;
+        target.runOnUiThread(() -> {
+            if (!target.resumed || !inFront || target.isFinishing() || target.isDestroyed()) return;
+            android.content.SharedPreferences prefs = target.getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
+            ScreenArea.stage(prefs, safe, 0, 0, ScreenArea.DEFAULT_TILT_DEGREES);
+            target.applyWindowFraming();
+            target.maybeConfirmScreenArea();
+        });
+        return true;
+    }
+
     @Override
     protected void onPause() {
         super.onPause();
+        if (volumeOverlay != null) volumeOverlay.dismiss();
         resumed = false;
         inFront = false;
+        if (activePrayerHome == this) activePrayerHome = null;
+        handler.removeCallbacks(onePrayerDashboardTick);
+        handler.removeCallbacks(hideOnePrayerAlert);
+        hideOnePrayerAlert.run();
+        if (remoteTarget == this) remoteTarget = null;
         // No UP reaches a paused Home, so a vendor-key hold it saw go down would still open its app later.
         // Only Home's own share is dropped: a key service that saw the same DOWN keeps its hold.
         RemoteKeys.release(this);
@@ -1367,6 +1510,70 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (cardPrompt != null) cardPrompt.dismiss();
         if (appLibrary != null) appLibrary.close();
         if (openPopup != null) openPopup.dismiss();
+    }
+
+    private int prayerDp(int value) { return Math.round(value * density); }
+
+    private void buildOnePrayerDashboard() {
+        onePrayerDashboard = new android.widget.LinearLayout(this);
+        onePrayerDashboard.setOrientation(android.widget.LinearLayout.VERTICAL);
+        onePrayerDashboard.setPadding(prayerDp(16), prayerDp(12), prayerDp(16), prayerDp(12));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR, new int[]{0xD91D2B3B, 0xC90B1420});
+        bg.setCornerRadius(prayerDp(18)); bg.setStroke(prayerDp(1), 0x405E9BD7);
+        onePrayerDashboard.setBackground(bg); onePrayerDashboard.setElevation(prayerDp(8));
+        android.widget.TextView title = new android.widget.TextView(this);
+        title.setText(R.string.one_prayer_title); title.setTextColor(0xFF9FCBFA);
+        title.setTextSize(11); title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
+        onePrayerDashboard.addView(title);
+        onePrayerNext = new android.widget.TextView(this);
+        onePrayerNext.setTextColor(0xFFF5F8FC); onePrayerNext.setTextSize(17);
+        onePrayerNext.setPadding(0, prayerDp(5), 0, prayerDp(5)); onePrayerDashboard.addView(onePrayerNext);
+        onePrayerTimes = new android.widget.TextView(this);
+        onePrayerTimes.setTextColor(0xFFB7C5D5); onePrayerTimes.setTextSize(11);
+        onePrayerTimes.setLineSpacing(prayerDp(2), 1f); onePrayerDashboard.addView(onePrayerTimes);
+        android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(
+                prayerDp(300), android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.BOTTOM | android.view.Gravity.END);
+        lp.setMargins(prayerDp(24), prayerDp(16), prayerDp(24), prayerDp(24));
+        root.addView(onePrayerDashboard, lp); onePrayerDashboard.setVisibility(View.GONE);
+        onePrayerDashboard.setOnClickListener(v -> startActivity(new Intent(this, LauncherSettingsActivity.class)));
+    }
+
+    private void updateOnePrayerDashboard() {
+        if (onePrayerDashboard == null) return;
+        OnePrayerService.Dashboard d = OnePrayerService.dashboard(this, System.currentTimeMillis());
+        if (d == null) { onePrayerDashboard.setVisibility(View.GONE); return; }
+        onePrayerDashboard.setVisibility(View.VISIBLE);
+        onePrayerNext.setText(getString(R.string.one_prayer_next, d.nextPrayer,
+                OnePrayerService.formatCountdown(d.nextAt - System.currentTimeMillis())));
+        onePrayerTimes.setText(getString(R.string.one_prayer_city, d.city) + "\n"
+                + getString(R.string.one_prayer_times, d.times[0], d.times[1], d.times[2], d.times[3], d.times[4]));
+    }
+
+    static boolean showPrayerAlertInHome(android.content.Context context, String prayer) {
+        MainActivity target = activePrayerHome;
+        if (target == null || !target.resumed || target.isFinishing() || target.isDestroyed()) return false;
+        target.runOnUiThread(() -> {
+            if (!target.resumed || target.root == null) return;
+            target.handler.removeCallbacks(target.hideOnePrayerAlert); target.hideOnePrayerAlert.run();
+            android.widget.TextView pill = new android.widget.TextView(target);
+            pill.setText(target.getString(R.string.one_prayer_alert_message, prayer));
+            pill.setTextColor(0xFFF6F9FD); pill.setTextSize(14);
+            pill.setTypeface(pill.getTypeface(), android.graphics.Typeface.BOLD);
+            pill.setPadding(target.prayerDp(20), target.prayerDp(13), target.prayerDp(20), target.prayerDp(13));
+            android.graphics.drawable.GradientDrawable shape = new android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TL_BR, new int[]{0xE62A3C50, 0xD90C1724});
+            shape.setCornerRadius(target.prayerDp(28)); shape.setStroke(target.prayerDp(1), 0x665E9BD7);
+            pill.setBackground(shape); pill.setElevation(target.prayerDp(16));
+            android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                    android.view.Gravity.TOP | android.view.Gravity.END);
+            lp.setMargins(target.prayerDp(24), target.prayerDp(28), target.prayerDp(24), 0);
+            target.root.addView(pill, lp); target.onePrayerAlertView = pill;
+            target.handler.postDelayed(target.hideOnePrayerAlert, 15_000L);
+        });
+        return true;
     }
 
     @Override
@@ -1437,6 +1644,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     @Override
     protected void onDestroy() {
+        if (volumeOverlay != null) volumeOverlay.close();
+        if (screenAreaConfirmRunnable != null) handler.removeCallbacks(screenAreaConfirmRunnable);
+        if (screenAreaConfirmDialog != null && screenAreaConfirmDialog.isShowing()) screenAreaConfirmDialog.dismiss();
+        screenAreaConfirmDialog = null;
+        screenAreaConfirmRunnable = null;
         super.onDestroy();
         ViewTreeObserver tree = getWindow().getDecorView().getViewTreeObserver();
         if (tree.isAlive()) tree.removeOnGlobalFocusChangeListener(glassFocusListener);
@@ -1481,10 +1693,71 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         return false;
     }
 
-    // ---- reorder ---------------------------------------------------------------------------------
+    /** Native Haier remote shortcuts. Power is intentionally never handled here. */
+    private boolean handleHaierRemoteKey(KeyEvent event) {
+        int code = event.getKeyCode();
+        boolean handled = code == KeyEvent.KEYCODE_SETTINGS || code == KeyEvent.KEYCODE_MENU
+                || code == KeyEvent.KEYCODE_BOOKMARK || code == KeyEvent.KEYCODE_PROG_RED
+                || code == KeyEvent.KEYCODE_PROG_GREEN || code == KeyEvent.KEYCODE_PROG_YELLOW
+                || code == KeyEvent.KEYCODE_PROG_BLUE || code == KeyEvent.KEYCODE_INFO;
+        if (!handled) return false;
+        if (event.getAction() != KeyEvent.ACTION_UP || event.isCanceled()) return true;
+        if (code == KeyEvent.KEYCODE_SETTINGS) {
+            open(new Intent(this, LauncherSettingsActivity.class));
+        } else if (code == KeyEvent.KEYCODE_MENU) {
+            open(new Intent(this, QuickSettingsActivity.class));
+        } else if (code == KeyEvent.KEYCODE_BOOKMARK) {
+            SharedPreferences p = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
+            float next = Math.abs(ScreenArea.sizeInches(p) - 32f) < 0.1f ? 55f : 32f;
+            if (setOneRemoteDisplay(this, next))
+                Toast.makeText(this, getString(R.string.remote_display_switched, next), Toast.LENGTH_SHORT).show();
+        } else {
+            String key = code == KeyEvent.KEYCODE_PROG_RED ? "remote_red"
+                    : code == KeyEvent.KEYCODE_PROG_GREEN ? "remote_green"
+                    : code == KeyEvent.KEYCODE_PROG_YELLOW ? "remote_yellow"
+                    : code == KeyEvent.KEYCODE_PROG_BLUE ? "remote_blue" : "remote_info";
+            runRemoteShortcut(getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE).getString(key, "none"));
+        }
+        return true;
+    }
 
-    /** Blue the glass turns while reorder mode is on. */
-    private static final int REORDER_ACCENT = 0xFF6EC1FF;
+    private void runRemoteShortcut(String action) {
+        try {
+            if ("hdmi".equals(action)) {
+                open(new Intent(ACTION_VIEW_INPUTS));
+            } else if ("prayer".equals(action)) {
+                if (onePrayerDashboard != null) {
+                    updateOnePrayerDashboard();
+                    onePrayerDashboard.setAlpha(0f);
+                    onePrayerDashboard.setVisibility(View.VISIBLE);
+                    onePrayerDashboard.animate().alpha(1f).setDuration(180L).start();
+                } else {
+                    Toast.makeText(this, R.string.one_prayer_title, Toast.LENGTH_SHORT).show();
+                }
+            } else if ("remote".equals(action)) {
+                if (OneRemoteServer.isRunning()) {
+                    OneRemoteServer.stop();
+                    Toast.makeText(this, R.string.one_remote_stopped, Toast.LENGTH_SHORT).show();
+                } else {
+                    OneRemoteServer.Session session = OneRemoteServer.start(this);
+                    Toast.makeText(this, getString(R.string.remote_started, session.address), Toast.LENGTH_LONG).show();
+                }
+            } else if ("tilt".equals(action)) {
+                SharedPreferences p = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
+                float tilt = ScreenArea.tiltDegrees(p);
+                float next = tilt >= 20f ? -25f : Math.min(25f, tilt + 5f);
+                ScreenArea.stage(p, ScreenArea.sizeInches(p), ScreenArea.offsetPercent(p),
+                        ScreenArea.verticalOffsetPercent(p), next);
+                applyWindowFraming();
+                maybeConfirmScreenArea();
+                Toast.makeText(this, getString(R.string.remote_tilt_value, next), Toast.LENGTH_SHORT).show();
+            }
+        } catch (ActivityNotFoundException | SecurityException | IOException e) {
+            Toast.makeText(this, R.string.not_available, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    // ---- reorder ---------------------------------------------------------------------------------
 
     /**
      * Reorder mode (top-bar button). While it is on, every key comes here first:
@@ -1497,12 +1770,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     public boolean dispatchKeyEvent(KeyEvent event) {
         // A real key, not onUserInteraction: that also runs when the firmware starts Live TV over Home at power-on.
         if (event.getAction() == KeyEvent.ACTION_DOWN) HomeKeyService.keyOnHome();
+        // Keep Home's volume feedback in the HAIER ONE visual system; never intercept keys in other apps.
+        if (volumeOverlay != null && volumeOverlay.handle(event)) return true;
         if (homeIgnoreChannelKeys && RemoteKeys.isChannelKey(event.getKeyCode())) return true;
         // Vendor keys (TCL Netflix button, 4062) never reach the key services, only the focused window, so their
         // "hold:" entries run here too or nowhere. Only while resumed: onPause releases Home's holds, and a DOWN
         // taken after that would arm one nothing releases.
         if (resumed && event.getKeyCode() >= 1000 && RemoteKeys.handle(this, event, homeAppKeys.get(event.getKeyCode()),
                 homeHoldAppKeys.get(event.getKeyCode()))) return true;
+        if (handleHaierRemoteKey(event)) return true;
         if (handleSettingsKey(event)) return true;
         if (holdOk(event)) return true;
         if (tileMenuEnabled && !reordering && openPopup == null && cardPrompt == null
@@ -1591,7 +1867,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (adapter.hasEmptySlots()) reloadTiles();   // every position must hold a tile that can move
         reordering = true;
         orderAtStart = adapter.movableKeys();
-        glass.setAccent(REORDER_ACCENT);
+        glass.setAccent(getColor(R.color.one_accent_reorder));
         btnReorder.setActivated(true);
         return true;
     }
@@ -2012,19 +2288,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             fillHero(position, label);
             hero.setY(y);
             hero.setTranslationX(0f);
-            hero.animate().alpha(1f).setDuration(260).start();
+            hero.animate().alpha(1f).setDuration(Motion.HERO_ENTER_MS).start();
             if (ambientGlow) {
                 setAmbient(color);
-                ambient.animate().alpha(1f).setDuration(600).start();
+                ambient.animate().alpha(1f).setDuration(Motion.AMBIENT_SETTLE_MS).start();
             }
             heroShown = true;
         } else if (changed) {
             if (advancedEffects) hero.animate().cancel();
-            hero.animate().alpha(0f).translationX(-12 * density).setDuration(120).withEndAction(() -> {
+            hero.animate().alpha(0f).translationX(-12 * density).setDuration(Motion.HERO_SWAP_OUT_MS).withEndAction(() -> {
                 fillHero(position, label);
                 hero.setY(y);
                 hero.setTranslationX(12 * density);
-                hero.animate().alpha(1f).translationX(0f).setDuration(200).start();
+                hero.animate().alpha(1f).translationX(0f).setDuration(Motion.HERO_SWAP_IN_MS).start();
             }).start();
             if (ambientGlow && advancedEffects) {
                 transitionAmbient(color);
@@ -2033,18 +2309,18 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 setAmbient(color);
                 ambient.setAlpha(1f);
             } else if (ambientGlow && color != ambientColor) {
-                ambient.animate().alpha(0.35f).setDuration(200).withEndAction(() -> {
+                ambient.animate().alpha(0.35f).setDuration(Motion.AMBIENT_DIP_MS).withEndAction(() -> {
                     setAmbient(color);
-                    ambient.animate().alpha(1f).setDuration(500).start();
+                    ambient.animate().alpha(1f).setDuration(Motion.AMBIENT_SETTLE_MS).start();
                 }).start();
             }
         } else {
             hero.setY(y);
             // onPause cancels the fade-ins, and a second Home during one lands on the same tile, which starts none:
             // finish them, or the shelf and the glow stay dim until focus moves to another app.
-            if (hero.getAlpha() < 1f) hero.animate().alpha(1f).setDuration(260).start();
+            if (hero.getAlpha() < 1f) hero.animate().alpha(1f).setDuration(Motion.HERO_ENTER_MS).start();
             if (ambientGlow && color == ambientColor && ambient.getAlpha() < 1f) {
-                ambient.animate().alpha(1f).setDuration(600).start();
+                ambient.animate().alpha(1f).setDuration(Motion.AMBIENT_SETTLE_MS).start();
             }
         }
     }
@@ -2108,7 +2384,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (key == null) return;
         heroArt.animate().cancel();
         if (key.equals(heroArtKey)) {
-            fadeHeroArt(420);
+            fadeHeroArt(Motion.HERO_ART_FADE_MS);
             return;
         }
         Bitmap art = heroArtCache.get(key);
@@ -2120,12 +2396,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         final Bitmap next = art;
         if (!animations || reducedMotion || heroArt.getAlpha() == 0f) {
             heroArt.setImageBitmap(next);
-            fadeHeroArt(600);
+            fadeHeroArt(Motion.HERO_ART_FADE_MS);
             return;
         }
         heroArt.animate().alpha(0f).setDuration(140).withEndAction(() -> {
             heroArt.setImageBitmap(next);
-            heroArt.animate().alpha(heroArtAlpha).setDuration(420).start();
+            heroArt.animate().alpha(heroArtAlpha).setDuration(Motion.HERO_ART_FADE_MS).start();
         }).start();
     }
 
@@ -2145,7 +2421,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         String text = getString(R.string.last_opened, rel);
         SpannableString line = new SpannableString(text);
         int at = text.indexOf(rel);
-        if (at >= 0) line.setSpan(new ForegroundColorSpan(0xFFFFFFFF), at, at + rel.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (at >= 0) line.setSpan(new ForegroundColorSpan(getColor(R.color.one_text_white)), at, at + rel.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         heroMeta.setText(line);
         heroMeta.setVisibility(View.VISIBLE);
     }
@@ -2170,7 +2446,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         for (int i = 0; i < count; i++) {
             View dot = heroDots.getChildAt(rtlAppGrid ? count - 1 - i : i);
             boolean on = i == position;
-            ((GradientDrawable) dot.getBackground()).setColor(on ? 0xFFFFFFFF : 0x4DFFFFFF);
+            ((GradientDrawable) dot.getBackground()).setColor(on ? getColor(R.color.one_text_white) : getColor(R.color.one_text_muted));
             ViewGroup.LayoutParams lp = dot.getLayoutParams();
             int w = (int) ((on ? 20 : 6) * density);
             if (lp.width != w) {
@@ -2245,7 +2521,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         ambient.animate().alpha(1f).setDuration(180).start();
         ambientAnimator = ValueAnimator.ofObject(new ArgbEvaluator(), ambientColor, color);
-        ambientAnimator.setDuration(360);
+        ambientAnimator.setDuration(Motion.AMBIENT_COLOR_MS);
         ambientAnimator.addUpdateListener(animation -> setAmbient((int) animation.getAnimatedValue()));
         ambientAnimator.start();
     }
@@ -2277,7 +2553,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             return;
         }
         if (color == ambientColor && ambient.getBackground() != null) {
-            ambient.animate().alpha(1f).setDuration(300).start();
+            ambient.animate().alpha(1f).setDuration(Motion.AMBIENT_FADE_MS).start();
             return;
         }
         if (glowSnap) {
@@ -2286,9 +2562,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             return;
         }
         // The same dip-and-swap as the dock's top shelf.
-        ambient.animate().alpha(0.35f).setDuration(ambient.getAlpha() > 0.35f ? 200 : 0).withEndAction(() -> {
+        ambient.animate().alpha(0.35f).setDuration(ambient.getAlpha() > 0.35f ? Motion.AMBIENT_DIP_MS : 0).withEndAction(() -> {
             setAmbient(color);
-            ambient.animate().alpha(1f).setDuration(500).start();
+            ambient.animate().alpha(1f).setDuration(Motion.AMBIENT_SETTLE_MS).start();
         }).start();
     }
 
@@ -2301,8 +2577,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         heroShown = false;
         if (animations && !reducedMotion) {
             hero.animate().alpha(0f).setDuration(160).start();
-            if (ambientGlow) ambient.animate().alpha(0f).setDuration(300).start();
-            heroArt.animate().alpha(0f).setDuration(300).start();
+            if (ambientGlow) ambient.animate().alpha(0f).setDuration(Motion.AMBIENT_FADE_MS).start();
+            heroArt.animate().alpha(0f).setDuration(Motion.AMBIENT_FADE_MS).start();
         } else {
             hero.setAlpha(0f);
             ambient.setAlpha(0f);
@@ -2556,8 +2832,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         focusTile(target);
         // The default focus search clicks for Left/Right; Up/Down are handled here, so click for them too.
-        grid.playSoundEffect(keyCode == KeyEvent.KEYCODE_DPAD_UP
-                ? SoundEffectConstants.NAVIGATION_UP : SoundEffectConstants.NAVIGATION_DOWN);
+        if (getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE).getBoolean("ui_sounds", true)) {
+            grid.playSoundEffect(keyCode == KeyEvent.KEYCODE_DPAD_UP
+                    ? SoundEffectConstants.NAVIGATION_UP : SoundEffectConstants.NAVIGATION_DOWN);
+        }
         return true;
     }
 
@@ -2950,7 +3228,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 View dot = new View(this);
                 GradientDrawable d = new GradientDrawable();
                 d.setShape(GradientDrawable.OVAL);
-                d.setColor(0xFFFFFFFF);
+                d.setColor(getColor(R.color.one_text_white));
                 dot.setBackground(d);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
                 lp.setMarginEnd(size);
@@ -2998,7 +3276,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             switch (s.statuses.get(i)) {
                 case DONE: color = 0x47FFFFFF; break;
                 case LIVE: color = RACE_RED; break;
-                case NEXT: color = 0xFFFFFFFF; break;
+                case NEXT: color = getColor(R.color.one_text_white); break;
                 default: color = 0x99FFFFFF;
             }
             row.setSpan(new android.text.style.ForegroundColorSpan(color), start, row.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -3063,13 +3341,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 steady = true;
             } else if (wifi) {
                 WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+                // Keep the network pill to connection type and signal only. Reading the SSID exposes
+                // the user's private network name and required a location permission the launcher does not need.
                 WifiInfo info = wm != null ? wm.getConnectionInfo() : null;
-                String ssid = info != null ? info.getSSID() : null;
                 flame = info != null ? Math.max(1, Math.min(4, WifiManager.calculateSignalLevel(info.getRssi(), 5))) : 3;
-                if (ssid != null) {
-                    ssid = ssid.replace("\"", "").trim();
-                    if (!ssid.isEmpty() && !ssid.contains("unknown") && !ssid.equals("0x")) text = ssid;
-                }
             }
         } catch (Exception ignored) {
         }
@@ -3223,6 +3498,30 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         root.addView(shower, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         shower.play(60, 2200, () -> root.removeView(shower));
+    }
+
+    private static void applyArabicTypeface(View view, Typeface typeface) {
+        if (view instanceof TextView) {
+            CharSequence value = ((TextView) view).getText();
+            if (containsArabic(value)) ((TextView) view).setTypeface(typeface);
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) applyArabicTypeface(group.getChildAt(i), typeface);
+        }
+    }
+
+    private static boolean containsArabic(CharSequence value) {
+        if (value == null) return false;
+        for (int i = 0; i < value.length();) {
+            int codePoint = Character.codePointAt(value, i);
+            Character.UnicodeBlock block = Character.UnicodeBlock.of(codePoint);
+            if (block == Character.UnicodeBlock.ARABIC
+                    || block == Character.UnicodeBlock.ARABIC_PRESENTATION_FORMS_A
+                    || block == Character.UnicodeBlock.ARABIC_PRESENTATION_FORMS_B) return true;
+            i += Character.charCount(codePoint);
+        }
+        return false;
     }
 
     private static int liftTowardsWhite(int argb, float amount) {
@@ -3745,7 +4044,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     private View addSeparator(LinearLayout rows) {
         View line = new View(this);
-        line.setBackgroundColor(0x1FFFFFFF);
+        line.setBackgroundColor(getColor(R.color.one_border_subtle));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (int) density);
         int m = (int) (6 * density), h = (int) (12 * density);
         lp.setMargins(h, m, h, m);
@@ -3790,6 +4089,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // Inputs opens its own list once this one has closed.
         if (showInputsMenuRow) addInputRow(rows, popup, R.drawable.ic_input, getString(R.string.inputs), -1, () -> root.post(this::showInputs));
         addInputRow(rows, popup, R.drawable.ic_wifi, getString(R.string.quick_network), -1, this::openNetworkPill);
+        addInputRow(rows, popup, R.drawable.ic_sound, getString(R.string.quick_sound), -1,
+                () -> open(systemIntent(Settings.ACTION_SOUND_SETTINGS)));
         CharSequence network = wifiIconOnly ? btnWifi.getContentDescription() : btnWifi.getText();
         if (!TextUtils.isEmpty(network)) {
             TextView status = rows.getChildAt(rows.getChildCount() - 1).findViewById(R.id.status);
@@ -3827,6 +4128,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 if (vendor != null) open(vendor);
             });
         }
+        addSettingsMenuRow(rows, popup, R.string.quick_sound,
+                () -> open(systemIntent(Settings.ACTION_SOUND_SETTINGS)));
         if (moduleCards) addSettingsMenuRow(rows, popup, R.string.module_cards, this::showModuleCards);
         if (dockRow) addSettingsMenuRow(rows, popup, R.string.dock_edit, this::startDockEdit);
         addSettingsMenuRow(rows, popup, R.string.reorder, this::toggleReorder);
