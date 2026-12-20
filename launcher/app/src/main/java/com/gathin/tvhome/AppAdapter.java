@@ -316,11 +316,11 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             // uniform_tiles draws the icon, so an app's banner is never loaded. A module card keeps its banner.
             if (!(uniformTiles && card == null)) {
                 banner = bundledBanner(appBanners.get(pkg));
-                if (banner == null) banner = iconTiles.contains(pkg) ? iconBanner(ri.loadIcon(pm)) : loadBanner(pm, ri);
+                if (banner == null) banner = iconTiles.contains(pkg) ? iconBanner(loadIconAt640Dpi(pm, ri)) : loadBanner(pm, ri);
             }
             // The icon is only drawn (and sampled for the glow) when there is no banner, so a tile with a
             // banner skips loading and decoding it.
-            Drawable icon = banner == null ? ri.loadIcon(pm) : null;
+            Drawable icon = banner == null ? loadIconAt640Dpi(pm, ri) : null;
             if (card != null) {
                 fresh.add(new Entry(Entry.CARD, label, component, banner, icon, card.caption, card.accent));
             } else {
@@ -359,6 +359,26 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         items.clear();
         items.addAll(fresh);
         notifyDataSetChanged();
+    }
+
+    /**
+     * Load app artwork at xxxhdpi where the package provides a density-specific resource.
+     * AdaptiveIconDrawable is deliberately retained as a Drawable so Android can render its layers
+     * at the destination size instead of first flattening them at the TV's logical density.
+     */
+    private Drawable loadIconAt640Dpi(PackageManager pm, ResolveInfo ri) {
+        int id = ri.activityInfo.icon;
+        if (id == 0) id = ri.activityInfo.applicationInfo.icon;
+        if (id != 0) {
+            try {
+                Resources resources = pm.getResourcesForApplication(ri.activityInfo.applicationInfo);
+                Drawable icon = resources.getDrawableForDensity(id, DisplayMetrics.DENSITY_XXXHIGH, null);
+                if (icon != null) return icon;
+            } catch (PackageManager.NameNotFoundException | Resources.NotFoundException ignored) {
+                // Fall back to PackageManager's normal icon resolution for split/aliased activities.
+            }
+        }
+        return ri.loadIcon(pm);
     }
 
     /** icon_tiles: the app's icon centred on a dark banner-shaped tile, for apps whose own banner crops badly. */
