@@ -468,7 +468,7 @@ public final class LauncherSettingsActivity extends BaseActivity {
         int[] presetInches = {27, 32, 40, 43, 55};
         for (int inches : presetInches) {
             TextView preset = new TextView(this);
-            preset.setText(inches + "″");
+            preset.setText(String.format(java.util.Locale.US, "%.1f″", (float) inches));
             preset.setTextColor(getColor(R.color.one_text_primary));
             preset.setTextSize(13);
             preset.setGravity(android.view.Gravity.CENTER);
