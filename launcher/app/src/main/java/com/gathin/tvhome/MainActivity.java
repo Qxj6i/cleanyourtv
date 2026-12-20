@@ -1726,10 +1726,11 @@ public class MainActivity extends BaseActivity implements AppAdapter.TileListene
             if ("hdmi".equals(action)) {
                 open(new Intent(ACTION_VIEW_INPUTS));
             } else if ("prayer".equals(action)) {
-                OnePrayerService.Dashboard dashboard = OnePrayerService.dashboard(this, System.currentTimeMillis());
-                if (dashboard != null && dashboard.nextPrayer != null) {
-                    Toast.makeText(this, getString(R.string.remote_prayer_next, dashboard.nextPrayer,
-                            OnePrayerService.formatCountdown(dashboard.nextAt - System.currentTimeMillis())), Toast.LENGTH_LONG).show();
+                if (onePrayerDashboard != null) {
+                    updateOnePrayerDashboard();
+                    onePrayerDashboard.setAlpha(0f);
+                    onePrayerDashboard.setVisibility(View.VISIBLE);
+                    onePrayerDashboard.animate().alpha(1f).setDuration(180L).start();
                 } else {
                     Toast.makeText(this, R.string.one_prayer_title, Toast.LENGTH_SHORT).show();
                 }
@@ -1777,8 +1778,8 @@ public class MainActivity extends BaseActivity implements AppAdapter.TileListene
         // taken after that would arm one nothing releases.
         if (resumed && event.getKeyCode() >= 1000 && RemoteKeys.handle(this, event, homeAppKeys.get(event.getKeyCode()),
                 homeHoldAppKeys.get(event.getKeyCode()))) return true;
-        if (handleSettingsKey(event)) return true;
         if (handleHaierRemoteKey(event)) return true;
+        if (handleSettingsKey(event)) return true;
         if (holdOk(event)) return true;
         if (tileMenuEnabled && !reordering && openPopup == null && cardPrompt == null
                 && event.getKeyCode() == KeyEvent.KEYCODE_MENU) {
