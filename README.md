@@ -289,6 +289,9 @@ set is in [Troubleshooting](docs/TROUBLESHOOTING.md).
 |---|---|
 | **Configure** | Dock order, hidden apps, Live TV app, 4 to 7 tiles per row, reduced motion. All in [`config.xml`](launcher/app/src/main/res/values/config.xml) |
 | **Settings on the TV** | Hold OK on Settings for launcher settings. Optional `launcher_settings_button` makes a normal click open them directly; TV settings remain on the settings page and their app tile. |
+| **ONE Display** | Precise diagonal-size presets, X/Y positioning and perspective tilt for HAIER ONE windows, with timed revert. |
+| **Theme & Layout Studio** | On-TV background, glass, icon scale, columns, clock and greeting controls. |
+| **Control Center** | Remote shortcuts for picture, sound, Wi-Fi, HDMI inputs, apps, launcher settings and diagnostics. |
 | **Themes** | Background, wallpaper and layout from a `config.json` pushed over Wi-Fi, no rebuild. Thirty-five ship in [`themes/`](themes/), the built-in `default/` included |
 | **36 languages** | Follows the TV's language, with a fully mirrored right-to-left layout for Hebrew |
 | **App library** | Optional: browse every installed app and add or remove Home shortcuts. See [the app library guide](docs/app-library.md) |
