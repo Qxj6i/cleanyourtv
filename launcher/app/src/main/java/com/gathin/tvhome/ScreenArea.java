@@ -46,7 +46,11 @@ final class ScreenArea {
 
     static float sizeInches(SharedPreferences preferences) {
         if (preferences.contains(SIZE_INCHES_KEY)) return clampInches(preferences.getFloat(SIZE_INCHES_KEY, DEFAULT_SIZE_INCHES));
-        return clampInches(PANEL_DIAGONAL_INCHES * clampSizePercent(preferences.getInt(SIZE_KEY, DEFAULT_SIZE_PERCENT)) / 100f);
+        int legacyPercent = clampSizePercent(preferences.getInt(SIZE_KEY, DEFAULT_SIZE_PERCENT));
+        // Preserve exact preset diagonals when migrating their former rounded percentage values.
+        int[] presets = {27, 32, 40, 43, 55};
+        for (int preset : presets) if (percentForInches(preset) == legacyPercent) return preset;
+        return clampInches(PANEL_DIAGONAL_INCHES * legacyPercent / 100f);
     }
 
     static int sizePercent(SharedPreferences preferences) {
