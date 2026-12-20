@@ -66,3 +66,5 @@ jobs:
           path: launcher/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
+
+# Re-run validation after the Compose V2 signing and UI fixes.
