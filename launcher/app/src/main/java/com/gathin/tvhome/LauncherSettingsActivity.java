@@ -604,6 +604,7 @@ public final class LauncherSettingsActivity extends BaseActivity {
                 })
                 .setNeutralButton(R.string.screen_area_reset, (dialog, which) -> {
                     ScreenArea.stage(choices, ScreenArea.DEFAULT_SIZE_INCHES, ScreenArea.DEFAULT_OFFSET_PERCENT, ScreenArea.DEFAULT_VERTICAL_OFFSET_PERCENT, ScreenArea.DEFAULT_TILT_DEGREES);
+                    applyWindowFraming();
                     changed();
                     refresh();
                 })
