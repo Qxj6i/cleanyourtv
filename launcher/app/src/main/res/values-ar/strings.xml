@@ -243,7 +243,7 @@
     <string name="one_remote_stopped">تم إيقاف ONE Remote</string>
     <string name="one_remote_unavailable">لا تتوفر شبكة IPv4 محلية خاصة</string>
     <string name="one_prayer_title">ONE Prayer</string>
-    <string name="one_prayer_local_core">محرك حساب محلي دون إنترنت · لم تُضبط الإحداثيات والتنبيهات</string>
+    <string name="one_prayer_local_core">مواقيت محلية دون إنترنت · جدولة دقيقة للتنبيهات عند منح الصلاحية</string>
     <string name="one_services_note">لا يبدأ الريموت إلا عند تفعيله ويمكن إيقافه من هنا. احتفظ بالرمز سرياً. تتطلب مواقيت الصلاة تحديد الإحداثيات وجدولة التنبيهات قبل تفعيلها.</string>
 
 

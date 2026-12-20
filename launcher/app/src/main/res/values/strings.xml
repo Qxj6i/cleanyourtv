@@ -245,7 +245,7 @@
     <string name="one_remote_stopped">ONE Remote stopped</string>
     <string name="one_remote_unavailable">No private IPv4 network is available</string>
     <string name="one_prayer_title">ONE Prayer</string>
-    <string name="one_prayer_local_core">Offline calculation core · location and alarms not configured</string>
+    <string name="one_prayer_local_core">Offline prayer times · local alarms with exact scheduling when permitted</string>
     <string name="one_services_note">Remote starts only when enabled and stops when switched off. Keep the PIN private. Prayer calculations require your chosen coordinates and local scheduling before alerts can be enabled.</string>
 
 

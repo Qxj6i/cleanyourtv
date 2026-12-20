@@ -38,7 +38,7 @@ final class OnePrayerService {
     private static SharedPreferences prefs(Context c){return c.getSharedPreferences(Config.SETTINGS_NAME,Context.MODE_PRIVATE);}
     static boolean alertsEnabled(Context c){return prefs(c).getBoolean(KEY_ENABLED,false);}
     static boolean configured(Context c){SharedPreferences p=prefs(c);return p.contains(LAT)&&p.contains(LON)&&p.contains(ZONE);}
-    static String cityLabel(Context c){return cityLabel(c,prefs(c).getString(CITY,""));}
+    static String cityLabel(Context c){return configured(c)?cityLabel(c,prefs(c).getString(CITY,"")):c.getString(R.string.one_prayer_choose_city);}
     static String cityLabel(Context c,String id){
         int r=0;
         switch(id){case "jazan":r=R.string.one_prayer_city_jazan;break;case "riyadh":r=R.string.one_prayer_city_riyadh;break;
@@ -98,7 +98,7 @@ final class OnePrayerService {
         Intent i=new Intent(c,OnePrayerAlarmReceiver.class).setAction(ACTION_ALARM).putExtra(EXTRA_PRAYER,c.getString(e.nameRes));
         PendingIntent pi=PendingIntent.getBroadcast(c,REQUEST,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         AlarmManager a=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);if(a==null)return;
-        if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.M)a.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,e.atMillis,pi);else a.set(AlarmManager.RTC_WAKEUP,e.atMillis,pi);
+        if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.S && a.canScheduleExactAlarms()) a.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,e.atMillis,pi);\n        else if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.M) a.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,e.atMillis,pi);\n        else a.set(AlarmManager.RTC_WAKEUP,e.atMillis,pi);
     }
     static void cancel(Context c){
         Intent i=new Intent(c,OnePrayerAlarmReceiver.class).setAction(ACTION_ALARM);

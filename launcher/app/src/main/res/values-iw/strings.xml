@@ -242,7 +242,7 @@
     <string name="one_remote_stopped">ONE Remote הופסק</string>
     <string name="one_remote_unavailable">לא זמינה רשת IPv4 פרטית</string>
     <string name="one_prayer_title">ONE Prayer</string>
-    <string name="one_prayer_local_core">מנוע חישוב לא מקוון · מיקום והתראות עדיין לא הוגדרו</string>
+    <string name="one_prayer_local_core">זמני תפילה ללא רשת · תזמון מדויק בכפוף להרשאה</string>
     <string name="one_services_note">השלט מופעל רק לאחר בחירה וניתן לעצור אותו כאן. יש לשמור את הקוד בסוד. לחישוב זמני תפילה נדרשים קואורדינטות ולוח התראות מקומי.</string>
 
 

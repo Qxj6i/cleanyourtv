@@ -274,7 +274,17 @@ public final class LauncherSettingsActivity extends BaseActivity {
             boolean enabled = !OnePrayerService.alertsEnabled(this);
             getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE).edit()
                     .putBoolean(OnePrayerService.KEY_ENABLED, enabled).apply();
-            if (enabled) OnePrayerService.schedule(this); else OnePrayerService.cancel(this);
+            if (enabled) {
+                OnePrayerService.schedule(this);
+                android.app.AlarmManager alarmManager = (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+                        && alarmManager != null && !alarmManager.canScheduleExactAlarms()) {
+                    try {
+                        startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                android.net.Uri.parse("package:" + getPackageName())));
+                    } catch (ActivityNotFoundException ignored) { }
+                }
+            } else OnePrayerService.cancel(this);
             refreshPrayerAlertsRow(prayerAlerts);
         });
         panel.addView(prayerAlerts);
@@ -372,6 +382,7 @@ public final class LauncherSettingsActivity extends BaseActivity {
         clockFormat = current.clockFormat;
         animations = current.animations;
         advancedEffects = current.animations && current.advancedEffects;
+        if (OnePrayerService.alertsEnabled(this)) OnePrayerService.schedule(this);
         refresh();
     }
 
