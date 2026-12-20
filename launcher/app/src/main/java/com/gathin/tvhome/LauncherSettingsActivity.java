@@ -327,8 +327,9 @@ public final class LauncherSettingsActivity extends BaseActivity {
             refreshRemoteButtonRow(row, prefKey);
             row.setOnClickListener(v -> {
                 String[] actions = {"none", "hdmi", "prayer", "remote", "tilt"};
-                int[] names = {R.string.remote_action_none, R.string.remote_action_hdmi,
-                        R.string.remote_action_prayer, R.string.remote_action_remote, R.string.remote_action_tilt};
+                CharSequence[] names = {getString(R.string.remote_action_none), getString(R.string.remote_action_hdmi),
+                        getString(R.string.remote_action_prayer), getString(R.string.remote_action_remote),
+                        getString(R.string.remote_action_tilt)};
                 new AlertDialog.Builder(this).setTitle(labelsForRemoteKey(prefKey))
                         .setItems(names, (dialog, which) -> {
                             choices.edit().putString(prefKey, actions[which]).apply();
