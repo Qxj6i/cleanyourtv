@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Locale;
 
 /** Read-only, offline diagnostics for the TV and the HAIER ONE process. */
-public final class DiagnosticsActivity extends Activity {
+public final class DiagnosticsActivity extends BaseActivity {
     private LinearLayout systemRows;
     private LinearLayout performanceRows;
     private LinearLayout intelligenceRows;
