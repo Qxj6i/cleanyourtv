@@ -147,7 +147,7 @@ class AgentsSizeTest(unittest.TestCase):
 
 class AgentsNumbersTest(unittest.TestCase):
     def test_apk_gate_matches_ci(self):
-        gate = int(re.search(r'test "\$size" -lt (\d+)', CI.read_text(encoding="utf-8")).group(1))
+        gate = int(re.search(r'test "\$size" -le (\d+)', CI.read_text(encoding="utf-8")).group(1))
         stated = re.findall(r"([\d,]+) B \((\d+) KB\)", text())
         self.assertTrue(stated, "AGENTS.md no longer states the APK gate as 'N B (N KB)'")
         for size, kb in stated:
