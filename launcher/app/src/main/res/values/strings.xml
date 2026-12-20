@@ -292,4 +292,23 @@
     <string name="settings_preview_system_summary">Home selection, HDMI input switcher and TV diagnostics.</string>
     <string name="settings_hdmi_sources">HDMI and input sources</string>
     <string name="settings_hdmi_hint">Opens the TV input switcher when the firmware provides one.</string>
+    <string name="remote_display_switched">ONE Display · %1$.1f in</string>
+    <string name="remote_prayer_next">Next prayer: %1$s · %2$s</string>
+    <string name="remote_started">ONE Remote running · %1$s</string>
+    <string name="remote_tilt_value">Screen perspective · %1$.1f°</string>
+    <string name="remote_button_assignments">Remote button shortcuts</string>
+    <string name="remote_red">Red button</string>
+    <string name="remote_green">Green button</string>
+    <string name="remote_yellow">Yellow button</string>
+    <string name="remote_blue">Blue button</string>
+    <string name="remote_info">INFO button</string>
+    <string name="remote_action_none">No action</string>
+    <string name="remote_action_hdmi">Open HDMI input picker</string>
+    <string name="remote_action_prayer">Show next prayer</string>
+    <string name="remote_action_remote">Toggle ONE Remote server</string>
+    <string name="remote_action_tilt">Tilt screen +5°</string>
+    <string name="system_live_status">Live system status</string>
+    <string name="system_wifi">Wi-Fi · SSID / IP</string>
+    <string name="system_bluetooth">Bluetooth</string>
+    <string name="system_not_supported">Not supported</string>
 </resources>

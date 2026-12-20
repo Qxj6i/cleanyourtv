@@ -283,4 +283,23 @@
     <string name="settings_preview_system_summary">בחירת מסך הבית, מקורות HDMI ואבחון הטלוויזיה.</string>
     <string name="settings_hdmi_sources">מקורות HDMI וכניסות טלוויזיה</string>
     <string name="settings_hdmi_hint">פותח את בורר הכניסות אם קושחת הטלוויזיה מספקת אותו.</string>
+    <string name="remote_display_switched">ONE Display · %1$.1f אינץ׳</string>
+    <string name="remote_prayer_next">התפילה הבאה: %1$s · %2$s</string>
+    <string name="remote_started">ONE Remote פועל · %1$s</string>
+    <string name="remote_tilt_value">הטיית מסך · %1$.1f°</string>
+    <string name="remote_button_assignments">התאמת לחצני השלט</string>
+    <string name="remote_red">לחצן אדום</string>
+    <string name="remote_green">לחצן ירוק</string>
+    <string name="remote_yellow">לחצן צהוב</string>
+    <string name="remote_blue">לחצן כחול</string>
+    <string name="remote_info">לחצן INFO</string>
+    <string name="remote_action_none">ללא פעולה</string>
+    <string name="remote_action_hdmi">פתיחת בורר כניסות HDMI</string>
+    <string name="remote_action_prayer">הצגת התפילה הבאה</string>
+    <string name="remote_action_remote">הפעלה או עצירה של ONE Remote</string>
+    <string name="remote_action_tilt">הטיית המסך +5°</string>
+    <string name="system_live_status">מצב מערכת בזמן אמת</string>
+    <string name="system_wifi">Wi-Fi · שם / כתובת IP</string>
+    <string name="system_bluetooth">Bluetooth</string>
+    <string name="system_not_supported">לא נתמך</string>
 </resources>

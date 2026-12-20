@@ -286,4 +286,23 @@
     <string name="settings_preview_system_summary">اختيار الشاشة الرئيسية ومصادر HDMI وتشخيصات التلفاز.</string>
     <string name="settings_hdmi_sources">مصادر HDMI ومداخل التلفاز</string>
     <string name="settings_hdmi_hint">يفتح قائمة مصادر التلفاز إذا كان البرنامج الثابت يوفّرها.</string>
+    <string name="remote_display_switched">ONE Display · %1$.1f بوصة</string>
+    <string name="remote_prayer_next">الصلاة القادمة: %1$s · %2$s</string>
+    <string name="remote_started">تم تشغيل ONE Remote · %1$s</string>
+    <string name="remote_tilt_value">إمالة الشاشة · %1$.1f°</string>
+    <string name="remote_button_assignments">تخصيص أزرار الريموت</string>
+    <string name="remote_red">الزر الأحمر</string>
+    <string name="remote_green">الزر الأخضر</string>
+    <string name="remote_yellow">الزر الأصفر</string>
+    <string name="remote_blue">الزر الأزرق</string>
+    <string name="remote_info">زر المعلومات INFO</string>
+    <string name="remote_action_none">بدون وظيفة</string>
+    <string name="remote_action_hdmi">فتح قائمة مداخل HDMI</string>
+    <string name="remote_action_prayer">عرض الصلاة القادمة</string>
+    <string name="remote_action_remote">تشغيل أو إيقاف ONE Remote</string>
+    <string name="remote_action_tilt">إمالة الشاشة +5°</string>
+    <string name="system_live_status">حالة النظام المباشرة</string>
+    <string name="system_wifi">الواي فاي · الاسم / IP</string>
+    <string name="system_bluetooth">البلوتوث</string>
+    <string name="system_not_supported">غير مدعوم</string>
 </resources>

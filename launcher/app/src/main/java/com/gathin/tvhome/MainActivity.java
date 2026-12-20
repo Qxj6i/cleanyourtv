@@ -1729,7 +1729,7 @@ public class MainActivity extends BaseActivity implements AppAdapter.TileListene
                 OnePrayerService.Dashboard dashboard = OnePrayerService.dashboard(this, System.currentTimeMillis());
                 if (dashboard != null && dashboard.nextPrayer != null) {
                     Toast.makeText(this, getString(R.string.remote_prayer_next, dashboard.nextPrayer,
-                            dashboard.countdown), Toast.LENGTH_LONG).show();
+                            OnePrayerService.formatCountdown(dashboard.nextAt - System.currentTimeMillis())), Toast.LENGTH_LONG).show();
                 } else {
                     Toast.makeText(this, R.string.one_prayer_title, Toast.LENGTH_SHORT).show();
                 }
