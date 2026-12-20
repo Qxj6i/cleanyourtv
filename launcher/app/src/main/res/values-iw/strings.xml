@@ -238,7 +238,7 @@
     <string name="one_experience_title">חוויית ONE</string>
     <string name="one_ui_sounds">צלילי ניווט בשלט</string>
     <string name="one_remote_title">ONE Remote · שליטה מקומית בדפדפן</string>
-    <string name="one_remote_session">פתחו %1$s בטלפון והזינו קוד PIN: %2$s. גרסה זו תומכת כרגע בעוצמת קול בלבד.</string>
+    <string name="one_remote_session">פתחו %1$s בטלפון והזינו קוד PIN: %2$s. שליטה בניווט, בעוצמת הקול ובתצוגת ONE (32.0 או 55.0 אינץ׳). פקודות ניווט ותצוגה דורשות שמסך הבית של HAIER ONE יהיה בחזית.</string>
     <string name="one_remote_stopped">ONE Remote הופסק</string>
     <string name="one_remote_unavailable">לא זמינה רשת IPv4 פרטית</string>
     <string name="one_prayer_title">ONE Prayer</string>

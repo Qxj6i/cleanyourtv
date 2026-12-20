@@ -239,7 +239,7 @@
     <string name="one_experience_title">تجربة ONE</string>
     <string name="one_ui_sounds">أصوات التنقل بجهاز التحكم</string>
     <string name="one_remote_title">ONE Remote · تحكم محلي عبر الويب</string>
-    <string name="one_remote_session">افتح %1$s على هاتفك وأدخل الرمز: %2$s. هذا الإصدار يدعم التحكم بالصوت فقط حالياً.</string>
+    <string name="one_remote_session">افتح %1$s على هاتفك وأدخل رمز PIN: %2$s. تحكّم بالتنقل والصوت ومقاس ONE Display (32.0 أو 55.0 بوصة). تتطلب أوامر التنقل والعرض بقاء واجهة HAIER ONE الرئيسية في المقدمة.</string>
     <string name="one_remote_stopped">تم إيقاف ONE Remote</string>
     <string name="one_remote_unavailable">لا تتوفر شبكة IPv4 محلية خاصة</string>
     <string name="one_prayer_title">ONE Prayer</string>

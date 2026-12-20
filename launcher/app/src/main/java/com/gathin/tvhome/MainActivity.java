@@ -341,6 +341,7 @@ public class MainActivity extends BaseActivity implements AppAdapter.TileListene
     private boolean resumed;
     /** Some Home between onResume and onPause, for HomeKeyService's second look after a stock_home_redirect. */
     static volatile boolean inFront;
+    private static volatile MainActivity remoteTarget;
     /** Rebuild the tiles on the way back to Home only when apps changed meanwhile (TileRefresh). */
     private final TileRefresh tileRefresh = new TileRefresh();
     /** PackageManager's change counter at the last rebuild, to catch a package broadcast that never arrived. */
@@ -1162,6 +1163,7 @@ public class MainActivity extends BaseActivity implements AppAdapter.TileListene
 
         resumed = true;
         inFront = true;
+        remoteTarget = this;
         // A festival that started or ended while Home was in the background: rebuild with or without it.
         if (festive != festival.active(LocalDate.now())) {
             recreate();
@@ -1419,12 +1421,49 @@ public class MainActivity extends BaseActivity implements AppAdapter.TileListene
         if (resumed && idleClockMs > 0) root.postDelayed(showIdleClock, idleClockMs);
     }
 
+    /** LAN remote commands are confined to the foreground HAIER ONE launcher. */
+    static boolean dispatchOneRemoteNavigation(android.content.Context context, String command) {
+        if ("home".equals(command)) {
+            try { context.startActivity(new Intent(context, MainActivity.class).addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP)); return true; }
+            catch (RuntimeException error) { return false; }
+        }
+        MainActivity target = remoteTarget;
+        if (target == null || !inFront || target.isFinishing() || target.isDestroyed()) return false;
+        final int code = OneRemoteProtocol.keyCode(command);
+        if (code < 0) return false;
+        target.runOnUiThread(() -> {
+            if (!target.resumed || !inFront || target.isFinishing() || target.isDestroyed()) return;
+            long now = android.os.SystemClock.uptimeMillis();
+            target.dispatchKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, code, 0));
+            target.dispatchKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, code, 0));
+        });
+        return true;
+    }
+
+    /** ONE Display affects only this launcher's window and uses the existing timed rollback. */
+    static boolean setOneRemoteDisplay(android.content.Context context, float inches) {
+        MainActivity target = remoteTarget;
+        if (target == null || !inFront || target.isFinishing() || target.isDestroyed()) return false;
+        final float safe = ScreenArea.clampInches(inches);
+        if (Math.abs(safe - 32f) > 0.01f && Math.abs(safe - 55f) > 0.01f) return false;
+        target.runOnUiThread(() -> {
+            if (!target.resumed || !inFront || target.isFinishing() || target.isDestroyed()) return;
+            android.content.SharedPreferences prefs = target.getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
+            ScreenArea.stage(prefs, safe, 0, 0, ScreenArea.DEFAULT_TILT_DEGREES);
+            target.applyWindowFraming();
+            target.maybeConfirmScreenArea();
+        });
+        return true;
+    }
+
     @Override
     protected void onPause() {
         super.onPause();
         if (volumeOverlay != null) volumeOverlay.dismiss();
         resumed = false;
         inFront = false;
+        if (remoteTarget == this) remoteTarget = null;
         // No UP reaches a paused Home, so a vendor-key hold it saw go down would still open its app later.
         // Only Home's own share is dropped: a key service that saw the same DOWN keeps its hold.
         RemoteKeys.release(this);

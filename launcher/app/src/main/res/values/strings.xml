@@ -241,7 +241,7 @@
     <string name="one_experience_title">ONE Experience</string>
     <string name="one_ui_sounds">Remote navigation sounds</string>
     <string name="one_remote_title">ONE Remote · local web control</string>
-    <string name="one_remote_session">Open %1$s on your phone and enter PIN: %2$s. This build currently supports volume controls only.</string>
+    <string name="one_remote_session">Open %1$s on your phone and enter PIN: %2$s. Use navigation, volume and ONE Display presets (32.0 or 55.0 inches). Navigation and display controls require HAIER ONE Home in the foreground.</string>
     <string name="one_remote_stopped">ONE Remote stopped</string>
     <string name="one_remote_unavailable">No private IPv4 network is available</string>
     <string name="one_prayer_title">ONE Prayer</string>
