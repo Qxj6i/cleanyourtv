@@ -21,7 +21,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 /** User-controlled import/export of the launcher's non-sensitive appearance and layout preferences. */
-public final class SettingsBackupActivity extends Activity {
+public final class SettingsBackupActivity extends BaseActivity {
     private TextView exportAction;
     private static final int REQUEST_EXPORT = 41;
     private static final int REQUEST_IMPORT = 42;
