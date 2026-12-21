@@ -1,6 +1,8 @@
 package com.gathin.tvhome.ui
 
-import android.content.Context\nimport android.content.BroadcastReceiver\nimport android.content.IntentFilter
+import android.content.Context
+import android.content.BroadcastReceiver
+import android.content.IntentFilter
 import android.content.Intent
 import android.provider.Settings
 import android.net.wifi.WifiManager
@@ -47,7 +49,12 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gathin.tvhome.R
-import com.gathin.tvhome.TvApp\nimport com.gathin.tvhome.OnePrayer\nimport com.gathin.tvhome.PrayerLocation\nimport com.gathin.tvhome.PrayerDay\nimport com.gathin.tvhome.OneRemoteServer\nimport java.time.LocalDate
+import com.gathin.tvhome.TvApp
+import com.gathin.tvhome.OnePrayer
+import com.gathin.tvhome.PrayerLocation
+import com.gathin.tvhome.PrayerDay
+import com.gathin.tvhome.OneRemoteServer
+import java.time.LocalDate
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -80,9 +87,29 @@ fun HaierOneApp(
     var soundEnabled by remember { mutableStateOf(prefs.getBoolean("click_sound", true)) }
     var clock by remember { mutableStateOf("") }
     var date by remember { mutableStateOf("") }
-    var selectedAccent by remember { mutableStateOf(Color(0xFF7898C8)) }\n    var prayerEnabled by remember { mutableStateOf(prefs.getBoolean("prayer_enabled", true)) }\n    var prayerCity by remember { mutableStateOf(prefs.getString("prayer_city", "أحد المسارحة") ?: "أحد المسارحة") }\n    var prayerTick by remember { mutableLongStateOf(System.currentTimeMillis()) }\n    val prayerLocation = OnePrayer.cities.firstOrNull { it.name == prayerCity } ?: OnePrayer.cities.first()\n    val prayerDay = remember(prayerCity, prayerTick) { OnePrayer.calculate(prayerLocation) }
+    var selectedAccent by remember { mutableStateOf(Color(0xFF7898C8)) }
+    var prayerEnabled by remember { mutableStateOf(prefs.getBoolean("prayer_enabled", true)) }
+    var prayerCity by remember { mutableStateOf(prefs.getString("prayer_city", "أحد المسارحة") ?: "أحد المسارحة") }
+    var prayerTick by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    val prayerLocation = OnePrayer.cities.firstOrNull { it.name == prayerCity } ?: OnePrayer.cities.first()
+    val prayerDay = remember(prayerCity, prayerTick) { OnePrayer.calculate(prayerLocation) }
 
-    BackHandler(enabled = page != Page.HOME) { page = Page.HOME }\n    DisposableEffect(Unit) {\n        val receiver = object : BroadcastReceiver() { override fun onReceive(ctx: Context?, intent: Intent?) {\n            when (intent?.action) {\n                "com.gathin.tvhome.OPEN_SETTINGS" -> page = Page.SETTINGS\n                "com.gathin.tvhome.OPEN_CONTROL_CENTER" -> { page = Page.SETTINGS; selectedSection = SettingsSection.SOUND }\n                "com.gathin.tvhome.TOGGLE_DISPLAY_SIZE" -> selectedSize = if (selectedSize < 40f) 55f else 32f\n                "com.gathin.tvhome.CUSTOM_REMOTE" -> { page = Page.SETTINGS; selectedSection = SettingsSection.REMOTE }\n                "com.gathin.tvhome.REMOTE_DISPLAY" -> { val v = intent.getStringExtra("value").orEmpty(); if (v == "32") selectedSize=32f else if(v=="55") selectedSize=55f; page=Page.SETTINGS; selectedSection=SettingsSection.DISPLAY }\n            }\n        } }\n        val f = IntentFilter().apply { addAction("com.gathin.tvhome.OPEN_SETTINGS"); addAction("com.gathin.tvhome.OPEN_CONTROL_CENTER"); addAction("com.gathin.tvhome.TOGGLE_DISPLAY_SIZE"); addAction("com.gathin.tvhome.CUSTOM_REMOTE"); addAction("com.gathin.tvhome.REMOTE_DISPLAY") }\n        if (android.os.Build.VERSION.SDK_INT >= 33) context.registerReceiver(receiver, f, Context.RECEIVER_NOT_EXPORTED) else @Suppress("DEPRECATION") context.registerReceiver(receiver, f)\n        onDispose { runCatching { context.unregisterReceiver(receiver) } }\n    }\n    LaunchedEffect(Unit) { while(true) { prayerTick=System.currentTimeMillis(); delay(60_000) } }
+    BackHandler(enabled = page != Page.HOME) { page = Page.HOME }
+    DisposableEffect(Unit) {
+        val receiver = object : BroadcastReceiver() { override fun onReceive(ctx: Context?, intent: Intent?) {
+            when (intent?.action) {
+                "com.gathin.tvhome.OPEN_SETTINGS" -> page = Page.SETTINGS
+                "com.gathin.tvhome.OPEN_CONTROL_CENTER" -> { page = Page.SETTINGS; selectedSection = SettingsSection.SOUND }
+                "com.gathin.tvhome.TOGGLE_DISPLAY_SIZE" -> selectedSize = if (selectedSize < 40f) 55f else 32f
+                "com.gathin.tvhome.CUSTOM_REMOTE" -> { page = Page.SETTINGS; selectedSection = SettingsSection.REMOTE }
+                "com.gathin.tvhome.REMOTE_DISPLAY" -> { val v = intent.getStringExtra("value").orEmpty(); if (v == "32") selectedSize=32f else if(v=="55") selectedSize=55f; page=Page.SETTINGS; selectedSection=SettingsSection.DISPLAY }
+            }
+        } }
+        val f = IntentFilter().apply { addAction("com.gathin.tvhome.OPEN_SETTINGS"); addAction("com.gathin.tvhome.OPEN_CONTROL_CENTER"); addAction("com.gathin.tvhome.TOGGLE_DISPLAY_SIZE"); addAction("com.gathin.tvhome.CUSTOM_REMOTE"); addAction("com.gathin.tvhome.REMOTE_DISPLAY") }
+        if (android.os.Build.VERSION.SDK_INT >= 33) context.registerReceiver(receiver, f, Context.RECEIVER_NOT_EXPORTED) else @Suppress("DEPRECATION") context.registerReceiver(receiver, f)
+        onDispose { runCatching { context.unregisterReceiver(receiver) } }
+    }
+    LaunchedEffect(Unit) { while(true) { prayerTick=System.currentTimeMillis(); delay(60_000) } }
     LaunchedEffect(selectedSize, offsetX, offsetY, tiltX, tiltY, oled, soundEnabled) {
         prefs.edit()
             .putFloat("screen_size", selectedSize)
@@ -91,7 +118,9 @@ fun HaierOneApp(
             .putFloat("tilt_x", tiltX)
             .putFloat("tilt_y", tiltY)
             .putBoolean("oled_mode", oled)
-            .putBoolean("click_sound", soundEnabled)\n            .putBoolean("prayer_enabled", prayerEnabled)\n            .putString("prayer_city", prayerCity)
+            .putBoolean("click_sound", soundEnabled)
+            .putBoolean("prayer_enabled", prayerEnabled)
+            .putString("prayer_city", prayerCity)
             .apply()
     }
     LaunchedEffect(Unit) {
@@ -150,7 +179,9 @@ fun HaierOneApp(
                         x = offsetX, setX = { offsetX = it }, y = offsetY, setY = { offsetY = it },
                         tx = tiltX, setTx = { tiltX = it }, ty = tiltY, setTy = { tiltY = it },
                         oled = oled, setOled = { oled = it }, sound = soundEnabled, setSound = { soundEnabled = it },
-                        prayerEnabled = prayerEnabled, setPrayerEnabled = { prayerEnabled = it }, prayerCity = prayerCity, setPrayerCity = { prayerCity = it },\n                        remoteEnabled = remoteServerRunning, remoteIp = remoteIp, remotePin = remotePin, onRemoteToggle = onRemoteToggle,\n                        onReset = {
+                        prayerEnabled = prayerEnabled, setPrayerEnabled = { prayerEnabled = it }, prayerCity = prayerCity, setPrayerCity = { prayerCity = it },
+                        remoteEnabled = remoteServerRunning, remoteIp = remoteIp, remotePin = remotePin, onRemoteToggle = onRemoteToggle,
+                        onReset = {
                             selectedSize = 55f; offsetX = 0f; offsetY = 0f
                             tiltX = 0f; tiltY = 0f; oled = false; soundEnabled = true
                         }
@@ -331,6 +362,8 @@ private fun SettingsSplit(
                     SettingsSection.DISPLAY -> stringResource(R.string.display)
                     SettingsSection.APPEARANCE -> stringResource(R.string.appearance)
                     SettingsSection.SOUND -> stringResource(R.string.sound)
+                    SettingsSection.PRAYER -> "ONE Prayer"
+                    SettingsSection.REMOTE -> "ONE Remote"
                     SettingsSection.SYSTEM -> stringResource(R.string.system)
                 }
                 var focused by remember { mutableStateOf(false) }
@@ -375,6 +408,19 @@ private fun SettingsSplit(
                 SettingsSection.SOUND -> {
                     SettingToggle(stringResource(R.string.click_sound), sound, setSound)
                     Text(stringResource(R.string.sound_description), color = Color(0xFFADB6C5), fontSize = 14.sp)
+                }
+                SettingsSection.PRAYER -> {
+                    SettingToggle("إظهار بطاقة الصلاة", prayerEnabled, setPrayerEnabled)
+                    Text("المدينة", color = Color.White)
+                    OnePrayer.cities.forEach { city -> FocusGlassButton(city.name, Modifier.fillMaxWidth(), { setPrayerCity(city.name) }) }
+                    Text("الحساب الفلكي المحلي: أم القرى أو رابطة العالم الإسلامي.", color = Color(0xFFADB6C5), fontSize = 13.sp)
+                    FocusGlassButton("صلاحية الإشعار العائم", Modifier.fillMaxWidth()) { runCatching { LocalContext.current.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION)) } }
+                }
+                SettingsSection.REMOTE -> {
+                    SettingToggle("تشغيل خادم الهاتف", remoteEnabled, onRemoteToggle)
+                    InfoTile("عنوان الشبكة", "$remoteIp:8765", Modifier.fillMaxWidth())
+                    InfoTile("رمز PIN", remotePin, Modifier.fillMaxWidth())
+                    Text("الخادم متاح داخل الشبكة المحلية عند تشغيله فقط.", color = Color(0xFFADB6C5), fontSize = 13.sp)
                 }
                 SettingsSection.SYSTEM -> SystemInfoPanel()
             }
