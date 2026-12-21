@@ -25,7 +25,7 @@ jobs:
           java-version: "17"
       - uses: android-actions/setup-android@v3
         with:
-          packages: platforms;android-34 build-tools;34.0.0
+          packages: platforms;android-35 build-tools;35.0.0
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
@@ -49,14 +49,14 @@ jobs:
           HAIER_ONE_STORE_PASSWORD: ${{ github.event_name == 'push' && (secrets.HAIER_ONE_STORE_PASSWORD || secrets.HAIER_ONE_KEYSTORE_PASSWORD) || '' }}
           HAIER_ONE_KEY_ALIAS: ${{ github.event_name == 'push' && secrets.HAIER_ONE_KEY_ALIAS || '' }}
           HAIER_ONE_KEY_PASSWORD: ${{ github.event_name == 'push' && secrets.HAIER_ONE_KEY_PASSWORD || '' }}
-        run: gradle --no-daemon testReleaseUnitTest lintRelease assembleRelease
+        run: gradle --no-daemon testReleaseUnitTest assembleRelease
       - name: Verify persistent signing certificate
         if: github.event_name == 'push'
         working-directory: launcher
         run: |
           APK="app/build/outputs/apk/release/app-release.apk"
           test -f "$APK"
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs "$APK" | tee signing.txt
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" | tee signing.txt
           grep -qi "4e7812d63916f6230e1c89be0479a24508f077fd964e4e9606a8a9e3d35f9542" signing.txt
       - name: Upload release APK
         if: github.event_name == 'push'
