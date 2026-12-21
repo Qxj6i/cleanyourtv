@@ -4,6 +4,11 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -59,9 +64,15 @@ fun HaierOneApp(
     var oled by remember { mutableStateOf(false) }
     var soundEnabled by remember { mutableStateOf(true) }
     var clock by remember { mutableStateOf("") }
+    var date by remember { mutableStateOf("") }
+    var selectedAccent by remember { mutableStateOf(Color(0xFF7898C8)) }
+    val auraTransition = rememberInfiniteTransition(label = "ambientAura")
+    val auraPhase by auraTransition.animateFloat(0f, 1f, infiniteRepeatable(tween(9000, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "auraPhase")
     LaunchedEffect(Unit) {
         while (true) {
-            clock = SimpleDateFormat("h:mm", Locale.getDefault()).format(Date())
+            val now = Date()
+            clock = SimpleDateFormat("h:mm", Locale.getDefault()).format(now)
+            date = SimpleDateFormat("EEE, d MMM", Locale.getDefault()).format(now)
             delay(30_000)
         }
     }
@@ -88,22 +99,25 @@ fun HaierOneApp(
             }
         ) {
             Box(Modifier.fillMaxSize().background(
-                androidx.compose.ui.graphics.Brush.radialGradient(
-                    colors = listOf(Color(0x267A9DFF), Color.Transparent),
-                    radius = 820f
+                Brush.radialGradient(
+                    colors = listOf(selectedAccent.copy(alpha = 0.15f), selectedAccent.copy(alpha = 0.055f), Color.Transparent),
+                    center = androidx.compose.ui.geometry.Offset(size.width * (0.34f + 0.28f * auraPhase), size.height * (0.28f + 0.16f * (1f - auraPhase))),
+                    radius = 760f
                 )
             ))
             Column(Modifier.fillMaxSize().padding(horizontal = 68.dp, vertical = 38.dp)) {
-                TopCapsule(
-                    clock = clock,
-                    page = page,
-                    onPage = { page = it; TactileAudio.click(soundEnabled) }
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(22.dp)) {
+                    TopCapsule(page = page, onPage = { page = it; TactileAudio.click(soundEnabled) }, modifier = Modifier.weight(1f))
+                    Column(horizontalAlignment = Alignment.End, modifier = Modifier.widthIn(min = 150.dp)) {
+                        Text(clock, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Medium)
+                        Text(date, color = Color(0xFFB8C2D2), fontSize = 13.sp)
+                    }
+                }
                 Spacer(Modifier.height(54.dp))
                 when (page) {
-                    Page.HOME -> HomeContent(apps, onLaunch)
-                    Page.LIBRARY -> LibraryContent(apps, onLaunch)
-                    Page.SEARCH -> SearchContent(apps, onLaunch)
+                    Page.HOME -> HomeContent(apps, onLaunch) { selectedAccent = it }
+                    Page.LIBRARY -> LibraryContent(apps, onLaunch) { selectedAccent = it }
+                    Page.SEARCH -> SearchContent(apps, onLaunch) { selectedAccent = it }
                     Page.INPUTS -> InputPage(inputNames, onOpenTvInputs)
                     Page.SETTINGS -> SettingsSplit(
                         selectedSize, { selectedSize = it },
@@ -169,9 +183,9 @@ private fun VolumeHud(level: Int, max: Int, visible: Boolean, eventId: Int, modi
 }
 
 @Composable
-private fun TopCapsule(clock: String, page: Page, onPage: (Page) -> Unit) {
+private fun TopCapsule(page: Page, onPage: (Page) -> Unit, modifier: Modifier = Modifier) {
     Row(
-        Modifier.fillMaxWidth().glassSurface(30).padding(horizontal = 22.dp, vertical = 13.dp),
+        modifier.fillMaxWidth().glassSurface(30).padding(horizontal = 22.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(26.dp)
     ) {
@@ -192,28 +206,27 @@ private fun TopCapsule(clock: String, page: Page, onPage: (Page) -> Unit) {
             )
         }
         Spacer(Modifier.weight(1f))
-        Text(clock, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Medium)
     }
 }
 
 @Composable
-private fun HomeContent(apps: List<TvApp>, onLaunch: (TvApp) -> Unit) {
+private fun HomeContent(apps: List<TvApp>, onLaunch: (TvApp) -> Unit, onAccent: (Color) -> Unit) {
     Text("oneOS", color = Color.White.copy(alpha = .72f), fontSize = 14.sp, letterSpacing = 3.sp)
     Spacer(Modifier.height(16.dp))
     Text(stringResource(R.string.oneos_tagline), color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Medium)
     Spacer(Modifier.height(38.dp))
-    AppRail(apps.take(10), onLaunch)
+    AppRail(apps.take(10), onLaunch, onAccent)
 }
 
 @Composable
-private fun LibraryContent(apps: List<TvApp>, onLaunch: (TvApp) -> Unit) {
+private fun LibraryContent(apps: List<TvApp>, onLaunch: (TvApp) -> Unit, onAccent: (Color) -> Unit) {
     Text(stringResource(R.string.library), color = Color.White, fontSize = 30.sp)
     Spacer(Modifier.height(30.dp))
-    AppRail(apps, onLaunch)
+    AppRail(apps, onLaunch, onAccent)
 }
 
 @Composable
-private fun SearchContent(apps: List<TvApp>, onLaunch: (TvApp) -> Unit) {
+private fun SearchContent(apps: List<TvApp>, onLaunch: (TvApp) -> Unit, onAccent: (Color) -> Unit) {
     var query by remember { mutableStateOf("") }
     val filtered = remember(apps, query) {
         if (query.isBlank()) emptyList() else apps.filter { it.title.contains(query.trim(), ignoreCase = true) }
@@ -239,7 +252,7 @@ private fun SearchContent(apps: List<TvApp>, onLaunch: (TvApp) -> Unit) {
         }
         if (query.isNotBlank()) {
             if (filtered.isEmpty()) Text(stringResource(R.string.no_search_results), color = Color.LightGray)
-            else AppRail(filtered, onLaunch)
+            else AppRail(filtered, onLaunch, onAccent)
         } else {
             Text(stringResource(R.string.search_prompt), color = Color(0xFF9FA8B7), fontSize = 17.sp)
         }
@@ -247,7 +260,7 @@ private fun SearchContent(apps: List<TvApp>, onLaunch: (TvApp) -> Unit) {
 }
 
 @Composable
-private fun AppRail(apps: List<TvApp>, onLaunch: (TvApp) -> Unit) {
+private fun AppRail(apps: List<TvApp>, onLaunch: (TvApp) -> Unit, onAccent: (Color) -> Unit) {
     if (apps.isEmpty()) {
         Text(stringResource(R.string.no_apps), color = Color.LightGray)
         return
@@ -255,6 +268,8 @@ private fun AppRail(apps: List<TvApp>, onLaunch: (TvApp) -> Unit) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(24.dp), contentPadding = PaddingValues(10.dp)) {
         items(apps, key = { it.packageName + it.title }) { app ->
             var focused by remember { mutableStateOf(false) }
+            val rimTransition = rememberInfiniteTransition(label = "cardRim")
+            val rimPhase by rimTransition.animateFloat(0f, 1f, infiniteRepeatable(tween(2600), RepeatMode.Restart), label = "rim")
             val scale by animateFloatAsState(
                 targetValue = if (focused) 1.07f else 1f,
                 animationSpec = spring(stiffness = Spring.StiffnessLow, dampingRatio = 0.8f),
@@ -262,11 +277,12 @@ private fun AppRail(apps: List<TvApp>, onLaunch: (TvApp) -> Unit) {
             )
             Column(
                 Modifier.width(240.dp).graphicsLayer { scaleX = scale; scaleY = scale }
-                    .onFocusChanged { focused = it.isFocused }
+                    .onFocusChanged { focused = it.isFocused; if (it.isFocused) onAccent(app.accent) }
                     .clip(RoundedCornerShape(20.dp))
                     .background(Color(0xFF1C2029))
-                    .border(BorderStroke(if (focused) 2.dp else 1.dp,
-                        if (focused) Color.White.copy(.85f) else Color.White.copy(.08f)), RoundedCornerShape(20.dp))
+                    .graphicsLayer { shadowElevation = if (focused) 28.dp.toPx() else 5.dp.toPx(); shape = RoundedCornerShape(20.dp); clip = false }
+                    .border(BorderStroke(if (focused) 1.6.dp else 1.dp,
+                        if (focused) Color.White.copy(0.55f + 0.35f * kotlin.math.abs(0.5f - rimPhase) * 2f) else Color.White.copy(.08f)), RoundedCornerShape(20.dp))
                     .clickable { onLaunch(app) }.focusable()
                     .padding(14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
