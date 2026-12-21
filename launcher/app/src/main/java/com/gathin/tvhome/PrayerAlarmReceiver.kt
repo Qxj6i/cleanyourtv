@@ -25,12 +25,12 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             scheduleNext(context)
         }
     }
-    private fun showPill(context: Context) {
+    private fun showPill(context: Context, prayerName: String) {
         if (!Settings.canDrawOverlays(context)) return
         val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
         val pill = TextView(context).apply {
-            text = "  ONE Prayer  ·  حان وقت الصلاة  "
-            textSize = 16f
+            text = "  ONE Prayer  ·  حان وقت $prayerName  "
+            alpha = 0f\n            translationY = -14f\n            textSize = 16f
             setTextColor(android.graphics.Color.WHITE)
             setPadding(30,18,30,18)
             background = GradientDrawable().apply {
@@ -46,7 +46,7 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             PixelFormat.TRANSLUCENT).apply { gravity = Gravity.TOP or Gravity.END; x=32; y=36 }
         try {
             wm.addView(pill,params)
-            Handler(Looper.getMainLooper()).postDelayed({ try { wm.removeView(pill) } catch (_: Exception) {} },15_000)
+            pill.animate().alpha(1f).translationY(0f).setDuration(260).start()\n            Handler(Looper.getMainLooper()).postDelayed({\n                pill.animate().alpha(0f).translationY(-14f).setDuration(260).withEndAction { try { wm.removeView(pill) } catch (_: Exception) {} }.start()\n            },14_700)
         } catch (_: Exception) {}
     }
     companion object {
@@ -64,8 +64,8 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             val location=if(lat!=null && lon!=null && lat in -90.0..90.0 && lon in -180.0..180.0) PrayerLocation("موقع مخصص",lat,lon,city.zone) else city
             val method=prefs.getBoolean("prayer_ummalqura",true)
             val day=OnePrayer.calculate(location,ummAlQura=method)
-            val trigger=day.nextAtMillis
-            val intent=Intent(context,PrayerAlarmReceiver::class.java).setAction("com.gathin.tvhome.PRAYER_ALARM")
+            val nowMillis = System.currentTimeMillis()\n            val trigger = if (day.nextAtMillis > nowMillis + 15_000L) day.nextAtMillis else {\n                val tomorrow = OnePrayer.calculate(location, LocalDate.now(ZoneId.of(location.zone)).plusDays(1), method)\n                tomorrow.nextAtMillis\n            }
+            val intent=Intent(context,PrayerAlarmReceiver::class.java).setAction("com.gathin.tvhome.PRAYER_ALARM").putExtra("prayer_name", day.nextName)
             val pi=PendingIntent.getBroadcast(context,731,intent,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             val alarm=context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             try { alarm.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,trigger,pi) }
