@@ -2,6 +2,7 @@ package com.gathin.tvhome.ui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -93,6 +94,8 @@ fun HaierOneApp(
         Modifier.fillMaxSize().background(if (oled) Color.Black else Color(0xFF090B10))
     ) {
         val scale = selectedSize / 55f
+        val containerWidth = maxWidth.value
+        val containerHeight = maxHeight.value
         Box(
             Modifier.fillMaxSize().graphicsLayer {
                 scaleX = scale
@@ -107,7 +110,7 @@ fun HaierOneApp(
             Box(Modifier.fillMaxSize().background(
                 Brush.radialGradient(
                     colors = listOf(selectedAccent.copy(alpha = 0.15f), selectedAccent.copy(alpha = 0.055f), Color.Transparent),
-                    center = androidx.compose.ui.geometry.Offset(maxWidth.value * 3f * (0.34f + 0.28f * auraPhase), maxHeight.value * 3f * (0.28f + 0.16f * (1f - auraPhase))),
+                    center = androidx.compose.ui.geometry.Offset(containerWidth * 3f * (0.34f + 0.28f * auraPhase), containerHeight * 3f * (0.28f + 0.16f * (1f - auraPhase))),
                     radius = 760f
                 )
             ))
@@ -288,7 +291,7 @@ private fun AppRail(apps: List<TvApp>, onLaunch: (TvApp) -> Unit, onAccent: (Col
                     .background(Color(0xFF1C2029))
                     .graphicsLayer { shadowElevation = if (focused) 28.dp.toPx() else 5.dp.toPx(); shape = RoundedCornerShape(20.dp); clip = false }
                     .border(BorderStroke(if (focused) 1.6.dp else 1.dp,
-                        if (focused) Color.White.copy(0.55f + 0.35f * kotlin.math.abs(0.5f - rimPhase) * 2f) else Color.White.copy(.08f)), RoundedCornerShape(20.dp))
+                        if (focused) Color.White.copy(alpha = 0.55f + 0.35f * kotlin.math.abs(0.5f - rimPhase) * 2f) else Color.White.copy(.08f)), RoundedCornerShape(20.dp))
                     .clickable { onLaunch(app) }.focusable()
                     .padding(14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
