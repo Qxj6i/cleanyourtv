@@ -4,9 +4,19 @@ import android.media.AudioManager
 import android.media.ToneGenerator
 
 object TactileAudio {
-    private val generator = runCatching { ToneGenerator(AudioManager.STREAM_SYSTEM, 10) }.getOrNull()
-    fun click(enabled: Boolean) {
-        if (enabled) runCatching { generator?.startTone(ToneGenerator.TONE_PROP_BEEP2, 32) }
+    @Volatile private var generator: ToneGenerator? = null
+
+    @Synchronized private fun generator(): ToneGenerator? {
+        if (generator == null) generator = runCatching { ToneGenerator(AudioManager.STREAM_SYSTEM, 10) }.getOrNull()
+        return generator
     }
-    fun release() { runCatching { generator?.release() } }
+
+    fun click(enabled: Boolean) {
+        if (enabled) runCatching { generator()?.startTone(ToneGenerator.TONE_PROP_BEEP2, 32) }
+    }
+
+    @Synchronized fun release() {
+        runCatching { generator?.release() }
+        generator = null
+    }
 }
