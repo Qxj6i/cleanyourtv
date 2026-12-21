@@ -73,7 +73,11 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     testOptions { unitTests.isIncludeAndroidResources = true }
-    lint { abortOnError = false }
+    lint {
+        abortOnError = false
+        // Work around an upstream Lifecycle lint detector crash with this Kotlin/UAST version.
+        disable += "NullSafeMutableLiveData"
+    }
     packaging {
         resources.excludes += setOf(
             "META-INF/AL2.0", "META-INF/LGPL2.1",
