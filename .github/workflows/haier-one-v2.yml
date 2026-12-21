@@ -66,6 +66,16 @@ jobs:
             echo "Retrying after possible transient dependency/network failure in ${delay}s"
             sleep "$delay"
           done
+      - name: Run Android Compose UI tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: cd launcher && gradle --no-daemon connectedReleaseAndroidTest
       - name: Verify persistent signing certificate
         if: github.event_name == 'push'
         working-directory: launcher
@@ -81,14 +91,6 @@ jobs:
           name: haier-one-release-apk
           path: launcher/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
-          retention-days: 30
-      - name: Upload ONE OS UI previews
-        if: always() && github.event_name == 'push'
-        uses: actions/upload-artifact@v4
-        with:
-          name: oneos-ui-previews
-          path: launcher/app/build/outputs/ui-previews/*.png
-          if-no-files-found: warn
           retention-days: 30
       - name: Upload unit test XML reports
         if: always() && github.event_name == 'push'
