@@ -322,6 +322,8 @@ private fun SettingsSplit(
     ty: Float, setTy: (Float) -> Unit, oled: Boolean, setOled: (Boolean) -> Unit,
     sound: Boolean, setSound: (Boolean) -> Unit, onReset: () -> Unit
 ) {
+    val firstSectionFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { firstSectionFocus.requestFocus() } }
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
         Column(Modifier.weight(.28f).fillMaxHeight().glassSurface(26).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SettingsSection.entries.forEach { item ->
@@ -333,7 +335,7 @@ private fun SettingsSplit(
                 }
                 var focused by remember { mutableStateOf(false) }
                 Text(label, color = if (section == item || focused) Color.White else Color(0xFF9FA8B7), fontSize = 18.sp,
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                    modifier = (if (item == SettingsSection.DISPLAY) Modifier.focusRequester(firstSectionFocus) else Modifier).fillMaxWidth().clip(RoundedCornerShape(12.dp))
                         .background(if (section == item || focused) Color.White.copy(.12f) else Color.Transparent)
                         .border(if (focused) 1.dp else 0.dp, if (focused) Color.White.copy(.65f) else Color.Transparent, RoundedCornerShape(12.dp))
                         .onFocusChanged { focused = it.isFocused }.clickable { onSection(item) }.padding(horizontal = 14.dp, vertical = 14.dp))
