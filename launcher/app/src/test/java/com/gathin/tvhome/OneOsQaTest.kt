@@ -55,8 +55,8 @@ class OneOsQaTest {
         Socket("127.0.0.1", 8765).use { socket ->
             socket.soTimeout = 3000
             val bytes = body.toByteArray(Charsets.UTF_8)
-            val headers = if (method == "POST") "Content-Length: ${bytes.size}\\r\\nContent-Type: application/json\\r\\n" else ""
-            val request = "$method $path$query HTTP/1.1\\r\\nHost: localhost\\r\\n${headers}Connection: close\\r\\n\\r\\n"
+            val headers = if (method == "POST") "Content-Length: ${bytes.size}\r\nContent-Type: application/json\r\n" else ""
+            val request = "$method $path$query HTTP/1.1\r\nHost: localhost\r\n${headers}Connection: close\r\n\r\n"
             socket.getOutputStream().write(request.toByteArray(Charsets.UTF_8))
             if (bytes.isNotEmpty()) socket.getOutputStream().write(bytes)
             return socket.getInputStream().bufferedReader().readText()
