@@ -42,7 +42,8 @@ object OnePrayer {
         val asrHour = Math.toDegrees(acos(((sin(asrAltitude)-sin(lat)*sin(decl))/(cos(lat)*cos(decl))).coerceIn(-1.0,1.0))) * 4.0
         val asr = noon + asrHour
         val maghrib = angleTime(0.833, false)
-        val isha = if (ummAlQura) maghrib + if (date.monthValue == 9) 120.0 else 90.0 else angleTime(17.0,false)
+        val isRamadan = runCatching { java.time.chrono.HijrahDate.from(date).get(java.time.temporal.ChronoField.MONTH_OF_YEAR) == 9 }.getOrDefault(false)
+        val isha = if (ummAlQura) maghrib + if (isRamadan) 120.0 else 90.0 else angleTime(17.0,false)
         val values = listOf("الفجر" to fajr,"الشروق" to sunrise,"الظهر" to dhuhr,"العصر" to asr,"المغرب" to maghrib,"العشاء" to isha)
         fun fmt(m: Double): String {
             val total = ((m.roundToInt() % 1440) + 1440) % 1440
