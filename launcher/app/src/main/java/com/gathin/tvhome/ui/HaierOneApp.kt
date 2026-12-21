@@ -1,8 +1,6 @@
 package com.gathin.tvhome.ui
 
 import android.content.Context
-import android.content.BroadcastReceiver
-import android.content.IntentFilter
 import android.content.Intent
 import android.provider.Settings
 import android.net.wifi.WifiManager
@@ -53,6 +51,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gathin.tvhome.R
 import com.gathin.tvhome.TvApp
+import com.gathin.tvhome.LauncherUiAction
+import android.media.tv.TvInputInfo
 import com.gathin.tvhome.OnePrayer
 import com.gathin.tvhome.PrayerLocation
 import com.gathin.tvhome.PrayerDay
@@ -70,7 +70,10 @@ private enum class SettingsSection { DISPLAY, APPEARANCE, SOUND, PRAYER, REMOTE,
 @Composable
 fun HaierOneApp(
     apps: List<TvApp>,
-    inputNames: List<String>,
+    inputInfos: List<TvInputInfo>,
+    onSelectInput: (TvInputInfo) -> Unit = {},
+    uiAction: LauncherUiAction? = null,
+    onUiActionConsumed: () -> Unit = {},
     onLaunch: (TvApp) -> Unit,
     onOpenTvInputs: () -> Unit,
     volumeLevel: Int,
@@ -86,6 +89,7 @@ fun HaierOneApp(
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("oneos_preferences", Context.MODE_PRIVATE) }
     var page by remember { mutableStateOf(Page.HOME) }
+    val homeFocusRequester = remember { FocusRequester() }
     var selectedSection by remember { mutableStateOf(SettingsSection.DISPLAY) }
     var selectedSize by remember { mutableFloatStateOf(prefs.getFloat("screen_size", 55f)) }
     var offsetX by remember { mutableFloatStateOf(prefs.getFloat("offset_x", 0f)) }
@@ -97,6 +101,7 @@ fun HaierOneApp(
     var clock by remember { mutableStateOf("") }
     var date by remember { mutableStateOf("") }
     var selectedAccent by remember { mutableStateOf(Color(0xFF7898C8)) }
+    val animatedAccent by androidx.compose.animation.animateColorAsState(selectedAccent, animationSpec = tween(420), label = "ambientAccent")
     var prayerEnabled by remember { mutableStateOf(prefs.getBoolean("prayer_enabled", true)) }
     var prayerCity by remember { mutableStateOf(prefs.getString("prayer_city", "أحد المسارحة") ?: "أحد المسارحة") }
     var prayerLatitude by remember { mutableStateOf(prefs.getString("prayer_latitude", "") ?: "") }
@@ -112,36 +117,63 @@ fun HaierOneApp(
     var prayerTick by remember { mutableLongStateOf(System.currentTimeMillis()) }
     val prayerDay = remember(prayerLocation, prayerTick, prayerMethod) { OnePrayer.calculate(prayerLocation, ummAlQura = prayerMethod) }
 
-    BackHandler(enabled = page != Page.HOME) { page = Page.HOME }
-    DisposableEffect(Unit) {
-        val receiver = object : BroadcastReceiver() { override fun onReceive(ctx: Context?, intent: Intent?) {
-            when (intent?.action) {
-                "com.gathin.tvhome.OPEN_SETTINGS" -> page = Page.SETTINGS
-                "com.gathin.tvhome.OPEN_CONTROL_CENTER" -> { page = Page.SETTINGS; selectedSection = SettingsSection.SOUND }
-                "com.gathin.tvhome.TOGGLE_DISPLAY_SIZE" -> selectedSize = if (selectedSize < 40f) 55f else 32f
-                "com.gathin.tvhome.CUSTOM_REMOTE" -> {
-                    val key = intent.getIntExtra("key", -1)
-                    val color = when(key) { android.view.KeyEvent.KEYCODE_PROG_RED -> "red"; android.view.KeyEvent.KEYCODE_PROG_GREEN -> "green"; android.view.KeyEvent.KEYCODE_PROG_YELLOW -> "yellow"; android.view.KeyEvent.KEYCODE_PROG_BLUE -> "blue"; else -> "info" }
-                    val action = prefs.getString("remote_action_" + color, "settings") ?: "settings"
-                    when(action) { "home" -> page=Page.HOME; "library" -> page=Page.LIBRARY; "inputs" -> page=Page.INPUTS; "display" -> { selectedSize=if(selectedSize<40f)55f else 32f; page=Page.SETTINGS; selectedSection=SettingsSection.DISPLAY }; else -> { page=Page.SETTINGS; selectedSection=SettingsSection.REMOTE } }
+    BackHandler(enabled = true) { if (page != Page.HOME) page = Page.HOME }
+    LaunchedEffect(uiAction?.eventId) {
+        val action = uiAction ?: return@LaunchedEffect
+        when (action.action) {
+            "home", "back" -> page = Page.HOME
+            "settings" -> page = Page.SETTINGS
+            "control_center" -> { page = Page.SETTINGS; selectedSection = SettingsSection.SOUND }
+            "inputs" -> page = Page.INPUTS
+            "display" -> {
+                selectedSize = when (action.value) { "32" -> 32f; "55" -> 55f; else -> if (selectedSize < 40f) 55f else 32f }
+                action.extras["tilt_x"]?.let { tiltX = it.coerceIn(-25f, 25f) }
+                action.extras["tilt_y"]?.let { tiltY = it.coerceIn(-25f, 25f) }
+                action.extras["offset_x"]?.let { offsetX = it.coerceIn(-240f, 240f) }
+                action.extras["offset_y"]?.let { offsetY = it.coerceIn(-140f, 140f) }
+                page = Page.SETTINGS; selectedSection = SettingsSection.DISPLAY
+            }
+            "custom_key" -> {
+                val color = when (action.key) {
+                    android.view.KeyEvent.KEYCODE_PROG_RED -> "red"
+                    android.view.KeyEvent.KEYCODE_PROG_GREEN -> "green"
+                    android.view.KeyEvent.KEYCODE_PROG_YELLOW -> "yellow"
+                    android.view.KeyEvent.KEYCODE_PROG_BLUE -> "blue"
+                    else -> "info"
                 }
-                "com.gathin.tvhome.REMOTE_DISPLAY" -> {
-                    val v = intent.getStringExtra("value").orEmpty()
-                    if (v == "32") selectedSize=32f else if(v=="55") selectedSize=55f
-                    if (intent.hasExtra("tilt_x")) tiltX=intent.getFloatExtra("tilt_x",tiltX).coerceIn(-25f,25f)
-                    if (intent.hasExtra("tilt_y")) tiltY=intent.getFloatExtra("tilt_y",tiltY).coerceIn(-25f,25f)
-                    if (intent.hasExtra("offset_x")) offsetX=intent.getFloatExtra("offset_x",offsetX).coerceIn(-240f,240f)
-                    if (intent.hasExtra("offset_y")) offsetY=intent.getFloatExtra("offset_y",offsetY).coerceIn(-140f,140f)
-                    page=Page.SETTINGS; selectedSection=SettingsSection.DISPLAY
+                when (prefs.getString("remote_action_$color", "settings") ?: "settings") {
+                    "home" -> page = Page.HOME
+                    "library" -> page = Page.LIBRARY
+                    "inputs" -> page = Page.INPUTS
+                    "display" -> { page = Page.SETTINGS; selectedSection = SettingsSection.DISPLAY; selectedSize = if (selectedSize < 40f) 55f else 32f }
+                    else -> { page = Page.SETTINGS; selectedSection = SettingsSection.REMOTE }
                 }
             }
-        } }
-        val f = IntentFilter().apply { addAction("com.gathin.tvhome.OPEN_SETTINGS"); addAction("com.gathin.tvhome.OPEN_CONTROL_CENTER"); addAction("com.gathin.tvhome.TOGGLE_DISPLAY_SIZE"); addAction("com.gathin.tvhome.CUSTOM_REMOTE"); addAction("com.gathin.tvhome.REMOTE_DISPLAY") }
-        if (android.os.Build.VERSION.SDK_INT >= 33) context.registerReceiver(receiver, f, Context.RECEIVER_NOT_EXPORTED) else @Suppress("DEPRECATION") context.registerReceiver(receiver, f)
-        onDispose { runCatching { context.unregisterReceiver(receiver) } }
+        }
+        onUiActionConsumed()
     }
-    LaunchedEffect(Unit) { while(true) { prayerTick=System.currentTimeMillis(); delay(60_000) } }
-    LaunchedEffect(prayerEnabled, prayerCity, prayerLatitude, prayerLongitude, prayerMethod) { prefs.edit().putBoolean("prayer_enabled", prayerEnabled).putString("prayer_city", prayerCity).putString("prayer_latitude", prayerLatitude).putString("prayer_longitude", prayerLongitude).putBoolean("prayer_ummalqura", prayerMethod).apply(); PrayerAlarmReceiver.scheduleNext(context) }
+    LaunchedEffect(page) { if (page == Page.HOME) { delay(80); runCatching { homeFocusRequester.requestFocus() } } }
+    LaunchedEffect(Unit) {
+        while (true) {
+            val now = Date()
+            clock = SimpleDateFormat("h:mm", Locale.getDefault()).format(now)
+            date = SimpleDateFormat("EEE, d MMM", Locale.getDefault()).format(now)
+            prayerTick = System.currentTimeMillis()
+            delay(30_000)
+        }
+    }
+    LaunchedEffect(prayerEnabled, prayerCity, prayerLatitude, prayerLongitude, prayerMethod,
+        selectedSize, offsetX, offsetY, tiltX, tiltY, oled, soundEnabled) {
+        delay(250)
+        prefs.edit()
+            .putFloat("screen_size", selectedSize).putFloat("offset_x", offsetX).putFloat("offset_y", offsetY)
+            .putFloat("tilt_x", tiltX).putFloat("tilt_y", tiltY)
+            .putBoolean("oled_mode", oled).putBoolean("click_sound", soundEnabled)
+            .putBoolean("prayer_enabled", prayerEnabled).putString("prayer_city", prayerCity)
+            .putString("prayer_latitude", prayerLatitude).putString("prayer_longitude", prayerLongitude)
+            .putBoolean("prayer_ummalqura", prayerMethod).apply()
+        PrayerAlarmReceiver.scheduleNext(context)
+    }
     LaunchedEffect(selectedSize, offsetX, offsetY, tiltX, tiltY, oled, soundEnabled) {
         prefs.edit()
             .putFloat("screen_size", selectedSize)
@@ -155,15 +187,6 @@ fun HaierOneApp(
             .putString("prayer_city", prayerCity)
             .apply()
     }
-    LaunchedEffect(Unit) {
-        while (true) {
-            val now = Date()
-            clock = SimpleDateFormat("h:mm", Locale.getDefault()).format(now)
-            date = SimpleDateFormat("EEE, d MMM", Locale.getDefault()).format(now)
-            delay(30_000)
-        }
-    }
-
     BoxWithConstraints(Modifier.fillMaxSize().background(if (oled) Color.Black else Color(0xFF090B10))) {
         val densityScale = androidx.compose.ui.platform.LocalDensity.current
         val screenWidthPx = with(densityScale) { maxWidth.toPx() }
@@ -183,28 +206,28 @@ fun HaierOneApp(
         ) {
             Box(Modifier.fillMaxSize().background(
                 androidx.compose.ui.graphics.Brush.radialGradient(
-                    colors = listOf(selectedAccent.copy(alpha = .13f), selectedAccent.copy(alpha = .045f), Color.Transparent),
+                    colors = listOf(animatedAccent.copy(alpha = .13f), animatedAccent.copy(alpha = .045f), Color.Transparent),
                     center = androidx.compose.ui.geometry.Offset(screenWidthPx * .42f, screenHeightPx * .32f),
                     radius = screenWidthPx * .78f
                 )
             ))
-            Column(Modifier.fillMaxSize().padding(horizontal = 68.dp, vertical = 34.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                    TopCapsule(page, { target ->
-                        page = target
-                        TactileAudio.click(soundEnabled)
-                    }, Modifier.weight(1f), soundEnabled)
-                    Column(horizontalAlignment = Alignment.End, modifier = Modifier.widthIn(min = 140.dp)) {
+            Column(Modifier.fillMaxSize().padding(horizontal = 56.dp, vertical = 20.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                    Text("oneOS", color = Color.White.copy(alpha = .82f), fontSize = 17.sp, letterSpacing = 2.sp, modifier = Modifier.weight(1f))
+                    Box(Modifier.weight(3f), contentAlignment = Alignment.Center) {
+                        TopCapsule(page, { target -> page = target; TactileAudio.click(soundEnabled) }, homeFocusRequester, soundEnabled)
+                    }
+                    Column(horizontalAlignment = Alignment.End, modifier = Modifier.weight(1f)) {
                         Text(clock, color = Color.White, fontSize = 29.sp, fontWeight = FontWeight.Medium)
                         Text(date, color = Color(0xFFB8C2D2), fontSize = 13.sp)
                     }
                 }
-                Spacer(Modifier.height(42.dp))
+                Spacer(Modifier.height(18.dp))
                 when (page) {
-                    Page.HOME -> Column(verticalArrangement = Arrangement.spacedBy(20.dp)) { HomeContent(apps, onLaunch) { selectedAccent = it }; if (prayerEnabled) PrayerCard(prayerLocation, prayerDay) }
+                    Page.HOME -> Column(verticalArrangement = Arrangement.spacedBy(20.dp)) { HomeContent(apps, onLaunch) { selectedAccent = it }; if (prayerEnabled) PrayerCard(prayerLocation, prayerDay, prayerTick) }
                     Page.LIBRARY -> LibraryContent(apps, onLaunch) { selectedAccent = it }
                     Page.SEARCH -> SearchContent(apps, onLaunch) { selectedAccent = it }
-                    Page.INPUTS -> InputPage(inputNames, onOpenTvInputs)
+                    Page.INPUTS -> InputPage(inputInfos, onSelectInput, onOpenTvInputs)
                     Page.SETTINGS -> SettingsSplit(
                         section = selectedSection, onSection = { selectedSection = it },
                         size = selectedSize, setSize = { selectedSize = it },
