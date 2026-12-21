@@ -55,7 +55,8 @@ import com.gathin.tvhome.TvApp
 import com.gathin.tvhome.OnePrayer
 import com.gathin.tvhome.PrayerLocation
 import com.gathin.tvhome.PrayerDay
-import com.gathin.tvhome.OneRemoteServer\nimport com.gathin.tvhome.PrayerAlarmReceiver
+import com.gathin.tvhome.OneRemoteServer
+import com.gathin.tvhome.PrayerAlarmReceiver
 import java.time.LocalDate
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
@@ -138,7 +139,8 @@ fun HaierOneApp(
         if (android.os.Build.VERSION.SDK_INT >= 33) context.registerReceiver(receiver, f, Context.RECEIVER_NOT_EXPORTED) else @Suppress("DEPRECATION") context.registerReceiver(receiver, f)
         onDispose { runCatching { context.unregisterReceiver(receiver) } }
     }
-    LaunchedEffect(Unit) { while(true) { prayerTick=System.currentTimeMillis(); delay(60_000) } }\n    LaunchedEffect(prayerEnabled, prayerCity) { prefs.edit().putBoolean("prayer_enabled", prayerEnabled).putString("prayer_city", prayerCity).putString("prayer_latitude", prayerLatitude).putString("prayer_longitude", prayerLongitude).putBoolean("prayer_ummalqura", prayerMethod).apply(); PrayerAlarmReceiver.scheduleNext(context) }
+    LaunchedEffect(Unit) { while(true) { prayerTick=System.currentTimeMillis(); delay(60_000) } }
+    LaunchedEffect(prayerEnabled, prayerCity) { prefs.edit().putBoolean("prayer_enabled", prayerEnabled).putString("prayer_city", prayerCity).putString("prayer_latitude", prayerLatitude).putString("prayer_longitude", prayerLongitude).putBoolean("prayer_ummalqura", prayerMethod).apply(); PrayerAlarmReceiver.scheduleNext(context) }
     LaunchedEffect(selectedSize, offsetX, offsetY, tiltX, tiltY, oled, soundEnabled) {
         prefs.edit()
             .putFloat("screen_size", selectedSize)
