@@ -180,7 +180,12 @@ class MainActivity : ComponentActivity() {
                 val direction = if (value.equals("up",true)) AudioManager.ADJUST_RAISE else AudioManager.ADJUST_LOWER
                 audioManager.adjustStreamVolume(AudioManager.STREAM_MUSIC,direction,0); syncVolume(); volumeVisible=true; volumeEventId++
             }
-            "display" -> sendBroadcast(Intent("com.gathin.tvhome.REMOTE_DISPLAY").putExtra("value",value))
+            "display" -> {
+                fun number(name: String): Float = Regex("\\\""+name+"\\\"\\\\s*:\\\\s*(-?[0-9]+(?:\\\\.[0-9]+)?)").find(payload)?.groupValues?.get(1)?.toFloatOrNull() ?: 0f
+                sendBroadcast(Intent("com.gathin.tvhome.REMOTE_DISPLAY").putExtra("value",value)
+                    .putExtra("tilt_x", number("tiltX")).putExtra("tilt_y", number("tiltY"))
+                    .putExtra("offset_x", number("x")).putExtra("offset_y", number("y")))
+            }
             "inputs" -> runOnUiThread { runCatching { startActivity(Intent("android.settings.TV_INPUT_SETTINGS")) } }
         }
         return "{\"ok\":true}"
