@@ -49,10 +49,27 @@ object OnePrayer {
             val total = ((m.roundToInt() % 1440) + 1440) % 1440
             return "%02d:%02d".format(total/60,total%60)
         }
-        val now = java.time.ZonedDateTime.now(ZoneId.of(location.zone))
-        val next = values.firstOrNull { (_,m) -> m > now.hour*60 + now.minute } ?: values.first()
-        val nextDate = if (next.second <= now.hour*60+now.minute) date.plusDays(1) else date
-        val nextMillis = nextDate.atStartOfDay(ZoneId.of(location.zone)).toInstant().toEpochMilli() + next.second.roundToLong()*60_000L
-        return PrayerDay(fmt(fajr),fmt(sunrise),fmt(dhuhr),fmt(asr),fmt(maghrib),fmt(isha),next.first,nextMillis)
+        val zoneId = ZoneId.of(location.zone)
+        val nowMillis = System.currentTimeMillis()
+        val safeThreshold = nowMillis + 15_000L
+        val candidates = values.map { (name, minute) ->
+            val localDateTime = date.atStartOfDay().plusSeconds((minute * 60.0).roundToLong())
+            Triple(name, localDateTime.atZone(zoneId).toInstant().toEpochMilli(), minute)
+        }
+        val next = candidates.firstOrNull { it.second > safeThreshold }
+        val nextName: String
+        val nextMillis: Long
+        if (next != null) {
+            nextName = next.first
+            nextMillis = next.second
+        } else {
+            val tomorrow = date.plusDays(1)
+            val tomorrowFajr = calculate(location, tomorrow, ummAlQura)
+            nextName = "الفجر"
+            nextMillis = tomorrow.atStartOfDay(zoneId).toInstant().toEpochMilli() +
+                tomorrowFajr.fajr.substringBefore(':').toLong() * 3_600_000L +
+                tomorrowFajr.fajr.substringAfter(':').toLong() * 60_000L
+        }
+        return PrayerDay(fmt(fajr),fmt(sunrise),fmt(dhuhr),fmt(asr),fmt(maghrib),fmt(isha),nextName,nextMillis)
     }
 }
