@@ -41,6 +41,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -562,4 +563,44 @@ private fun RemoteQr(payload: String) {
         }.getOrNull()
     }
     bitmap?.let { Image(it.asImageBitmap(), contentDescription = "ONE Remote QR", modifier = Modifier.size(150.dp).clip(RoundedCornerShape(10.dp))) }
+}
+
+
+@Composable
+private fun PrayerCard(location: PrayerLocation, day: PrayerDay) {
+    val context = LocalContext.current
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            now = System.currentTimeMillis()
+            delay(30_000)
+        }
+    }
+    val remaining = (day.nextAtMillis - now).coerceAtLeast(0L)
+    val hours = remaining / 3_600_000L
+    val minutes = (remaining % 3_600_000L) / 60_000L
+    Column(
+        Modifier.fillMaxWidth().glassSurface(24).padding(horizontal = 22.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("ONE Prayer", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                Text(location.name, color = Color(0xFF9FA8B7), fontSize = 12.sp)
+            }
+            Text("الصلاة القادمة: ${day.nextName}", color = Color(0xFFDCE7F8), fontSize = 14.sp)
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            listOf("الفجر" to day.fajr, "الشروق" to day.sunrise, "الظهر" to day.dhuhr, "العصر" to day.asr, "المغرب" to day.maghrib, "العشاء" to day.isha).forEach { (name, time) ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(name, color = Color(0xFF9FA8B7), fontSize = 11.sp)
+                    Text(time, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                }
+            }
+        }
+        Text(
+            if (hours > 0) "متبقي $hours ساعة و$minutes دقيقة" else "متبقي $minutes دقيقة",
+            color = Color(0xFFBFD2EF), fontSize = 13.sp
+        )
+    }
 }
