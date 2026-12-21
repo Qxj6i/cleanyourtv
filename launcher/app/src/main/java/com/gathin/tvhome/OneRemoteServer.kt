@@ -45,7 +45,8 @@ class OneRemoteServer(private val pin: () -> String, private val command: (Strin
             if (body.isNotEmpty()) reader.read(body,0,body.size)
             val payload = String(body)
             val token = Regex("\"pin\"\\s*:\\s*\"(\\d{6})\"").find(payload)?.groupValues?.get(1)
-            val response = if (token != pin()) "{\"error\":\"unauthorized\"}" else {
+            val authorized = token == pin()
+            val response = if (!authorized) "{\"error\":\"unauthorized\"}" else {
                 val endpoint = path.substringBefore("?")
                 val action = when(endpoint) { "/api/nav"->"nav"; "/api/volume"->"volume"; "/api/display"->"display"; "/api/inputs"->"inputs"; else->"invalid" }
                 if(action=="invalid") "{\"error\":\"not_found\"}" else command(action,payload)
