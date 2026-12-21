@@ -1,6 +1,5 @@
 package com.gathin.tvhome
 
-import androidx.activity.ComponentActivity
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
@@ -15,18 +14,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import java.util.concurrent.atomic.AtomicReference
 
-@RunWith(AndroidJUnit4::class)
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], instrumentedPackages = ["androidx.loader.content"])
 class OneOsComposeUiTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     @Test
     fun mainScreenIsVisibleAndSettingsOpenThroughComposeSemantics() {
-        val host: ComponentActivity = composeRule.activity
-        assertTrue(host is ComponentActivity)
+        assertTrue(composeRule.activity is androidx.activity.ComponentActivity)
         composeRule.onNodeWithText("oneOS").assertIsDisplayed()
         val settingsLabel = composeRule.activity.getString(R.string.settings)
         composeRule.onNodeWithText(settingsLabel).performClick()
@@ -36,17 +36,18 @@ class OneOsComposeUiTest {
 
     @Test
     fun composeSupportsRtlLayoutDirection() {
-        val host: ComponentActivity = composeRule.activity
-        assertTrue(host is ComponentActivity)
         val observed = AtomicReference<LayoutDirection?>(null)
-        composeRule.setContent {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                val direction = LocalLayoutDirection.current
-                SideEffect { observed.set(direction) }
-                Text("RTL")
+        composeRule.activity.runOnUiThread {
+            composeRule.activity.setContent {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    val direction = LocalLayoutDirection.current
+                    SideEffect { observed.set(direction) }
+                    Text("RTL")
+                }
             }
         }
         composeRule.waitForIdle()
         assertEquals(LayoutDirection.Rtl, observed.get())
+        composeRule.onNodeWithText("RTL").assertIsDisplayed()
     }
 }
