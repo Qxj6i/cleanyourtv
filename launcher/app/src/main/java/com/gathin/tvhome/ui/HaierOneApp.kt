@@ -47,7 +47,8 @@ fun HaierOneApp(
     onOpenTvInputs: () -> Unit,
     volumeLevel: Int,
     volumeMax: Int,
-    volumeVisible: Boolean
+    volumeVisible: Boolean,
+    volumeEventId: Int
 ) {
     var page by remember { mutableStateOf(Page.HOME) }
     var selectedSize by remember { mutableFloatStateOf(55f) }
@@ -120,16 +121,17 @@ fun HaierOneApp(
             level = volumeLevel,
             max = volumeMax,
             visible = volumeVisible,
+            eventId = volumeEventId,
             modifier = Modifier.align(Alignment.CenterEnd).padding(end = 30.dp)
         )
     }
 }
 
 @Composable
-private fun VolumeHud(level: Int, max: Int, visible: Boolean, modifier: Modifier = Modifier) {
+private fun VolumeHud(level: Int, max: Int, visible: Boolean, eventId: Int, modifier: Modifier = Modifier) {
     var shown by remember { mutableStateOf(false) }
-    LaunchedEffect(visible, level) {
-        if (visible) {
+    LaunchedEffect(eventId) {
+        if (visible && eventId > 0) {
             shown = true
             delay(2_000)
             shown = false
