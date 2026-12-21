@@ -144,8 +144,12 @@ class MainActivity : ComponentActivity() {
                 }.getOrElse { resolved.loadIcon(pm) }
                 val iconBitmap = (iconDrawable ?: resolved.loadIcon(pm)).toBitmap(256, 256)
                 val bannerBitmap = runCatching {
-                    val banner = resolved.loadBanner(pm) ?: activity.loadBanner(pm)
-                    banner?.toBitmap(640, 360)?.asImageBitmap()
+                    val bannerId = activity.banner.takeIf { it != 0 }
+                        ?: activity.applicationInfo.banner
+                    if (bannerId != 0) {
+                        pm.getDrawable(activity.packageName, bannerId, activity.applicationInfo)
+                            ?.toBitmap(640, 360)?.asImageBitmap()
+                    } else null
                 }.getOrNull()
                 found[key] = TvApp(
                     resolved.loadLabel(pm).toString(),
