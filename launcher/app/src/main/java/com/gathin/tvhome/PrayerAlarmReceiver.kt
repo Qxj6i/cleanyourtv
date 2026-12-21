@@ -39,7 +39,7 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
                 setStroke(1,0x55FFFFFF)
             }
         }
-        val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
+        @Suppress("DEPRECATION")\n        val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE
         val params = WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT,WindowManager.LayoutParams.WRAP_CONTENT,type,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT).apply { gravity = Gravity.TOP or Gravity.END; x=32; y=36 }
@@ -51,7 +51,7 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
     companion object {
         fun scheduleNext(context: Context) {
             val prefs=context.getSharedPreferences("oneos_preferences",Context.MODE_PRIVATE)
-            if (!prefs.getBoolean("prayer_enabled",true)) return
+            if (!prefs.getBoolean("prayer_enabled",true)) {\n                val old = PendingIntent.getBroadcast(context,731,Intent(context,PrayerAlarmReceiver::class.java).setAction("com.gathin.tvhome.PRAYER_ALARM"),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)\n                (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(old)\n                return\n            }
             val name=prefs.getString("prayer_city","أحد المسارحة") ?: "أحد المسارحة"
             val location=OnePrayer.cities.firstOrNull { it.name==name } ?: OnePrayer.cities.first()
             val day=OnePrayer.calculate(location)
