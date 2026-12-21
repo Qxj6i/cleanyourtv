@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HAIER ONE</string>
+    <string name="app_name">oneOS</string>
+    <string name="oneos_tagline">One experience. One interface.</string>
     <string name="search">Search</string>
+    <string name="search_hint">Search your apps</string>
+    <string name="search_prompt">Type with your remote or connected keyboard.</string>
+    <string name="no_search_results">No matching apps</string>
     <string name="library">App Library</string>
     <string name="inputs">Inputs</string>
     <string name="settings">Settings</string>

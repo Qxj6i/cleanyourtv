@@ -1,9 +1,10 @@
 package com.gathin.tvhome
 
 import android.content.Intent
+import android.media.AudioManager
 import android.media.tv.TvInputManager
-import android.provider.Settings
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.ui.graphics.Color
@@ -15,8 +16,16 @@ import com.gathin.tvhome.ui.theme.HaierOneTheme
 data class TvApp(val title: String, val packageName: String, val icon: androidx.compose.ui.graphics.ImageBitmap, val accent: Color, val launch: Intent)
 
 class MainActivity : ComponentActivity() {
+    private lateinit var audioManager: AudioManager
+    private var volumeLevel by androidx.compose.runtime.mutableIntStateOf(0)
+    private var volumeMax by androidx.compose.runtime.mutableIntStateOf(1)
+    private var volumeVisible by androidx.compose.runtime.mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        audioManager = getSystemService(AUDIO_SERVICE) as AudioManager
+        volumeLevel = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+        volumeMax = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
         val apps = loadTvApps()
         val inputs = runCatching {
             (getSystemService(TV_INPUT_SERVICE) as TvInputManager).tvInputList
@@ -28,10 +37,32 @@ class MainActivity : ComponentActivity() {
                     apps = apps,
                     inputNames = inputs,
                     onLaunch = { app -> runCatching { startActivity(app.launch) } },
-                    onOpenTvInputs = { runCatching { startActivity(Intent("android.settings.TV_INPUT_SETTINGS")) } }
+                    onOpenTvInputs = { runCatching { startActivity(Intent("android.settings.TV_INPUT_SETTINGS")) } },
+                    volumeLevel = volumeLevel,
+                    volumeMax = volumeMax,
+                    volumeVisible = volumeVisible
                 )
             }
         }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val volumeKey = event.keyCode == KeyEvent.KEYCODE_VOLUME_UP ||
+            event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN ||
+            event.keyCode == KeyEvent.KEYCODE_VOLUME_MUTE
+        if (!volumeKey) return super.dispatchKeyEvent(event)
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+            val direction = when (event.keyCode) {
+                KeyEvent.KEYCODE_VOLUME_UP -> AudioManager.ADJUST_RAISE
+                KeyEvent.KEYCODE_VOLUME_DOWN -> AudioManager.ADJUST_LOWER
+                else -> AudioManager.ADJUST_TOGGLE_MUTE
+            }
+            audioManager.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, 0)
+            volumeLevel = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+            volumeMax = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+            volumeVisible = true
+        }
+        return true
     }
 
     private fun loadTvApps(): List<TvApp> {

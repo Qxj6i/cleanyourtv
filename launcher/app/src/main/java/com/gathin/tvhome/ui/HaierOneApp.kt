@@ -1,6 +1,6 @@
 package com.gathin.tvhome.ui
 
-import android.text.format.DateFormat
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -43,7 +44,10 @@ fun HaierOneApp(
     apps: List<TvApp>,
     inputNames: List<String>,
     onLaunch: (TvApp) -> Unit,
-    onOpenTvInputs: () -> Unit
+    onOpenTvInputs: () -> Unit,
+    volumeLevel: Int,
+    volumeMax: Int,
+    volumeVisible: Boolean
 ) {
     var page by remember { mutableStateOf(Page.HOME) }
     var selectedSize by remember { mutableFloatStateOf(55f) }
@@ -58,6 +62,12 @@ fun HaierOneApp(
         while (true) {
             clock = SimpleDateFormat("h:mm", Locale.getDefault()).format(Date())
             delay(30_000)
+        }
+    }
+    LaunchedEffect(volumeVisible, volumeLevel) {
+        if (volumeVisible) {
+            delay(2_000)
+            // Visibility is owned by the activity; the HUD exits through its timed alpha/slide.
         }
     }
 
@@ -92,7 +102,7 @@ fun HaierOneApp(
                 when (page) {
                     Page.HOME -> HomeContent(apps, onLaunch)
                     Page.LIBRARY -> LibraryContent(apps, onLaunch)
-                    Page.SEARCH -> SimplePage(stringResource(R.string.search))
+                    Page.SEARCH -> SearchContent(apps, onLaunch)
                     Page.INPUTS -> InputPage(inputNames, onOpenTvInputs)
                     Page.SETTINGS -> SettingsSplit(
                         selectedSize, { selectedSize = it },
@@ -105,6 +115,53 @@ fun HaierOneApp(
                     )
                 }
             }
+        }
+        VolumeHud(
+            level = volumeLevel,
+            max = volumeMax,
+            visible = volumeVisible,
+            modifier = Modifier.align(Alignment.CenterEnd).padding(end = 30.dp)
+        )
+    }
+}
+
+@Composable
+private fun VolumeHud(level: Int, max: Int, visible: Boolean, modifier: Modifier = Modifier) {
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(visible, level) {
+        if (visible) {
+            shown = true
+            delay(2_000)
+            shown = false
+        }
+    }
+    val fraction = (level.toFloat() / max.coerceAtLeast(1)).coerceIn(0f, 1f)
+    AnimatedVisibility(
+        visible = shown,
+        modifier = modifier,
+        enter = androidx.compose.animation.slideInHorizontally(initialOffsetX = { it / 2 }) +
+            androidx.compose.animation.fadeIn(),
+        exit = androidx.compose.animation.slideOutHorizontally(targetOffsetX = { it / 2 }) +
+            androidx.compose.animation.fadeOut()
+    ) {
+        Column(
+            Modifier.width(62.dp).height(220.dp).glassSurface(30).padding(vertical = 14.dp, horizontal = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text("＋", color = Color.White, fontSize = 18.sp)
+            Box(
+                Modifier.weight(1f).width(10.dp).clip(RoundedCornerShape(8.dp))
+                    .background(Color.White.copy(alpha = .12f)),
+                contentAlignment = Alignment.BottomCenter
+            ) {
+                Box(
+                    Modifier.fillMaxWidth().fillMaxHeight(fraction)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(Color(0xFFE8EDF7))
+                )
+            }
+            Text("−", color = Color.White, fontSize = 18.sp)
         }
     }
 }
@@ -139,9 +196,9 @@ private fun TopCapsule(clock: String, page: Page, onPage: (Page) -> Unit) {
 
 @Composable
 private fun HomeContent(apps: List<TvApp>, onLaunch: (TvApp) -> Unit) {
-    Text("HAIER ONE", color = Color.White.copy(alpha = .68f), fontSize = 14.sp, letterSpacing = 3.sp)
+    Text("oneOS", color = Color.White.copy(alpha = .72f), fontSize = 14.sp, letterSpacing = 3.sp)
     Spacer(Modifier.height(16.dp))
-    Text("One experience. One interface.", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Medium)
+    Text(stringResource(R.string.oneos_tagline), color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Medium)
     Spacer(Modifier.height(38.dp))
     AppRail(apps.take(10), onLaunch)
 }
@@ -151,6 +208,40 @@ private fun LibraryContent(apps: List<TvApp>, onLaunch: (TvApp) -> Unit) {
     Text(stringResource(R.string.library), color = Color.White, fontSize = 30.sp)
     Spacer(Modifier.height(30.dp))
     AppRail(apps, onLaunch)
+}
+
+@Composable
+private fun SearchContent(apps: List<TvApp>, onLaunch: (TvApp) -> Unit) {
+    var query by remember { mutableStateOf("") }
+    val filtered = remember(apps, query) {
+        if (query.isBlank()) emptyList() else apps.filter { it.title.contains(query.trim(), ignoreCase = true) }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
+        Text(stringResource(R.string.search), color = Color.White, fontSize = 30.sp)
+        Row(
+            Modifier.fillMaxWidth(.72f).glassSurface(18).padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            BasicTextField(
+                value = query,
+                onValueChange = { query = it },
+                singleLine = true,
+                textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 20.sp),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(Color.White),
+                modifier = Modifier.fillMaxWidth(),
+                decorationBox = { inner ->
+                    if (query.isEmpty()) Text(stringResource(R.string.search_hint), color = Color(0xFF8792A4), fontSize = 20.sp)
+                    inner()
+                }
+            )
+        }
+        if (query.isNotBlank()) {
+            if (filtered.isEmpty()) Text(stringResource(R.string.no_search_results), color = Color.LightGray)
+            else AppRail(filtered, onLaunch)
+        } else {
+            Text(stringResource(R.string.search_prompt), color = Color(0xFF9FA8B7), fontSize = 17.sp)
+        }
+    }
 }
 
 @Composable
@@ -193,16 +284,15 @@ private fun InputPage(names: List<String>, onOpen: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
         Text(stringResource(R.string.inputs), color = Color.White, fontSize = 32.sp)
         if (names.isEmpty()) Text(stringResource(R.string.inputs_unavailable), color = Color.LightGray)
-        else names.forEach { Text(it, color = Color.White, fontSize = 20.sp) }
+        else names.forEach { name ->
+            Text(name, color = Color.White, fontSize = 20.sp,
+                modifier = Modifier.fillMaxWidth(.65f).glassSurface(14).clickable { onOpen() }
+                    .focusable().padding(horizontal = 18.dp, vertical = 14.dp))
+        }
         androidx.compose.material3.TextButton(onClick = onOpen) {
             Text(stringResource(R.string.open_tv_inputs), color = Color.White)
         }
     }
-}
-
-@Composable
-private fun SimplePage(title: String) {
-    Text(title, color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Medium)
 }
 
 @Composable
@@ -241,17 +331,17 @@ private fun SettingsSplit(
                         .border(1.dp, Color.White.copy(.28f), RoundedCornerShape(12.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("${size.toInt()}″", color = Color.White, fontSize = 26.sp)
+                    Text(String.format(Locale.US, "%.1f″", size), color = Color.White, fontSize = 26.sp)
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Text(stringResource(R.string.screen_size) + "  ·  ${size.toInt()}″", color = Color.White)
+            Text(stringResource(R.string.screen_size) + "  ·  " + String.format(Locale.US, "%.1f″", size), color = Color.White)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(27f, 32f, 40f, 43f, 55f).forEach { preset ->
-                    Text("${preset.toInt()}″", color = if (size == preset) Color.White else Color.LightGray,
+                    Text(String.format(Locale.US, "%.1f″", preset), color = if (size == preset) Color.White else Color.LightGray,
                         modifier = Modifier.clip(RoundedCornerShape(12.dp))
                             .background(if (size == preset) Color(0xFF465064) else Color(0xFF222833))
-                            .clickable { setSize(preset) }.padding(horizontal = 12.dp, vertical = 8.dp))
+                            .clickable { setSize(preset) }.focusable().padding(horizontal = 12.dp, vertical = 8.dp))
                 }
             }
             Text(stringResource(R.string.horizontal), color = Color.White)

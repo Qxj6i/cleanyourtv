@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HAIER ONE</string>
+    <string name="app_name">oneOS</string>
+    <string name="oneos_tagline">تجربة واحدة. واجهة واحدة.</string>
     <string name="search">بحث</string>
+    <string name="search_hint">ابحث في تطبيقاتك</string>
+    <string name="search_prompt">اكتب باستخدام الريموت أو لوحة مفاتيح متصلة.</string>
+    <string name="no_search_results">لا توجد تطبيقات مطابقة</string>
     <string name="library">مكتبة التطبيقات</string>
     <string name="inputs">المداخل</string>
     <string name="settings">الإعدادات</string>
