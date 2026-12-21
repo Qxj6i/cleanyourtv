@@ -123,7 +123,15 @@ fun HaierOneApp(
                     val action = prefs.getString("remote_action_" + color, "settings") ?: "settings"
                     when(action) { "home" -> page=Page.HOME; "library" -> page=Page.LIBRARY; "inputs" -> page=Page.INPUTS; "display" -> { selectedSize=if(selectedSize<40f)55f else 32f; page=Page.SETTINGS; selectedSection=SettingsSection.DISPLAY }; else -> { page=Page.SETTINGS; selectedSection=SettingsSection.REMOTE } }
                 }
-                "com.gathin.tvhome.REMOTE_DISPLAY" -> { val v = intent.getStringExtra("value").orEmpty(); if (v == "32") selectedSize=32f else if(v=="55") selectedSize=55f; page=Page.SETTINGS; selectedSection=SettingsSection.DISPLAY }
+                "com.gathin.tvhome.REMOTE_DISPLAY" -> {
+                    val v = intent.getStringExtra("value").orEmpty()
+                    if (v == "32") selectedSize=32f else if(v=="55") selectedSize=55f
+                    if (intent.hasExtra("tilt_x")) tiltX=intent.getFloatExtra("tilt_x",tiltX).coerceIn(-25f,25f)
+                    if (intent.hasExtra("tilt_y")) tiltY=intent.getFloatExtra("tilt_y",tiltY).coerceIn(-25f,25f)
+                    if (intent.hasExtra("offset_x")) offsetX=intent.getFloatExtra("offset_x",offsetX).coerceIn(-240f,240f)
+                    if (intent.hasExtra("offset_y")) offsetY=intent.getFloatExtra("offset_y",offsetY).coerceIn(-140f,140f)
+                    page=Page.SETTINGS; selectedSection=SettingsSection.DISPLAY
+                }
             }
         } }
         val f = IntentFilter().apply { addAction("com.gathin.tvhome.OPEN_SETTINGS"); addAction("com.gathin.tvhome.OPEN_CONTROL_CENTER"); addAction("com.gathin.tvhome.TOGGLE_DISPLAY_SIZE"); addAction("com.gathin.tvhome.CUSTOM_REMOTE"); addAction("com.gathin.tvhome.REMOTE_DISPLAY") }
