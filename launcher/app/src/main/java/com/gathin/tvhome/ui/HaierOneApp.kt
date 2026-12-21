@@ -72,7 +72,12 @@ fun HaierOneApp(
     volumeLevel: Int,
     volumeMax: Int,
     volumeVisible: Boolean,
-    volumeEventId: Int
+    volumeEventId: Int,
+    onHardwareAction: (Int) -> Unit = {},
+    remoteServerRunning: Boolean = false,
+    remoteIp: String = "غير متصل",
+    remotePin: String = "------",
+    onRemoteToggle: (Boolean) -> Unit = {}
 ) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("oneos_preferences", Context.MODE_PRIVATE) }
@@ -351,8 +356,11 @@ private fun SettingsSplit(
     size: Float, setSize: (Float) -> Unit, x: Float, setX: (Float) -> Unit,
     y: Float, setY: (Float) -> Unit, tx: Float, setTx: (Float) -> Unit,
     ty: Float, setTy: (Float) -> Unit, oled: Boolean, setOled: (Boolean) -> Unit,
-    sound: Boolean, setSound: (Boolean) -> Unit, onReset: () -> Unit
+    sound: Boolean, setSound: (Boolean) -> Unit,
+    prayerEnabled: Boolean, setPrayerEnabled: (Boolean) -> Unit, prayerCity: String, setPrayerCity: (String) -> Unit,
+    remoteEnabled: Boolean, remoteIp: String, remotePin: String, onRemoteToggle: (Boolean) -> Unit, onReset: () -> Unit
 ) {
+    val context = LocalContext.current
     val firstSectionFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { firstSectionFocus.requestFocus() } }
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -380,6 +388,8 @@ private fun SettingsSplit(
                 SettingsSection.DISPLAY -> stringResource(R.string.display)
                 SettingsSection.APPEARANCE -> stringResource(R.string.appearance)
                 SettingsSection.SOUND -> stringResource(R.string.sound)
+                SettingsSection.PRAYER -> "ONE Prayer"
+                SettingsSection.REMOTE -> "ONE Remote"
                 SettingsSection.SYSTEM -> stringResource(R.string.system)
             }
             Text(heading, color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
@@ -414,7 +424,7 @@ private fun SettingsSplit(
                     Text("المدينة", color = Color.White)
                     OnePrayer.cities.forEach { city -> FocusGlassButton(city.name, Modifier.fillMaxWidth(), { setPrayerCity(city.name) }) }
                     Text("الحساب الفلكي المحلي: أم القرى أو رابطة العالم الإسلامي.", color = Color(0xFFADB6C5), fontSize = 13.sp)
-                    FocusGlassButton("صلاحية الإشعار العائم", Modifier.fillMaxWidth()) { runCatching { LocalContext.current.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION)) } }
+                    FocusGlassButton("صلاحية الإشعار العائم", Modifier.fillMaxWidth()) { runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION)) } }
                 }
                 SettingsSection.REMOTE -> {
                     SettingToggle("تشغيل خادم الهاتف", remoteEnabled, onRemoteToggle)
