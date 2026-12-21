@@ -28,7 +28,7 @@ class MainActivity : ComponentActivity() {
                     apps = apps,
                     inputNames = inputs,
                     onLaunch = { app -> runCatching { startActivity(app.launch) } },
-                    onOpenTvInputs = { runCatching { startActivity(Intent(Settings.ACTION_TV_INPUT_SETTINGS)) } }
+                    onOpenTvInputs = { runCatching { startActivity(Intent("android.settings.TV_INPUT_SETTINGS")) } }
                 )
             }
         }
@@ -52,7 +52,7 @@ class MainActivity : ComponentActivity() {
                         val id = if (activity.icon != 0) activity.icon else activity.applicationInfo.icon
                         if (id != 0) resources.getDrawableForDensity(id, 640, null) else resolved.loadIcon(pm)
                     }.getOrElse { resolved.loadIcon(pm) }
-                    val bitmap = drawable.toBitmap(256, 144)
+                    val bitmap = (drawable ?: resolved.loadIcon(pm)).toBitmap(256, 144)
                     found[key] = TvApp(
                         resolved.loadLabel(pm).toString(), activity.packageName, bitmap.asImageBitmap(),
                         sampledAccent(bitmap),
