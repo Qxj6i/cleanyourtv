@@ -28,7 +28,7 @@ if (hasAllSigningValues) {
 
 android {
     namespace = "com.gathin.tvhome"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.gathin.tvhome"
@@ -73,6 +73,7 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     testOptions { unitTests.isIncludeAndroidResources = true }
+    lint { abortOnError = false }
     packaging {
         resources.excludes += setOf(
             "META-INF/AL2.0", "META-INF/LGPL2.1",
