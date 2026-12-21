@@ -9,6 +9,11 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.Brush
+import android.content.Intent
+import android.provider.Settings
+import android.net.wifi.WifiManager
+import android.bluetooth.BluetoothManager
+import android.os.StatFs
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -377,6 +382,67 @@ private fun SettingsSplit(
             androidx.compose.material3.TextButton(onClick = { setSound(!sound) }) {
                 Text(if (sound) stringResource(R.string.sound_on) else stringResource(R.string.sound_off), color = Color.White)
             }
+            Spacer(Modifier.height(10.dp))
+            SystemInfoPanel()
+
         }
     }
+}
+
+@Composable
+private fun SystemInfoPanel() {
+    val context = LocalContext.current
+    val network = remember {
+        runCatching {
+            val wm = context.applicationContext.getSystemService(android.content.Context.WIFI_SERVICE) as WifiManager
+            val info = wm.connectionInfo
+            val ssid = info.ssid?.replace("\"", "")?.takeUnless { it == "<unknown ssid>" }.orEmpty()
+            val ip = android.text.format.Formatter.formatIpAddress(info.ipAddress)
+            if (ssid.isBlank() || ip == "0.0.0.0") "—" else "$ssid · $ip"
+        }.getOrDefault("—")
+    }
+    val bluetooth = remember {
+        runCatching {
+            val manager = context.getSystemService(android.content.Context.BLUETOOTH_SERVICE) as BluetoothManager
+            if (manager.adapter?.isEnabled == true) "On" else "Off"
+        }.getOrDefault("Unavailable")
+    }
+    val storage = remember {
+        runCatching {
+            val stat = StatFs(context.filesDir.absolutePath)
+            val free = stat.availableBytes / (1024L * 1024L * 1024L)
+            val total = stat.totalBytes / (1024L * 1024L * 1024L)
+            "$free GB free / $total GB"
+        }.getOrDefault("Unavailable")
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.system_status), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            InfoTile(stringResource(R.string.network), network, Modifier.weight(1f))
+            InfoTile(stringResource(R.string.bluetooth), bluetooth, Modifier.weight(1f))
+            InfoTile(stringResource(R.string.storage), storage, Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ShortcutTile(stringResource(R.string.wifi_settings), Settings.ACTION_WIFI_SETTINGS, Modifier.weight(1f))
+            ShortcutTile(stringResource(R.string.sound_settings), "android.settings.SOUND_SETTINGS", Modifier.weight(1f))
+            ShortcutTile(stringResource(R.string.input_settings), "android.settings.TV_INPUT_SETTINGS", Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun InfoTile(title: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier.glassSurface(14).padding(10.dp)) {
+        Text(title, color = Color(0xFF9FA8B7), fontSize = 12.sp)
+        Text(value, color = Color.White, fontSize = 13.sp, maxLines = 2)
+    }
+}
+
+@Composable
+private fun ShortcutTile(label: String, action: String, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    Text(label, color = Color.White, fontSize = 13.sp,
+        modifier = modifier.glassSurface(12).clickable {
+            runCatching { context.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        }.focusable().padding(horizontal = 8.dp, vertical = 12.dp))
 }
