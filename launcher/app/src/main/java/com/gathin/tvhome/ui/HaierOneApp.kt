@@ -1,21 +1,17 @@
 package com.gathin.tvhome.ui
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.ui.graphics.Brush
+import android.content.Context
 import android.content.Intent
 import android.provider.Settings
 import android.net.wifi.WifiManager
 import android.bluetooth.BluetoothManager
 import android.os.StatFs
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -25,21 +21,29 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gathin.tvhome.R
@@ -50,6 +54,7 @@ import java.util.Date
 import java.util.Locale
 
 private enum class Page { HOME, LIBRARY, SEARCH, INPUTS, SETTINGS }
+private enum class SettingsSection { DISPLAY, APPEARANCE, SOUND, SYSTEM }
 
 @Composable
 fun HaierOneApp(
@@ -62,19 +67,33 @@ fun HaierOneApp(
     volumeVisible: Boolean,
     volumeEventId: Int
 ) {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("oneos_preferences", Context.MODE_PRIVATE) }
     var page by remember { mutableStateOf(Page.HOME) }
-    var selectedSize by remember { mutableFloatStateOf(55f) }
-    var offsetX by remember { mutableFloatStateOf(0f) }
-    var offsetY by remember { mutableFloatStateOf(0f) }
-    var tiltX by remember { mutableFloatStateOf(0f) }
-    var tiltY by remember { mutableFloatStateOf(0f) }
-    var oled by remember { mutableStateOf(false) }
-    var soundEnabled by remember { mutableStateOf(true) }
+    var selectedSection by remember { mutableStateOf(SettingsSection.DISPLAY) }
+    var selectedSize by remember { mutableFloatStateOf(prefs.getFloat("screen_size", 55f)) }
+    var offsetX by remember { mutableFloatStateOf(prefs.getFloat("offset_x", 0f)) }
+    var offsetY by remember { mutableFloatStateOf(prefs.getFloat("offset_y", 0f)) }
+    var tiltX by remember { mutableFloatStateOf(prefs.getFloat("tilt_x", 0f)) }
+    var tiltY by remember { mutableFloatStateOf(prefs.getFloat("tilt_y", 0f)) }
+    var oled by remember { mutableStateOf(prefs.getBoolean("oled_mode", false)) }
+    var soundEnabled by remember { mutableStateOf(prefs.getBoolean("click_sound", true)) }
     var clock by remember { mutableStateOf("") }
     var date by remember { mutableStateOf("") }
     var selectedAccent by remember { mutableStateOf(Color(0xFF7898C8)) }
-    val auraTransition = rememberInfiniteTransition(label = "ambientAura")
-    val auraPhase by auraTransition.animateFloat(0f, 1f, infiniteRepeatable(tween(9000, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "auraPhase")
+
+    BackHandler(enabled = page != Page.HOME) { page = Page.HOME }
+    LaunchedEffect(selectedSize, offsetX, offsetY, tiltX, tiltY, oled, soundEnabled) {
+        prefs.edit()
+            .putFloat("screen_size", selectedSize)
+            .putFloat("offset_x", offsetX)
+            .putFloat("offset_y", offsetY)
+            .putFloat("tilt_x", tiltX)
+            .putFloat("tilt_y", tiltY)
+            .putBoolean("oled_mode", oled)
+            .putBoolean("click_sound", soundEnabled)
+            .apply()
+    }
     LaunchedEffect(Unit) {
         while (true) {
             val now = Date()
@@ -83,68 +102,64 @@ fun HaierOneApp(
             delay(30_000)
         }
     }
-    LaunchedEffect(volumeVisible, volumeLevel) {
-        if (volumeVisible) {
-            delay(2_000)
-            // Visibility is owned by the activity; the HUD exits through its timed alpha/slide.
-        }
-    }
 
-    BoxWithConstraints(
-        Modifier.fillMaxSize().background(if (oled) Color.Black else Color(0xFF090B10))
-    ) {
-        val scale = selectedSize / 55f
-        val containerWidth = maxWidth.value
-        val containerHeight = maxHeight.value
+    BoxWithConstraints(Modifier.fillMaxSize().background(if (oled) Color.Black else Color(0xFF090B10))) {
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val screenWidthPx = with(density) { maxWidth.toPx() }
+        val screenHeightPx = with(density) { maxHeight.toPx() }
+        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
         Box(
             Modifier.fillMaxSize().graphicsLayer {
+                val scale = selectedSize / 55f
                 scaleX = scale
                 scaleY = scale
-                translationX = offsetX
+                translationX = if (rtl) -offsetX else offsetX
                 translationY = offsetY
                 rotationX = tiltX
-                rotationY = tiltY
-                cameraDistance = 18 * density
+                rotationY = if (rtl) -tiltY else tiltY
+                cameraDistance = 18 * density.density
             }
         ) {
             Box(Modifier.fillMaxSize().background(
-                Brush.radialGradient(
-                    colors = listOf(selectedAccent.copy(alpha = 0.15f), selectedAccent.copy(alpha = 0.055f), Color.Transparent),
-                    center = androidx.compose.ui.geometry.Offset(containerWidth * 3f * (0.34f + 0.28f * auraPhase), containerHeight * 3f * (0.28f + 0.16f * (1f - auraPhase))),
-                    radius = 760f
+                androidx.compose.ui.graphics.Brush.radialGradient(
+                    colors = listOf(selectedAccent.copy(alpha = .13f), selectedAccent.copy(alpha = .045f), Color.Transparent),
+                    center = androidx.compose.ui.geometry.Offset(screenWidthPx * .42f, screenHeightPx * .32f),
+                    radius = screenWidthPx * .78f
                 )
             ))
-            Column(Modifier.fillMaxSize().padding(horizontal = 68.dp, vertical = 38.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(22.dp)) {
-                    TopCapsule(page = page, onPage = { page = it; TactileAudio.click(soundEnabled) }, modifier = Modifier.weight(1f))
-                    Column(horizontalAlignment = Alignment.End, modifier = Modifier.widthIn(min = 150.dp)) {
-                        Text(clock, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Medium)
+            Column(Modifier.fillMaxSize().padding(horizontal = 68.dp, vertical = 34.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    TopCapsule(page, { target ->
+                        page = target
+                        TactileAudio.click(soundEnabled)
+                    }, Modifier.weight(1f), soundEnabled)
+                    Column(horizontalAlignment = Alignment.End, modifier = Modifier.widthIn(min = 140.dp)) {
+                        Text(clock, color = Color.White, fontSize = 29.sp, fontWeight = FontWeight.Medium)
                         Text(date, color = Color(0xFFB8C2D2), fontSize = 13.sp)
                     }
                 }
-                Spacer(Modifier.height(54.dp))
+                Spacer(Modifier.height(42.dp))
                 when (page) {
                     Page.HOME -> HomeContent(apps, onLaunch) { selectedAccent = it }
                     Page.LIBRARY -> LibraryContent(apps, onLaunch) { selectedAccent = it }
                     Page.SEARCH -> SearchContent(apps, onLaunch) { selectedAccent = it }
                     Page.INPUTS -> InputPage(inputNames, onOpenTvInputs)
                     Page.SETTINGS -> SettingsSplit(
-                        selectedSize, { selectedSize = it },
-                        offsetX, { offsetX = it },
-                        offsetY, { offsetY = it },
-                        tiltX, { tiltX = it },
-                        tiltY, { tiltY = it },
-                        oled, { oled = it },
-                        soundEnabled, { soundEnabled = it }
+                        section = selectedSection, onSection = { selectedSection = it },
+                        size = selectedSize, setSize = { selectedSize = it },
+                        x = offsetX, setX = { offsetX = it }, y = offsetY, setY = { offsetY = it },
+                        tx = tiltX, setTx = { tiltX = it }, ty = tiltY, setTy = { tiltY = it },
+                        oled = oled, setOled = { oled = it }, sound = soundEnabled, setSound = { soundEnabled = it },
+                        onReset = {
+                            selectedSize = 55f; offsetX = 0f; offsetY = 0f
+                            tiltX = 0f; tiltY = 0f; oled = false; soundEnabled = true
+                        }
                     )
                 }
             }
         }
         VolumeHud(
-            level = volumeLevel,
-            max = volumeMax,
-            visible = volumeVisible,
-            eventId = volumeEventId,
+            level = volumeLevel, max = volumeMax, visible = volumeVisible, eventId = volumeEventId,
             modifier = Modifier.align(Alignment.CenterEnd).padding(end = 30.dp)
         )
     }
@@ -153,6 +168,7 @@ fun HaierOneApp(
 @Composable
 private fun VolumeHud(level: Int, max: Int, visible: Boolean, eventId: Int, modifier: Modifier = Modifier) {
     var shown by remember { mutableStateOf(false) }
+    val direction = LocalLayoutDirection.current
     LaunchedEffect(eventId) {
         if (visible && eventId > 0) {
             shown = true
@@ -162,29 +178,16 @@ private fun VolumeHud(level: Int, max: Int, visible: Boolean, eventId: Int, modi
     }
     val fraction = (level.toFloat() / max.coerceAtLeast(1)).coerceIn(0f, 1f)
     AnimatedVisibility(
-        visible = shown,
-        modifier = modifier,
-        enter = androidx.compose.animation.slideInHorizontally(initialOffsetX = { it / 2 }) +
-            androidx.compose.animation.fadeIn(),
-        exit = androidx.compose.animation.slideOutHorizontally(targetOffsetX = { it / 2 }) +
-            androidx.compose.animation.fadeOut()
+        visible = shown, modifier = modifier,
+        enter = androidx.compose.animation.slideInHorizontally(initialOffsetX = { if (direction == LayoutDirection.Rtl) -it / 2 else it / 2 }) + androidx.compose.animation.fadeIn(),
+        exit = androidx.compose.animation.slideOutHorizontally(targetOffsetX = { if (direction == LayoutDirection.Rtl) -it / 2 else it / 2 }) + androidx.compose.animation.fadeOut()
     ) {
-        Column(
-            Modifier.width(62.dp).height(220.dp).glassSurface(30).padding(vertical = 14.dp, horizontal = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
+        Column(Modifier.width(62.dp).height(220.dp).glassSurface(30).padding(vertical = 14.dp, horizontal = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
             Text("＋", color = Color.White, fontSize = 18.sp)
-            Box(
-                Modifier.weight(1f).width(10.dp).clip(RoundedCornerShape(8.dp))
-                    .background(Color.White.copy(alpha = .12f)),
-                contentAlignment = Alignment.BottomCenter
-            ) {
-                Box(
-                    Modifier.fillMaxWidth().fillMaxHeight(fraction)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0xFFE8EDF7))
-                )
+            Box(Modifier.weight(1f).width(10.dp).clip(RoundedCornerShape(8.dp)).background(Color.White.copy(alpha = .12f)),
+                contentAlignment = Alignment.BottomCenter) {
+                Box(Modifier.fillMaxWidth().fillMaxHeight(fraction).clip(RoundedCornerShape(8.dp)).background(Color(0xFFE8EDF7)))
             }
             Text("−", color = Color.White, fontSize = 18.sp)
         }
@@ -192,30 +195,31 @@ private fun VolumeHud(level: Int, max: Int, visible: Boolean, eventId: Int, modi
 }
 
 @Composable
-private fun TopCapsule(page: Page, onPage: (Page) -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier.fillMaxWidth().glassSurface(30).padding(horizontal = 22.dp, vertical = 13.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(26.dp)
-    ) {
-        listOf(
-            stringResource(R.string.search) to Page.SEARCH,
-            stringResource(R.string.library) to Page.LIBRARY,
-            stringResource(R.string.inputs) to Page.INPUTS,
-            stringResource(R.string.settings) to Page.SETTINGS
-        ).forEach { (label, target) ->
-            val selected = page == target
-            Text(
-                label,
-                color = if (selected) Color.White else Color(0xFFB9C0CC),
-                fontSize = 15.sp,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { onPage(target) }
-                    .focusable().padding(horizontal = 6.dp, vertical = 8.dp)
-            )
-        }
+private fun TopCapsule(page: Page, onPage: (Page) -> Unit, modifier: Modifier = Modifier, soundEnabled: Boolean) {
+    val homeFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { homeFocus.requestFocus() } }
+    Row(modifier.fillMaxWidth().glassSurface(30).padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        CapsuleItem(stringResource(R.string.home), page == Page.HOME, Modifier.focusRequester(homeFocus)) { onPage(Page.HOME) }
+        CapsuleItem(stringResource(R.string.search), page == Page.SEARCH) { onPage(Page.SEARCH) }
+        CapsuleItem(stringResource(R.string.library), page == Page.LIBRARY) { onPage(Page.LIBRARY) }
+        CapsuleItem(stringResource(R.string.inputs), page == Page.INPUTS) { onPage(Page.INPUTS) }
+        CapsuleItem(stringResource(R.string.settings), page == Page.SETTINGS) { onPage(Page.SETTINGS) }
         Spacer(Modifier.weight(1f))
     }
+}
+
+@Composable
+private fun CapsuleItem(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    Text(label, color = if (selected || focused) Color.White else Color(0xFFB9C0CC),
+        fontSize = 15.sp, fontWeight = if (selected || focused) FontWeight.SemiBold else FontWeight.Normal,
+        modifier = modifier.clip(RoundedCornerShape(12.dp))
+            .background(if (focused) Color.White.copy(alpha = .13f) else Color.Transparent)
+            .border(if (focused) 1.dp else 0.dp, if (focused) Color.White.copy(alpha = .55f) else Color.Transparent, RoundedCornerShape(12.dp))
+            .onFocusChanged { focused = it.isFocused }
+            .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 9.dp)
+    )
 }
 
 @Composable
@@ -237,22 +241,14 @@ private fun LibraryContent(apps: List<TvApp>, onLaunch: (TvApp) -> Unit, onAccen
 @Composable
 private fun SearchContent(apps: List<TvApp>, onLaunch: (TvApp) -> Unit, onAccent: (Color) -> Unit) {
     var query by remember { mutableStateOf("") }
-    val filtered = remember(apps, query) {
-        if (query.isBlank()) emptyList() else apps.filter { it.title.contains(query.trim(), ignoreCase = true) }
-    }
+    val filtered = remember(apps, query) { if (query.isBlank()) emptyList() else apps.filter { it.title.contains(query.trim(), ignoreCase = true) } }
     Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
         Text(stringResource(R.string.search), color = Color.White, fontSize = 30.sp)
-        Row(
-            Modifier.fillMaxWidth(.72f).glassSurface(18).padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Row(Modifier.fillMaxWidth(.72f).glassSurface(18).padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             BasicTextField(
-                value = query,
-                onValueChange = { query = it },
-                singleLine = true,
-                textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 20.sp),
-                cursorBrush = androidx.compose.ui.graphics.SolidColor(Color.White),
-                modifier = Modifier.fillMaxWidth(),
+                value = query, onValueChange = { query = it }, singleLine = true,
+                textStyle = TextStyle(color = Color.White, fontSize = 20.sp, fontFamily = androidx.compose.material3.MaterialTheme.typography.bodyLarge.fontFamily),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(Color.White), modifier = Modifier.fillMaxWidth(),
                 decorationBox = { inner ->
                     if (query.isEmpty()) Text(stringResource(R.string.search_hint), color = Color(0xFF8792A4), fontSize = 20.sp)
                     inner()
@@ -262,44 +258,36 @@ private fun SearchContent(apps: List<TvApp>, onLaunch: (TvApp) -> Unit, onAccent
         if (query.isNotBlank()) {
             if (filtered.isEmpty()) Text(stringResource(R.string.no_search_results), color = Color.LightGray)
             else AppRail(filtered, onLaunch, onAccent)
-        } else {
-            Text(stringResource(R.string.search_prompt), color = Color(0xFF9FA8B7), fontSize = 17.sp)
-        }
+        } else Text(stringResource(R.string.search_prompt), color = Color(0xFF9FA8B7), fontSize = 17.sp)
     }
 }
 
 @Composable
 private fun AppRail(apps: List<TvApp>, onLaunch: (TvApp) -> Unit, onAccent: (Color) -> Unit) {
-    if (apps.isEmpty()) {
-        Text(stringResource(R.string.no_apps), color = Color.LightGray)
-        return
-    }
+    if (apps.isEmpty()) { Text(stringResource(R.string.no_apps), color = Color.LightGray); return }
     LazyRow(horizontalArrangement = Arrangement.spacedBy(24.dp), contentPadding = PaddingValues(10.dp)) {
-        items(apps, key = { it.packageName + it.title }) { app ->
+        items(apps, key = { it.launch.component!!.flattenToString() }) { app ->
             var focused by remember { mutableStateOf(false) }
-            val rimTransition = rememberInfiniteTransition(label = "cardRim")
-            val rimPhase by rimTransition.animateFloat(0f, 1f, infiniteRepeatable(tween(2600), RepeatMode.Restart), label = "rim")
             val scale by animateFloatAsState(
-                targetValue = if (focused) 1.07f else 1f,
-                animationSpec = spring(stiffness = Spring.StiffnessLow, dampingRatio = 0.8f),
-                label = "tvFocus"
+                targetValue = if (focused) 1.055f else 1f,
+                animationSpec = spring(stiffness = Spring.StiffnessLow, dampingRatio = .82f), label = "appFocus"
             )
             Column(
                 Modifier.width(240.dp).graphicsLayer { scaleX = scale; scaleY = scale }
                     .onFocusChanged { focused = it.isFocused; if (it.isFocused) onAccent(app.accent) }
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(Color(0xFF1C2029))
-                    .graphicsLayer { shadowElevation = if (focused) 28.dp.toPx() else 5.dp.toPx(); shape = RoundedCornerShape(20.dp); clip = false }
-                    .border(BorderStroke(if (focused) 1.6.dp else 1.dp,
-                        if (focused) Color.White.copy(alpha = 0.55f + 0.35f * kotlin.math.abs(0.5f - rimPhase) * 2f) else Color.White.copy(.08f)), RoundedCornerShape(20.dp))
-                    .clickable { onLaunch(app) }.focusable()
-                    .padding(14.dp),
+                    .clip(RoundedCornerShape(22.dp)).background(app.accent.copy(alpha = .12f))
+                    .graphicsLayer { shadowElevation = if (focused) 24.dp.toPx() else 4.dp.toPx(); shape = RoundedCornerShape(22.dp); clip = false }
+                    .border(BorderStroke(if (focused) 1.6.dp else 1.dp, if (focused) Color.White.copy(alpha = .82f) else Color.White.copy(alpha = .10f)), RoundedCornerShape(22.dp))
+                    .clickable { onLaunch(app) }.padding(14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f), contentAlignment = Alignment.Center) {
-                    Image(app.icon, contentDescription = app.title, modifier = Modifier.size(74.dp))
+                Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(Color(0xFF11151D)),
+                    contentAlignment = Alignment.Center) {
+                    val banner = app.banner
+                    if (banner != null) Image(banner, contentDescription = app.title, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    else Image(app.icon, contentDescription = app.title, modifier = Modifier.size(84.dp).glassSurface(18).padding(10.dp), contentScale = ContentScale.Fit)
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(10.dp))
                 Text(app.title, color = Color.White, fontSize = 15.sp, maxLines = 1)
             }
         }
@@ -312,84 +300,93 @@ private fun InputPage(names: List<String>, onOpen: () -> Unit) {
         Text(stringResource(R.string.inputs), color = Color.White, fontSize = 32.sp)
         if (names.isEmpty()) Text(stringResource(R.string.inputs_unavailable), color = Color.LightGray)
         else names.forEach { name ->
-            Text(name, color = Color.White, fontSize = 20.sp,
-                modifier = Modifier.fillMaxWidth(.65f).glassSurface(14).clickable { onOpen() }
-                    .focusable().padding(horizontal = 18.dp, vertical = 14.dp))
+            FocusGlassButton(name, Modifier.fillMaxWidth(.65f), onOpen)
         }
-        androidx.compose.material3.TextButton(onClick = onOpen) {
-            Text(stringResource(R.string.open_tv_inputs), color = Color.White)
+        androidx.compose.material3.TextButton(onClick = onOpen) { Text(stringResource(R.string.open_tv_inputs), color = Color.White) }
+    }
+}
+
+@Composable
+private fun FocusGlassButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    Text(label, color = Color.White, fontSize = 19.sp,
+        modifier = modifier.glassSurface(14).border(if (focused) 1.5.dp else 0.dp, if (focused) Color.White.copy(.72f) else Color.Transparent, RoundedCornerShape(14.dp))
+            .onFocusChanged { focused = it.isFocused }.clickable(onClick = onClick).padding(horizontal = 18.dp, vertical = 14.dp))
+}
+
+@Composable
+private fun SettingsSplit(
+    section: SettingsSection, onSection: (SettingsSection) -> Unit,
+    size: Float, setSize: (Float) -> Unit, x: Float, setX: (Float) -> Unit,
+    y: Float, setY: (Float) -> Unit, tx: Float, setTx: (Float) -> Unit,
+    ty: Float, setTy: (Float) -> Unit, oled: Boolean, setOled: (Boolean) -> Unit,
+    sound: Boolean, setSound: (Boolean) -> Unit, onReset: () -> Unit
+) {
+    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+        Column(Modifier.weight(.28f).fillMaxHeight().glassSurface(26).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SettingsSection.entries.forEach { item ->
+                val label = when (item) {
+                    SettingsSection.DISPLAY -> stringResource(R.string.display)
+                    SettingsSection.APPEARANCE -> stringResource(R.string.appearance)
+                    SettingsSection.SOUND -> stringResource(R.string.sound)
+                    SettingsSection.SYSTEM -> stringResource(R.string.system)
+                }
+                var focused by remember { mutableStateOf(false) }
+                Text(label, color = if (section == item || focused) Color.White else Color(0xFF9FA8B7), fontSize = 18.sp,
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                        .background(if (section == item || focused) Color.White.copy(.12f) else Color.Transparent)
+                        .border(if (focused) 1.dp else 0.dp, if (focused) Color.White.copy(.65f) else Color.Transparent, RoundedCornerShape(12.dp))
+                        .onFocusChanged { focused = it.isFocused }.clickable { onSection(item) }.padding(horizontal = 14.dp, vertical = 14.dp))
+            }
+        }
+        Column(Modifier.weight(.72f).fillMaxHeight().glassSurface(26).verticalScroll(rememberScrollState()).padding(22.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            val heading = when (section) {
+                SettingsSection.DISPLAY -> stringResource(R.string.display)
+                SettingsSection.APPEARANCE -> stringResource(R.string.appearance)
+                SettingsSection.SOUND -> stringResource(R.string.sound)
+                SettingsSection.SYSTEM -> stringResource(R.string.system)
+            }
+            Text(heading, color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
+            when (section) {
+                SettingsSection.DISPLAY -> {
+                    Box(Modifier.fillMaxWidth().height(176.dp).aspectRatio(16f / 9f).background(Color(0xFF080A0F), RoundedCornerShape(16.dp)),
+                        contentAlignment = Alignment.Center) {
+                        Box(Modifier.fillMaxWidth(.58f).aspectRatio(16f / 9f).graphicsLayer { rotationX = tx; rotationY = ty }
+                            .background(Color(0xFF303744), RoundedCornerShape(10.dp)).border(1.dp, Color.White.copy(.28f), RoundedCornerShape(10.dp)),
+                            contentAlignment = Alignment.Center) { Text(String.format(Locale.US, "%.1f″", size), color = Color.White, fontSize = 24.sp) }
+                    }
+                    Text(stringResource(R.string.screen_size) + " · " + String.format(Locale.US, "%.1f″", size), color = Color.White)
+                    Slider(value = size, onValueChange = setSize, valueRange = 27f..100f)
+                    Text(stringResource(R.string.horizontal), color = Color.White)
+                    Slider(value = x, onValueChange = setX, valueRange = -240f..240f)
+                    Text(stringResource(R.string.vertical), color = Color.White)
+                    Slider(value = y, onValueChange = setY, valueRange = -140f..140f)
+                    Text(stringResource(R.string.tilt), color = Color.White)
+                    Slider(value = tx, onValueChange = setTx, valueRange = -25f..25f)
+                    Slider(value = ty, onValueChange = setTy, valueRange = -25f..25f)
+                }
+                SettingsSection.APPEARANCE -> {
+                    SettingToggle(stringResource(R.string.oled_mode), oled, setOled)
+                    Text(stringResource(R.string.appearance_description), color = Color(0xFFADB6C5), fontSize = 14.sp)
+                }
+                SettingsSection.SOUND -> {
+                    SettingToggle(stringResource(R.string.click_sound), sound, setSound)
+                    Text(stringResource(R.string.sound_description), color = Color(0xFFADB6C5), fontSize = 14.sp)
+                }
+                SettingsSection.SYSTEM -> SystemInfoPanel()
+            }
+            androidx.compose.material3.TextButton(onClick = onReset) { Text(stringResource(R.string.reset_settings), color = Color.White) }
         }
     }
 }
 
 @Composable
-private fun SettingsSplit(
-    size: Float, setSize: (Float) -> Unit,
-    x: Float, setX: (Float) -> Unit,
-    y: Float, setY: (Float) -> Unit,
-    tx: Float, setTx: (Float) -> Unit,
-    ty: Float, setTy: (Float) -> Unit,
-    oled: Boolean, setOled: (Boolean) -> Unit,
-    sound: Boolean, setSound: (Boolean) -> Unit
-) {
-    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(22.dp)) {
-        Column(Modifier.weight(.32f).fillMaxHeight().glassSurface(28).padding(24.dp)) {
-            listOf(
-                stringResource(R.string.display),
-                stringResource(R.string.appearance),
-                stringResource(R.string.sound),
-                stringResource(R.string.system)
-            ).forEachIndexed { index, label ->
-                Text(label, color = if (index == 0) Color.White else Color(0xFF9FA8B7),
-                    fontSize = 19.sp, modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp))
-            }
-        }
-        Column(Modifier.weight(.68f).fillMaxHeight().glassSurface(28).padding(24.dp)) {
-            Text(stringResource(R.string.display), color = Color.White, fontSize = 26.sp)
-            Spacer(Modifier.height(12.dp))
-            Box(
-                Modifier.fillMaxWidth().weight(1f).background(Color(0xFF080A0F), RoundedCornerShape(20.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Box(
-                    Modifier.fillMaxWidth(.58f).aspectRatio(16f / 9f)
-                        .graphicsLayer { rotationX = tx; rotationY = ty }
-                        .background(Color(0xFF303744), RoundedCornerShape(12.dp))
-                        .border(1.dp, Color.White.copy(.28f), RoundedCornerShape(12.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(String.format(Locale.US, "%.1f″", size), color = Color.White, fontSize = 26.sp)
-                }
-            }
-            Spacer(Modifier.height(12.dp))
-            Text(stringResource(R.string.screen_size) + "  ·  " + String.format(Locale.US, "%.1f″", size), color = Color.White)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(27f, 32f, 40f, 43f, 55f).forEach { preset ->
-                    Text(String.format(Locale.US, "%.1f″", preset), color = if (size == preset) Color.White else Color.LightGray,
-                        modifier = Modifier.clip(RoundedCornerShape(12.dp))
-                            .background(if (size == preset) Color(0xFF465064) else Color(0xFF222833))
-                            .clickable { setSize(preset) }.focusable().padding(horizontal = 12.dp, vertical = 8.dp))
-                }
-            }
-            Text(stringResource(R.string.horizontal), color = Color.White)
-            Slider(value = x, onValueChange = setX, valueRange = -240f..240f)
-            Text(stringResource(R.string.vertical), color = Color.White)
-            Slider(value = y, onValueChange = setY, valueRange = -140f..140f)
-            Text(stringResource(R.string.tilt), color = Color.White)
-            Row {
-                Slider(value = tx, onValueChange = setTx, valueRange = -25f..25f, modifier = Modifier.weight(1f))
-                Slider(value = ty, onValueChange = setTy, valueRange = -25f..25f, modifier = Modifier.weight(1f))
-            }
-            androidx.compose.material3.TextButton(onClick = { setOled(!oled) }) {
-                Text(if (oled) stringResource(R.string.oled_on) else stringResource(R.string.oled_off), color = Color.White)
-            }
-            androidx.compose.material3.TextButton(onClick = { setSound(!sound) }) {
-                Text(if (sound) stringResource(R.string.sound_on) else stringResource(R.string.sound_off), color = Color.White)
-            }
-            Spacer(Modifier.height(10.dp))
-            SystemInfoPanel()
-
-        }
+private fun SettingToggle(label: String, checked: Boolean, onToggle: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().glassSurface(14).clickable { onToggle(!checked) }.padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, color = Color.White, fontSize = 17.sp)
+        Text(if (checked) stringResource(R.string.state_on) else stringResource(R.string.state_off), color = Color(0xFFC5D2E5))
     }
 }
 
@@ -398,7 +395,7 @@ private fun SystemInfoPanel() {
     val context = LocalContext.current
     val network = remember {
         runCatching {
-            val wm = context.applicationContext.getSystemService(android.content.Context.WIFI_SERVICE) as WifiManager
+            val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
             val info = wm.connectionInfo
             val ssid = info.ssid?.replace("\"", "")?.takeUnless { it == "<unknown ssid>" }.orEmpty()
             val ip = android.text.format.Formatter.formatIpAddress(info.ipAddress)
@@ -407,19 +404,19 @@ private fun SystemInfoPanel() {
     }
     val bluetooth = remember {
         runCatching {
-            val manager = context.getSystemService(android.content.Context.BLUETOOTH_SERVICE) as BluetoothManager
-            if (manager.adapter?.isEnabled == true) "On" else "Off"
-        }.getOrDefault("Unavailable")
+            val manager = context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
+            if (manager.adapter?.isEnabled == true) context.getString(R.string.state_on) else context.getString(R.string.state_off)
+        }.getOrDefault(context.getString(R.string.unavailable))
     }
     val storage = remember {
         runCatching {
             val stat = StatFs(context.filesDir.absolutePath)
             val free = stat.availableBytes / (1024L * 1024L * 1024L)
             val total = stat.totalBytes / (1024L * 1024L * 1024L)
-            "$free GB free / $total GB"
-        }.getOrDefault("Unavailable")
+            context.getString(R.string.storage_value, free, total)
+        }.getOrDefault(context.getString(R.string.unavailable))
     }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(R.string.system_status), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             InfoTile(stringResource(R.string.network), network, Modifier.weight(1f))
@@ -445,8 +442,7 @@ private fun InfoTile(title: String, value: String, modifier: Modifier = Modifier
 @Composable
 private fun ShortcutTile(label: String, action: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    Text(label, color = Color.White, fontSize = 13.sp,
-        modifier = modifier.glassSurface(12).clickable {
-            runCatching { context.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-        }.focusable().padding(horizontal = 8.dp, vertical = 12.dp))
+    FocusGlassButton(label, modifier, onClick = {
+        runCatching { context.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    })
 }
