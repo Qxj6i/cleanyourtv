@@ -6,6 +6,8 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.media.AudioManager
 import android.media.tv.TvInputManager
+import android.media.tv.TvInputInfo
+import android.media.tv.TvContract
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.ComponentName
@@ -33,11 +35,13 @@ import kotlinx.coroutines.withContext
 data class TvApp(
     val title: String,
     val packageName: String,
-    val icon: androidx.compose.ui.graphics.ImageBitmap,
+    val icon: androidx.compose.ui.graphics.ImageBitmap?,
     val accent: Color,
     val launch: Intent,
     val banner: androidx.compose.ui.graphics.ImageBitmap? = null
 )
+
+data class LauncherUiAction(val action: String, val value: String = "", val key: Int = -1, val extras: Map<String, Float> = emptyMap(), val eventId: Int)
 
 class MainActivity : ComponentActivity() {
     private lateinit var audioManager: AudioManager
@@ -50,6 +54,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var remoteServer: OneRemoteServer
     private var remoteRunning by mutableStateOf(false)
     private var remotePin = "482619"
+    private var uiActionCounter = 0
+    private var uiAction by mutableStateOf<LauncherUiAction?>(null)
 
     private val packageReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -66,16 +72,18 @@ class MainActivity : ComponentActivity() {
         syncVolume()
         PrayerAlarmReceiver.scheduleNext(this)
         val inputs = runCatching {
-            (getSystemService(TV_INPUT_SERVICE) as TvInputManager).tvInputList
-                .map { it.loadLabel(this).toString().ifBlank { it.id } }.distinct().sorted()
+            (getSystemService(TV_INPUT_SERVICE) as TvInputManager).tvInputList.toList()
         }.getOrDefault(emptyList())
         setContent {
             HaierOneTheme {
                 HaierOneApp(
                     apps = apps,
-                    inputNames = inputs,
+                    inputInfos = inputs,
                     onLaunch = { app -> runCatching { startActivity(app.launch) } },
                     onOpenTvInputs = { runCatching { startActivity(Intent("android.settings.TV_INPUT_SETTINGS")) } },
+                    onSelectInput = { info -> runCatching { startActivity(Intent(Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(info.id))) } },
+                    uiAction = uiAction,
+                    onUiActionConsumed = { uiAction = null },
                     volumeLevel = volumeLevel,
                     volumeMax = volumeMax,
                     volumeVisible = volumeVisible,
@@ -111,6 +119,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         if (::remoteServer.isInitialized) remoteServer.stop()
+        com.gathin.tvhome.ui.TactileAudio.release()
         if (packageReceiverRegistered) runCatching { unregisterReceiver(packageReceiver) }
         super.onDestroy()
     }
@@ -154,41 +163,53 @@ class MainActivity : ComponentActivity() {
     }
 
 
+    private fun postUiAction(action: String, value: String = "", key: Int = -1, extras: Map<String, Float> = emptyMap()) {
+        uiActionCounter++
+        uiAction = LauncherUiAction(action, value, key, extras, uiActionCounter)
+    }
+
     private fun handleHardwareAction(key: Int) {
         when (key) {
-            KeyEvent.KEYCODE_SETTINGS -> sendBroadcast(Intent("com.gathin.tvhome.OPEN_SETTINGS"))
-            KeyEvent.KEYCODE_MENU -> sendBroadcast(Intent("com.gathin.tvhome.OPEN_CONTROL_CENTER"))
-            KeyEvent.KEYCODE_BOOKMARK -> sendBroadcast(Intent("com.gathin.tvhome.TOGGLE_DISPLAY_SIZE"))
+            KeyEvent.KEYCODE_SETTINGS -> postUiAction("settings")
+            KeyEvent.KEYCODE_MENU -> postUiAction("control_center")
+            KeyEvent.KEYCODE_BOOKMARK -> postUiAction("display")
             KeyEvent.KEYCODE_PROG_RED, KeyEvent.KEYCODE_PROG_GREEN, KeyEvent.KEYCODE_PROG_YELLOW,
-            KeyEvent.KEYCODE_PROG_BLUE, KeyEvent.KEYCODE_INFO -> sendBroadcast(Intent("com.gathin.tvhome.CUSTOM_REMOTE").putExtra("key", key))
+            KeyEvent.KEYCODE_PROG_BLUE, KeyEvent.KEYCODE_INFO -> postUiAction("custom_key", key = key)
         }
     }
 
     private fun handleRemoteCommand(action: String, payload: String): String {
-        val value = Regex("\"value\"\\s*:\\s*\"?([A-Za-z0-9_ -]+)\"?").find(payload)?.groupValues?.get(1).orEmpty()
+        val json = runCatching { org.json.JSONObject(payload) }.getOrElse { return """{"error":"invalid_json"}""" }
+        val value = json.optString("value")
         when (action) {
-            "nav" -> {
-                val key = when (value.lowercase()) {
-                    "up" -> KeyEvent.KEYCODE_DPAD_UP; "down" -> KeyEvent.KEYCODE_DPAD_DOWN
-                    "left" -> KeyEvent.KEYCODE_DPAD_LEFT; "right" -> KeyEvent.KEYCODE_DPAD_RIGHT
-                    "ok" -> KeyEvent.KEYCODE_DPAD_CENTER; "back" -> KeyEvent.KEYCODE_BACK
-                    "home" -> KeyEvent.KEYCODE_HOME; else -> -1
-                }
-                if (key >= 0) runOnUiThread { dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN,key)); dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP,key)) }
+            "nav" -> when (value.lowercase()) {
+                "up" -> runOnUiThread { dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_UP)); dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_UP)) }
+                "down" -> runOnUiThread { dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN)); dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_DOWN)) }
+                "left" -> runOnUiThread { dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT)); dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_LEFT)) }
+                "right" -> runOnUiThread { dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT)); dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_RIGHT)) }
+                "ok" -> runOnUiThread { dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER)); dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_CENTER)) }
+                "back" -> runOnUiThread { postUiAction("back") }
+                "home" -> runOnUiThread { postUiAction("home") }
+                else -> return """{"error":"unknown_navigation"}"""
             }
             "volume" -> runOnUiThread {
-                val direction = if (value.equals("up",true)) AudioManager.ADJUST_RAISE else AudioManager.ADJUST_LOWER
-                audioManager.adjustStreamVolume(AudioManager.STREAM_MUSIC,direction,0); syncVolume(); volumeVisible=true; volumeEventId++
+                val direction = if (value.equals("up", true)) AudioManager.ADJUST_RAISE else AudioManager.ADJUST_LOWER
+                audioManager.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, 0)
+                syncVolume(); volumeVisible = true; volumeEventId++
             }
-            "display" -> {
-                fun number(name: String): Float = Regex("\\\""+name+"\\\"\\s*:\\s*(-?[0-9]+(?:\\.[0-9]+)?)").find(payload)?.groupValues?.get(1)?.toFloatOrNull() ?: 0f
-                sendBroadcast(Intent("com.gathin.tvhome.REMOTE_DISPLAY").putExtra("value",value)
-                    .putExtra("tilt_x", number("tiltX")).putExtra("tilt_y", number("tiltY"))
-                    .putExtra("offset_x", number("x")).putExtra("offset_y", number("y")))
+            "display" -> runOnUiThread {
+                val extras = mapOf(
+                    "tilt_x" to json.optDouble("tiltX", 0.0).toFloat(),
+                    "tilt_y" to json.optDouble("tiltY", 0.0).toFloat(),
+                    "offset_x" to json.optDouble("x", 0.0).toFloat(),
+                    "offset_y" to json.optDouble("y", 0.0).toFloat()
+                )
+                postUiAction("display", value, extras = extras)
             }
-            "inputs" -> runOnUiThread { runCatching { startActivity(Intent("android.settings.TV_INPUT_SETTINGS")) } }
+            "inputs" -> runOnUiThread { postUiAction("inputs") }
+            else -> return """{"error":"unknown_action"}"""
         }
-        return "{\"ok\":true}"
+        return """{"ok":true}"""
     }
 
     private fun loadTvApps(): List<TvApp> {
@@ -204,29 +225,27 @@ class MainActivity : ComponentActivity() {
                 val activity = resolved.activityInfo ?: return@itemLoop
                 val key = "${activity.packageName}/${activity.name}"
                 if (key in found) return@itemLoop
-                val iconDrawable = runCatching {
-                    val resources = pm.getResourcesForApplication(activity.applicationInfo)
-                    val id = if (activity.icon != 0) activity.icon else activity.applicationInfo.icon
-                    if (id != 0) resources.getDrawableForDensity(id, 640, null) else resolved.loadIcon(pm)
-                }.getOrElse { resolved.loadIcon(pm) }
-                val iconBitmap = (iconDrawable ?: resolved.loadIcon(pm)).toBitmap(256, 256)
                 val bannerBitmap = runCatching {
-                    val bannerId = activity.banner.takeIf { it != 0 }
-                        ?: activity.applicationInfo.banner
-                    if (bannerId != 0) {
-                        pm.getDrawable(activity.packageName, bannerId, activity.applicationInfo)
-                            ?.toBitmap(640, 360)?.asImageBitmap()
-                    } else null
+                    val bannerId = activity.banner.takeIf { it != 0 } ?: activity.applicationInfo.banner
+                    if (bannerId == 0) null else pm.getDrawable(activity.packageName, bannerId, activity.applicationInfo)?.toBitmap(400, 225)
                 }.getOrNull()
+                val iconBitmap = if (bannerBitmap == null) runCatching {
+                    val iconId = activity.icon.takeIf { it != 0 } ?: activity.applicationInfo.icon
+                    if (iconId != 0) pm.getDrawable(activity.packageName, iconId, activity.applicationInfo)?.toBitmap(128, 128)
+                    else resolved.loadIcon(pm).toBitmap(128, 128)
+                }.getOrNull() else null
+                val launchIntent = pm.getLeanbackLaunchIntentForPackage(activity.packageName)
+                    ?: pm.getLaunchIntentForPackage(activity.packageName)
+                    ?: Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                        .setClassName(activity.packageName, activity.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                val accentSource = bannerBitmap ?: iconBitmap
                 found[key] = TvApp(
                     resolved.loadLabel(pm).toString(),
                     activity.packageName,
-                    iconBitmap.asImageBitmap(),
-                    sampledAccent(iconBitmap),
-                    Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-                        .setClassName(activity.packageName, activity.name)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                    bannerBitmap
+                    iconBitmap?.asImageBitmap(),
+                    accentSource?.let { sampledAccent(it) } ?: Color(0xFF78869B),
+                    launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    bannerBitmap?.asImageBitmap()
                 )
             }
         }
