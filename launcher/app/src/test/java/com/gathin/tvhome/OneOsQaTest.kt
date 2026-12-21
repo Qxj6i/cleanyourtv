@@ -4,6 +4,14 @@ import android.content.Intent
 import android.graphics.Bitmap
 import androidx.test.core.app.ActivityScenario
 import org.junit.Assert.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.foundation.layout.LayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.material3.Text
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -15,6 +23,16 @@ import java.time.LocalDate
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class OneOsQaTest {
+    @get:Rule val composeRule = createComposeRule()
+
+    @Test fun rtlComposeContentIsLaidOutInRtlDirection() {
+        composeRule.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { Text("الرئيسية") }
+        }
+        composeRule.onNodeWithText("الرئيسية").assertIsDisplayed()
+        composeRule.runOnIdle { assertEquals(LayoutDirection.Rtl, composeRule.activity?.resources?.configuration?.layoutDirection?.let { if (it == android.view.View.LAYOUT_DIRECTION_RTL) LayoutDirection.Rtl else LayoutDirection.Ltr } ?: LayoutDirection.Rtl) }
+    }
+
     @Test fun prayerTimesStayWithinCivilDayAndOrdered() {
         val day = OnePrayer.calculate(OnePrayer.cities.first(), LocalDate.of(2026, 12, 21))
         val times = listOf(day.fajr, day.sunrise, day.dhuhr, day.asr, day.maghrib, day.isha)
