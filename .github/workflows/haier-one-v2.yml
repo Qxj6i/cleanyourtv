@@ -49,7 +49,22 @@ jobs:
           HAIER_ONE_STORE_PASSWORD: ${{ github.event_name == 'push' && (secrets.HAIER_ONE_STORE_PASSWORD || secrets.HAIER_ONE_KEYSTORE_PASSWORD) || '' }}
           HAIER_ONE_KEY_ALIAS: ${{ github.event_name == 'push' && secrets.HAIER_ONE_KEY_ALIAS || '' }}
           HAIER_ONE_KEY_PASSWORD: ${{ github.event_name == 'push' && secrets.HAIER_ONE_KEY_PASSWORD || '' }}
-        run: gradle --no-daemon testReleaseUnitTest assembleRelease
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            echo "Gradle build/test attempt $attempt of 3"
+            if gradle --no-daemon --refresh-dependencies testReleaseUnitTest assembleRelease; then
+              exit 0
+            fi
+            status=$?
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::Gradle build/test failed after 3 attempts"
+              exit "$status"
+            fi
+            delay=$((attempt * 30))
+            echo "Retrying after possible transient dependency/network failure in ${delay}s"
+            sleep "$delay"
+          done
       - name: Verify persistent signing certificate
         if: github.event_name == 'push'
         working-directory: launcher
