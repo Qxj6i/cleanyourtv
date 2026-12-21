@@ -20,6 +20,7 @@ class MainActivity : ComponentActivity() {
     private var volumeLevel by androidx.compose.runtime.mutableIntStateOf(0)
     private var volumeMax by androidx.compose.runtime.mutableIntStateOf(1)
     private var volumeVisible by androidx.compose.runtime.mutableStateOf(false)
+    private var volumeEventId by androidx.compose.runtime.mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,7 +41,8 @@ class MainActivity : ComponentActivity() {
                     onOpenTvInputs = { runCatching { startActivity(Intent("android.settings.TV_INPUT_SETTINGS")) } },
                     volumeLevel = volumeLevel,
                     volumeMax = volumeMax,
-                    volumeVisible = volumeVisible
+                    volumeVisible = volumeVisible,
+                    volumeEventId = volumeEventId
                 )
             }
         }
@@ -61,6 +63,7 @@ class MainActivity : ComponentActivity() {
             volumeLevel = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
             volumeMax = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
             volumeVisible = true
+            volumeEventId++
         }
         return true
     }
