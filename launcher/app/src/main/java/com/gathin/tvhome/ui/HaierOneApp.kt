@@ -95,9 +95,18 @@ fun HaierOneApp(
     var selectedAccent by remember { mutableStateOf(Color(0xFF7898C8)) }
     var prayerEnabled by remember { mutableStateOf(prefs.getBoolean("prayer_enabled", true)) }
     var prayerCity by remember { mutableStateOf(prefs.getString("prayer_city", "أحد المسارحة") ?: "أحد المسارحة") }
+    var prayerLatitude by remember { mutableStateOf(prefs.getString("prayer_latitude", "") ?: "") }
+    var prayerLongitude by remember { mutableStateOf(prefs.getString("prayer_longitude", "") ?: "") }
+    var prayerMethod by remember { mutableStateOf(prefs.getBoolean("prayer_ummalqura", true)) }
+    val prayerLocation = remember(prayerCity, prayerLatitude, prayerLongitude) {
+        val city = OnePrayer.cities.firstOrNull { it.name == prayerCity } ?: OnePrayer.cities.first()
+        val lat = prayerLatitude.toDoubleOrNull()
+        val lon = prayerLongitude.toDoubleOrNull()
+        if (lat != null && lon != null && lat in -90.0..90.0 && lon in -180.0..180.0)
+            PrayerLocation("موقع مخصص", lat, lon, city.zone) else city
+    }
     var prayerTick by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    val prayerLocation = OnePrayer.cities.firstOrNull { it.name == prayerCity } ?: OnePrayer.cities.first()
-    val prayerDay = remember(prayerCity, prayerTick) { OnePrayer.calculate(prayerLocation) }
+    val prayerDay = remember(prayerLocation, prayerTick, prayerMethod) { OnePrayer.calculate(prayerLocation, ummAlQura = prayerMethod) }
 
     BackHandler(enabled = page != Page.HOME) { page = Page.HOME }
     DisposableEffect(Unit) {
@@ -114,7 +123,7 @@ fun HaierOneApp(
         if (android.os.Build.VERSION.SDK_INT >= 33) context.registerReceiver(receiver, f, Context.RECEIVER_NOT_EXPORTED) else @Suppress("DEPRECATION") context.registerReceiver(receiver, f)
         onDispose { runCatching { context.unregisterReceiver(receiver) } }
     }
-    LaunchedEffect(Unit) { while(true) { prayerTick=System.currentTimeMillis(); delay(60_000) } }\n    LaunchedEffect(prayerEnabled, prayerCity) { prefs.edit().putBoolean("prayer_enabled", prayerEnabled).putString("prayer_city", prayerCity).apply(); PrayerAlarmReceiver.scheduleNext(context) }
+    LaunchedEffect(Unit) { while(true) { prayerTick=System.currentTimeMillis(); delay(60_000) } }\n    LaunchedEffect(prayerEnabled, prayerCity) { prefs.edit().putBoolean("prayer_enabled", prayerEnabled).putString("prayer_city", prayerCity).putString("prayer_latitude", prayerLatitude).putString("prayer_longitude", prayerLongitude).putBoolean("prayer_ummalqura", prayerMethod).apply(); PrayerAlarmReceiver.scheduleNext(context) }
     LaunchedEffect(selectedSize, offsetX, offsetY, tiltX, tiltY, oled, soundEnabled) {
         prefs.edit()
             .putFloat("screen_size", selectedSize)
@@ -184,7 +193,7 @@ fun HaierOneApp(
                         x = offsetX, setX = { offsetX = it }, y = offsetY, setY = { offsetY = it },
                         tx = tiltX, setTx = { tiltX = it }, ty = tiltY, setTy = { tiltY = it },
                         oled = oled, setOled = { oled = it }, sound = soundEnabled, setSound = { soundEnabled = it },
-                        prayerEnabled = prayerEnabled, setPrayerEnabled = { prayerEnabled = it }, prayerCity = prayerCity, setPrayerCity = { prayerCity = it },
+                        prayerEnabled = prayerEnabled, setPrayerEnabled = { prayerEnabled = it }, prayerCity = prayerCity, setPrayerCity = { prayerCity = it }, prayerLatitude = prayerLatitude, setPrayerLatitude = { prayerLatitude = it }, prayerLongitude = prayerLongitude, setPrayerLongitude = { prayerLongitude = it }, prayerMethod = prayerMethod, setPrayerMethod = { prayerMethod = it },
                         remoteEnabled = remoteServerRunning, remoteIp = remoteIp, remotePin = remotePin, onRemoteToggle = onRemoteToggle,
                         onReset = {
                             selectedSize = 55f; offsetX = 0f; offsetY = 0f
@@ -357,7 +366,7 @@ private fun SettingsSplit(
     y: Float, setY: (Float) -> Unit, tx: Float, setTx: (Float) -> Unit,
     ty: Float, setTy: (Float) -> Unit, oled: Boolean, setOled: (Boolean) -> Unit,
     sound: Boolean, setSound: (Boolean) -> Unit,
-    prayerEnabled: Boolean, setPrayerEnabled: (Boolean) -> Unit, prayerCity: String, setPrayerCity: (String) -> Unit,
+    prayerEnabled: Boolean, setPrayerEnabled: (Boolean) -> Unit, prayerCity: String, setPrayerCity: (String) -> Unit, prayerLatitude: String, setPrayerLatitude: (String) -> Unit, prayerLongitude: String, setPrayerLongitude: (String) -> Unit, prayerMethod: Boolean, setPrayerMethod: (Boolean) -> Unit,
     remoteEnabled: Boolean, remoteIp: String, remotePin: String, onRemoteToggle: (Boolean) -> Unit, onReset: () -> Unit
 ) {
     val context = LocalContext.current
@@ -423,7 +432,13 @@ private fun SettingsSplit(
                     SettingToggle("إظهار بطاقة الصلاة", prayerEnabled, setPrayerEnabled)
                     Text("المدينة", color = Color.White)
                     OnePrayer.cities.forEach { city -> FocusGlassButton(city.name, Modifier.fillMaxWidth(), { setPrayerCity(city.name) }) }
-                    Text("الحساب الفلكي المحلي: أم القرى أو رابطة العالم الإسلامي.", color = Color(0xFFADB6C5), fontSize = 13.sp)
+                    SettingToggle("طريقة الحساب: أم القرى", prayerMethod, setPrayerMethod)
+                    Text("إيقاف الخيار يختار رابطة العالم الإسلامي (MWL).", color = Color(0xFFADB6C5), fontSize = 13.sp)
+                    Text("خط العرض (اختياري)", color = Color.White)
+                    BasicTextField(prayerLatitude, setPrayerLatitude, modifier = Modifier.fillMaxWidth().glassSurface(12).padding(12.dp), textStyle = TextStyle(color = Color.White, fontSize = 17.sp))
+                    Text("خط الطول (اختياري)", color = Color.White)
+                    BasicTextField(prayerLongitude, setPrayerLongitude, modifier = Modifier.fillMaxWidth().glassSurface(12).padding(12.dp), textStyle = TextStyle(color = Color.White, fontSize = 17.sp))
+                    Text("اترك الإحداثيات فارغة لاستخدام إحداثيات المدينة المحددة.", color = Color(0xFFADB6C5), fontSize = 12.sp)
                     FocusGlassButton("صلاحية الإشعار العائم", Modifier.fillMaxWidth()) { runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION)) } }
                 }
                 SettingsSection.REMOTE -> {
