@@ -62,7 +62,7 @@ class MainActivity : ComponentActivity() {
         remotePin = getSharedPreferences("oneos_preferences", MODE_PRIVATE).getString("remote_pin", null) ?: (100000..999999).random().toString()
         getSharedPreferences("oneos_preferences", MODE_PRIVATE).edit().putString("remote_pin", remotePin).apply()
         remoteServer = OneRemoteServer({ remotePin }) { action, payload -> handleRemoteCommand(action, payload) }
-        syncVolume()
+        syncVolume()\n        PrayerAlarmReceiver.scheduleNext(this)
         val inputs = runCatching {
             (getSystemService(TV_INPUT_SERVICE) as TvInputManager).tvInputList
                 .map { it.loadLabel(this).toString().ifBlank { it.id } }.distinct().sorted()
@@ -97,7 +97,7 @@ class MainActivity : ComponentActivity() {
         packageReceiverRegistered = true
     }
 
-    override fun onDestroy() {\n        if (::remoteServer.isInitialized) remoteServer.stop()
+    override fun onResume() {\n        super.onResume()\n        PrayerAlarmReceiver.scheduleNext(this)\n    }\n\n    override fun onDestroy() {\n        if (::remoteServer.isInitialized) remoteServer.stop()
         if (packageReceiverRegistered) runCatching { unregisterReceiver(packageReceiver) }
         super.onDestroy()
     }
