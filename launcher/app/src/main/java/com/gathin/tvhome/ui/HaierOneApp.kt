@@ -104,9 +104,9 @@ fun HaierOneApp(
     }
 
     BoxWithConstraints(Modifier.fillMaxSize().background(if (oled) Color.Black else Color(0xFF090B10))) {
-        val density = androidx.compose.ui.platform.LocalDensity.current
-        val screenWidthPx = with(density) { maxWidth.toPx() }
-        val screenHeightPx = with(density) { maxHeight.toPx() }
+        val densityScale = androidx.compose.ui.platform.LocalDensity.current
+        val screenWidthPx = with(densityScale) { maxWidth.toPx() }
+        val screenHeightPx = with(densityScale) { maxHeight.toPx() }
         val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
         Box(
             Modifier.fillMaxSize().graphicsLayer {
@@ -117,7 +117,7 @@ fun HaierOneApp(
                 translationY = offsetY
                 rotationX = tiltX
                 rotationY = if (rtl) -tiltY else tiltY
-                cameraDistance = 18 * density.density
+                cameraDistance = 18 * densityScale.density
             }
         ) {
             Box(Modifier.fillMaxSize().background(
