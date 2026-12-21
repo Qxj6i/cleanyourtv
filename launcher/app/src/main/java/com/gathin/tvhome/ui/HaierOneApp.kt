@@ -38,7 +38,12 @@ import java.util.Locale
 private enum class Page { HOME, LIBRARY, SEARCH, INPUTS, SETTINGS }
 
 @Composable
-fun HaierOneApp(apps: List<TvApp>, onLaunch: (TvApp) -> Unit) {
+fun HaierOneApp(
+    apps: List<TvApp>,
+    inputNames: List<String>,
+    onLaunch: (TvApp) -> Unit,
+    onOpenTvInputs: () -> Unit
+) {
     var page by remember { mutableStateOf(Page.HOME) }
     var selectedSize by remember { mutableFloatStateOf(55f) }
     var offsetX by remember { mutableFloatStateOf(0f) }
@@ -46,6 +51,7 @@ fun HaierOneApp(apps: List<TvApp>, onLaunch: (TvApp) -> Unit) {
     var tiltX by remember { mutableFloatStateOf(0f) }
     var tiltY by remember { mutableFloatStateOf(0f) }
     var oled by remember { mutableStateOf(false) }
+    var soundEnabled by remember { mutableStateOf(true) }
     var clock by remember { mutableStateOf("") }
     LaunchedEffect(Unit) {
         while (true) {
@@ -69,25 +75,32 @@ fun HaierOneApp(apps: List<TvApp>, onLaunch: (TvApp) -> Unit) {
                 cameraDistance = 18 * density
             }
         ) {
+            Box(Modifier.fillMaxSize().background(
+                androidx.compose.ui.graphics.Brush.radialGradient(
+                    colors = listOf(Color(0x267A9DFF), Color.Transparent),
+                    radius = 820f
+                )
+            ))
             Column(Modifier.fillMaxSize().padding(horizontal = 68.dp, vertical = 38.dp)) {
                 TopCapsule(
                     clock = clock,
                     page = page,
-                    onPage = { page = it }
+                    onPage = { page = it; TactileAudio.click(soundEnabled) }
                 )
                 Spacer(Modifier.height(54.dp))
                 when (page) {
                     Page.HOME -> HomeContent(apps, onLaunch)
                     Page.LIBRARY -> LibraryContent(apps, onLaunch)
                     Page.SEARCH -> SimplePage(stringResource(R.string.search))
-                    Page.INPUTS -> SimplePage(stringResource(R.string.inputs))
+                    Page.INPUTS -> InputPage(inputNames, onOpenTvInputs)
                     Page.SETTINGS -> SettingsSplit(
                         selectedSize, { selectedSize = it },
                         offsetX, { offsetX = it },
                         offsetY, { offsetY = it },
                         tiltX, { tiltX = it },
                         tiltY, { tiltY = it },
-                        oled, { oled = it }
+                        oled, { oled = it },
+                        soundEnabled, { soundEnabled = it }
                     )
                 }
             }
@@ -175,6 +188,18 @@ private fun AppRail(apps: List<TvApp>, onLaunch: (TvApp) -> Unit) {
 }
 
 @Composable
+private fun InputPage(names: List<String>, onOpen: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        Text(stringResource(R.string.inputs), color = Color.White, fontSize = 32.sp)
+        if (names.isEmpty()) Text(stringResource(R.string.inputs_unavailable), color = Color.LightGray)
+        else names.forEach { Text(it, color = Color.White, fontSize = 20.sp) }
+        androidx.compose.material3.TextButton(onClick = onOpen) {
+            Text(stringResource(R.string.open_tv_inputs), color = Color.White)
+        }
+    }
+}
+
+@Composable
 private fun SimplePage(title: String) {
     Text(title, color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Medium)
 }
@@ -186,7 +211,8 @@ private fun SettingsSplit(
     y: Float, setY: (Float) -> Unit,
     tx: Float, setTx: (Float) -> Unit,
     ty: Float, setTy: (Float) -> Unit,
-    oled: Boolean, setOled: (Boolean) -> Unit
+    oled: Boolean, setOled: (Boolean) -> Unit,
+    sound: Boolean, setSound: (Boolean) -> Unit
 ) {
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(22.dp)) {
         Column(Modifier.weight(.32f).fillMaxHeight().glassSurface(28).padding(24.dp)) {
@@ -237,7 +263,10 @@ private fun SettingsSplit(
                 Slider(value = ty, onValueChange = setTy, valueRange = -25f..25f, modifier = Modifier.weight(1f))
             }
             androidx.compose.material3.TextButton(onClick = { setOled(!oled) }) {
-                Text(if (oled) "OLED · ON" else "OLED · OFF", color = Color.White)
+                Text(if (oled) stringResource(R.string.oled_on) else stringResource(R.string.oled_off), color = Color.White)
+            }
+            androidx.compose.material3.TextButton(onClick = { setSound(!sound) }) {
+                Text(if (sound) stringResource(R.string.sound_on) else stringResource(R.string.sound_off), color = Color.White)
             }
         }
     }
