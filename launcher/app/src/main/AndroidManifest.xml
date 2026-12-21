@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <queries>
@@ -20,7 +23,13 @@
         android:banner="@drawable/oneos_tv_banner"
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:supportsRtl="true">
-        <receiver android:name=".PrayerAlarmReceiver" android:enabled="true" android:exported="false">\n            <intent-filter><action android:name="com.gathin.tvhome.PRAYER_ALARM" /></intent-filter>\n        </receiver>\n        <receiver android:name=".PrayerAlarmReceiver" android:enabled="true" android:exported="true">\n            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>\n        </receiver>\n        <activity
+        <receiver android:name=".PrayerAlarmReceiver" android:enabled="true" android:exported="false">
+            <intent-filter><action android:name="com.gathin.tvhome.PRAYER_ALARM" /></intent-filter>
+        </receiver>
+        <receiver android:name=".PrayerAlarmReceiver" android:enabled="true" android:exported="true">
+            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
+        </receiver>
+        <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|keyboard|keyboardHidden|uiMode"
             android:exported="true"
