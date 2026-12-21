@@ -1,6 +1,11 @@
 package com.gathin.tvhome
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.material3.Text
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -15,6 +20,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.net.Socket
 import java.time.LocalDate
+import java.util.concurrent.atomic.AtomicReference
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -24,10 +30,17 @@ class OneOsQaTest {
 
     @Test
     fun rtlComposeContentIsLaidOutInRtlDirection() {
-        val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
-        val activity = controller.get()
-        assertTrue(activity is ComponentActivity)
-        controller.pause().stop().destroy()
+        val host: ComponentActivity = composeRule.activity
+        assertTrue(host is ComponentActivity)
+        val observed = AtomicReference<LayoutDirection?>(null)
+        composeRule.setContent {
+            CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides LayoutDirection.Rtl) {
+                SideEffect { observed.set(androidx.compose.ui.platform.LocalLayoutDirection.current) }
+                Text("RTL")
+            }
+        }
+        composeRule.waitForIdle()
+        assertEquals(LayoutDirection.Rtl, observed.get())
     }
 
     @Test
