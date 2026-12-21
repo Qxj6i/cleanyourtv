@@ -174,19 +174,6 @@ fun HaierOneApp(
             .putBoolean("prayer_ummalqura", prayerMethod).apply()
         PrayerAlarmReceiver.scheduleNext(context)
     }
-    LaunchedEffect(selectedSize, offsetX, offsetY, tiltX, tiltY, oled, soundEnabled) {
-        prefs.edit()
-            .putFloat("screen_size", selectedSize)
-            .putFloat("offset_x", offsetX)
-            .putFloat("offset_y", offsetY)
-            .putFloat("tilt_x", tiltX)
-            .putFloat("tilt_y", tiltY)
-            .putBoolean("oled_mode", oled)
-            .putBoolean("click_sound", soundEnabled)
-            .putBoolean("prayer_enabled", prayerEnabled)
-            .putString("prayer_city", prayerCity)
-            .apply()
-    }
     BoxWithConstraints(Modifier.fillMaxSize().background(if (oled) Color.Black else Color(0xFF090B10))) {
         val densityScale = androidx.compose.ui.platform.LocalDensity.current
         val screenWidthPx = with(densityScale) { maxWidth.toPx() }
@@ -366,7 +353,7 @@ private fun AppRail(apps: List<TvApp>, onLaunch: (TvApp) -> Unit, onAccent: (Col
                     contentAlignment = Alignment.Center) {
                     val banner = app.banner
                     if (banner != null) Image(banner, contentDescription = app.title, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                    else Image(app.icon, contentDescription = app.title, modifier = Modifier.size(84.dp).glassSurface(18).padding(10.dp), contentScale = ContentScale.Fit)
+                    else app.icon?.let { Image(it, contentDescription = app.title, modifier = Modifier.size(84.dp).glassSurface(18).padding(10.dp), contentScale = ContentScale.Fit) }
                 }
                 Spacer(Modifier.height(10.dp))
                 Text(app.title, color = Color.White, fontSize = 15.sp, maxLines = 1)
@@ -445,12 +432,18 @@ private fun SettingsSplit(
                 SettingsSection.DISPLAY -> {
                     Box(Modifier.fillMaxWidth().height(176.dp).aspectRatio(16f / 9f).background(Color(0xFF080A0F), RoundedCornerShape(16.dp)),
                         contentAlignment = Alignment.Center) {
-                        Box(Modifier.fillMaxWidth(.58f).aspectRatio(16f / 9f).graphicsLayer { rotationX = tx; rotationY = ty }
+                        Box(Modifier.fillMaxWidth(.58f).aspectRatio(16f / 9f).graphicsLayer { scaleX = previewScale; scaleY = previewScale; rotationX = tx; rotationY = ty }
                             .background(Color(0xFF303744), RoundedCornerShape(10.dp)).border(1.dp, Color.White.copy(.28f), RoundedCornerShape(10.dp)),
                             contentAlignment = Alignment.Center) { Text(String.format(Locale.US, "%.1f″", size), color = Color.White, fontSize = 24.sp) }
                     }
                     Text(stringResource(R.string.screen_size) + " · " + String.format(Locale.US, "%.1f″", size), color = Color.White)
-                    Slider(value = size, onValueChange = setSize, valueRange = 27f..100f)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(27f, 32f, 40f, 43f, 55f).forEach { preset ->
+                            FocusGlassButton("${preset.toInt()}″", Modifier.weight(1f)) { setSize(preset) }
+                        }
+                    }
+                    val previewScale by animateFloatAsState((size / 55f).coerceIn(27f / 55f, 1f), animationSpec = tween(220), label = "displaySize")
+                    Slider(value = size.coerceIn(27f, 55f), onValueChange = { setSize(it.coerceIn(27f, 55f)) }, valueRange = 27f..55f)
                     Text(stringResource(R.string.horizontal), color = Color.White)
                     Slider(value = x, onValueChange = setX, valueRange = -240f..240f)
                     Text(stringResource(R.string.vertical), color = Color.White)
@@ -474,9 +467,11 @@ private fun SettingsSplit(
                     SettingToggle("طريقة الحساب: أم القرى", prayerMethod, setPrayerMethod)
                     Text("إيقاف الخيار يختار رابطة العالم الإسلامي (MWL).", color = Color(0xFFADB6C5), fontSize = 13.sp)
                     Text("خط العرض (اختياري)", color = Color.White)
-                    BasicTextField(prayerLatitude, setPrayerLatitude, modifier = Modifier.fillMaxWidth().glassSurface(12).padding(12.dp), textStyle = TextStyle(color = Color.White, fontSize = 17.sp))
+                    var latFocused by remember { mutableStateOf(false) }
+                    BasicTextField(prayerLatitude, setPrayerLatitude, modifier = Modifier.fillMaxWidth().glassSurface(12).border(if (latFocused) 2.dp else 1.dp, if (latFocused) Color.White else Color.White.copy(.18f), RoundedCornerShape(12.dp)).onFocusChanged { latFocused = it.isFocused }.padding(12.dp), textStyle = TextStyle(color = Color.White, fontSize = 17.sp))
                     Text("خط الطول (اختياري)", color = Color.White)
-                    BasicTextField(prayerLongitude, setPrayerLongitude, modifier = Modifier.fillMaxWidth().glassSurface(12).padding(12.dp), textStyle = TextStyle(color = Color.White, fontSize = 17.sp))
+                    var lonFocused by remember { mutableStateOf(false) }
+                    BasicTextField(prayerLongitude, setPrayerLongitude, modifier = Modifier.fillMaxWidth().glassSurface(12).border(if (lonFocused) 2.dp else 1.dp, if (lonFocused) Color.White else Color.White.copy(.18f), RoundedCornerShape(12.dp)).onFocusChanged { lonFocused = it.isFocused }.padding(12.dp), textStyle = TextStyle(color = Color.White, fontSize = 17.sp))
                     Text("اترك الإحداثيات فارغة لاستخدام إحداثيات المدينة المحددة.", color = Color(0xFFADB6C5), fontSize = 12.sp)
                     FocusGlassButton("صلاحية الإشعار العائم", Modifier.fillMaxWidth()) { runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION)) } }
                 }
