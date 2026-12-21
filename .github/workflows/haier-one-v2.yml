@@ -68,3 +68,5 @@ jobs:
           retention-days: 30
 
 # Re-run validation after the Compose V2 signing and UI fixes.
+
+# AndroidX build configuration is defined in launcher/gradle.properties.
