@@ -24,4 +24,11 @@
     <string name="open_tv_inputs">Open TV input selector</string>
     <string name="inputs_unavailable">Input names are not exposed by the TV firmware. Open the system input selector.</string>
     <string name="no_apps">No launchable apps found</string>
+    <string name="system_status">System status</string>
+    <string name="network">Network / IP</string>
+    <string name="bluetooth">Bluetooth</string>
+    <string name="storage">Storage</string>
+    <string name="wifi_settings">Wi-Fi</string>
+    <string name="sound_settings">Sound</string>
+    <string name="input_settings">TV Inputs</string>
 </resources>
