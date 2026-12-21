@@ -63,7 +63,7 @@ object OnePrayer {
             nextName = next.first
             nextMillis = next.second
         } else {
-            val tomorrow = date.plusDays(1)
+            val tomorrow = maxOf(date.plusDays(1), LocalDate.now(zoneId).plusDays(1))
             val tomorrowFajr = calculate(location, tomorrow, ummAlQura)
             nextName = "الفجر"
             nextMillis = tomorrow.atStartOfDay(zoneId).toInstant().toEpochMilli() +
