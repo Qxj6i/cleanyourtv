@@ -28,6 +28,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Slider
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -115,7 +117,12 @@ fun HaierOneApp(
                 "com.gathin.tvhome.OPEN_SETTINGS" -> page = Page.SETTINGS
                 "com.gathin.tvhome.OPEN_CONTROL_CENTER" -> { page = Page.SETTINGS; selectedSection = SettingsSection.SOUND }
                 "com.gathin.tvhome.TOGGLE_DISPLAY_SIZE" -> selectedSize = if (selectedSize < 40f) 55f else 32f
-                "com.gathin.tvhome.CUSTOM_REMOTE" -> { page = Page.SETTINGS; selectedSection = SettingsSection.REMOTE }
+                "com.gathin.tvhome.CUSTOM_REMOTE" -> {
+                    val key = intent.getIntExtra("key", -1)
+                    val color = when(key) { android.view.KeyEvent.KEYCODE_PROG_RED -> "red"; android.view.KeyEvent.KEYCODE_PROG_GREEN -> "green"; android.view.KeyEvent.KEYCODE_PROG_YELLOW -> "yellow"; android.view.KeyEvent.KEYCODE_PROG_BLUE -> "blue"; else -> "info" }
+                    val action = prefs.getString("remote_action_" + color, "settings") ?: "settings"
+                    when(action) { "home" -> page=Page.HOME; "library" -> page=Page.LIBRARY; "inputs" -> page=Page.INPUTS; "display" -> { selectedSize=if(selectedSize<40f)55f else 32f; page=Page.SETTINGS; selectedSection=SettingsSection.DISPLAY }; else -> { page=Page.SETTINGS; selectedSection=SettingsSection.REMOTE } }
+                }
                 "com.gathin.tvhome.REMOTE_DISPLAY" -> { val v = intent.getStringExtra("value").orEmpty(); if (v == "32") selectedSize=32f else if(v=="55") selectedSize=55f; page=Page.SETTINGS; selectedSection=SettingsSection.DISPLAY }
             }
         } }
@@ -194,7 +201,7 @@ fun HaierOneApp(
                         tx = tiltX, setTx = { tiltX = it }, ty = tiltY, setTy = { tiltY = it },
                         oled = oled, setOled = { oled = it }, sound = soundEnabled, setSound = { soundEnabled = it },
                         prayerEnabled = prayerEnabled, setPrayerEnabled = { prayerEnabled = it }, prayerCity = prayerCity, setPrayerCity = { prayerCity = it }, prayerLatitude = prayerLatitude, setPrayerLatitude = { prayerLatitude = it }, prayerLongitude = prayerLongitude, setPrayerLongitude = { prayerLongitude = it }, prayerMethod = prayerMethod, setPrayerMethod = { prayerMethod = it },
-                        remoteEnabled = remoteServerRunning, remoteIp = remoteIp, remotePin = remotePin, onRemoteToggle = onRemoteToggle,
+                        remoteEnabled = remoteServerRunning, remoteIp = remoteIp, remotePin = remotePin, onRemoteToggle = onRemoteToggle, prefs = prefs,
                         onReset = {
                             selectedSize = 55f; offsetX = 0f; offsetY = 0f
                             tiltX = 0f; tiltY = 0f; oled = false; soundEnabled = true
@@ -367,7 +374,7 @@ private fun SettingsSplit(
     ty: Float, setTy: (Float) -> Unit, oled: Boolean, setOled: (Boolean) -> Unit,
     sound: Boolean, setSound: (Boolean) -> Unit,
     prayerEnabled: Boolean, setPrayerEnabled: (Boolean) -> Unit, prayerCity: String, setPrayerCity: (String) -> Unit, prayerLatitude: String, setPrayerLatitude: (String) -> Unit, prayerLongitude: String, setPrayerLongitude: (String) -> Unit, prayerMethod: Boolean, setPrayerMethod: (Boolean) -> Unit,
-    remoteEnabled: Boolean, remoteIp: String, remotePin: String, onRemoteToggle: (Boolean) -> Unit, onReset: () -> Unit
+    remoteEnabled: Boolean, remoteIp: String, remotePin: String, onRemoteToggle: (Boolean) -> Unit, prefs: android.content.SharedPreferences, onReset: () -> Unit
 ) {
     val context = LocalContext.current
     val firstSectionFocus = remember { FocusRequester() }
@@ -445,7 +452,20 @@ private fun SettingsSplit(
                     SettingToggle("تشغيل خادم الهاتف", remoteEnabled, onRemoteToggle)
                     InfoTile("عنوان الشبكة", "$remoteIp:8765", Modifier.fillMaxWidth())
                     InfoTile("رمز PIN", remotePin, Modifier.fillMaxWidth())
-                    Text("الخادم متاح داخل الشبكة المحلية عند تشغيله فقط.", color = Color(0xFFADB6C5), fontSize = 13.sp)
+                    RemoteQr("http://" + remoteIp + ":8765/?pin=" + remotePin)
+                    Text("تخصيص أزرار الريموت", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    listOf("red" to "الأحمر", "green" to "الأخضر", "yellow" to "الأصفر", "blue" to "الأزرق", "info" to "INFO").forEach { (key,label) ->
+                        var expanded by remember(key) { mutableStateOf(false) }
+                        val selected = prefs.getString("remote_action_" + key, "settings") ?: "settings"
+                        val actions = listOf("settings" to "الإعدادات", "home" to "الرئيسية", "library" to "المكتبة", "inputs" to "مصادر الإدخال", "display" to "تبديل حجم الشاشة")
+                        Box {
+                            FocusGlassButton(label + " · " + (actions.firstOrNull { it.first == selected }?.second ?: "الإعدادات"), Modifier.fillMaxWidth()) { expanded = true }
+                            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                                actions.forEach { item -> DropdownMenuItem(text = { Text(item.second) }, onClick = { prefs.edit().putString("remote_action_" + key, item.first).apply(); expanded = false }) }
+                            }
+                        }
+                    }
+                    Text("الخادم متاح داخل الشبكة المحلية عند تشغيله فقط. لا تشارك رمز PIN خارج شبكتك.", color = Color(0xFFADB6C5), fontSize = 13.sp)
                 }
                 SettingsSection.SYSTEM -> SystemInfoPanel()
             }
@@ -518,4 +538,18 @@ private fun ShortcutTile(label: String, action: String, modifier: Modifier = Mod
     FocusGlassButton(label, modifier, onClick = {
         runCatching { context.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     })
+}
+
+
+@Composable
+private fun RemoteQr(payload: String) {
+    val bitmap = remember(payload) {
+        runCatching {
+            val matrix = com.google.zxing.qrcode.QRCodeWriter().encode(payload, com.google.zxing.BarcodeFormat.QR_CODE, 220, 220)
+            android.graphics.Bitmap.createBitmap(220, 220, android.graphics.Bitmap.Config.ARGB_8888).also { bmp ->
+                for (y in 0 until 220) for (x in 0 until 220) bmp.setPixel(x, y, if (matrix[x, y]) android.graphics.Color.BLACK else android.graphics.Color.WHITE)
+            }
+        }.getOrNull()
+    }
+    bitmap?.let { Image(it.asImageBitmap(), contentDescription = "ONE Remote QR", modifier = Modifier.size(150.dp).clip(RoundedCornerShape(10.dp))) }
 }
