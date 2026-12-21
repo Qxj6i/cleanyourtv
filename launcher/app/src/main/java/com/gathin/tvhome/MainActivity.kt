@@ -78,7 +78,12 @@ class MainActivity : ComponentActivity() {
                     volumeLevel = volumeLevel,
                     volumeMax = volumeMax,
                     volumeVisible = volumeVisible,
-                    volumeEventId = volumeEventId
+                    volumeEventId = volumeEventId,
+                    onHardwareAction = { key -> handleHardwareAction(key) },
+                    remoteServerRunning = remoteServer.isRunning(),
+                    remoteIp = OneRemoteServer.localIpv4(),
+                    remotePin = remotePin,
+                    onRemoteToggle = { enabled -> if (enabled) remoteServer.start() else remoteServer.stop() }
                 )
             }
         }
