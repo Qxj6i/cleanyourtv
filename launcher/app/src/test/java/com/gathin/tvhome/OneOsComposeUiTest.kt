@@ -37,14 +37,12 @@ class OneOsComposeUiTest {
     @Test
     fun composeSupportsRtlLayoutDirection() {
         val observed = AtomicReference<LayoutDirection?>(null)
-        composeRule.activity.runOnUiThread {
-            composeRule.activity.setContent {
+        composeRule.setContent {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                     val direction = LocalLayoutDirection.current
                     SideEffect { observed.set(direction) }
                     Text("RTL")
                 }
-            }
         }
         composeRule.waitForIdle()
         assertEquals(LayoutDirection.Rtl, observed.get())
