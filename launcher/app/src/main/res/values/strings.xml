@@ -31,4 +31,14 @@
     <string name="wifi_settings">Wi-Fi</string>
     <string name="sound_settings">Sound</string>
     <string name="input_settings">TV Inputs</string>
+    <string name="home">Home</string>
+    <string name="oled_mode">OLED black background</string>
+    <string name="click_sound">Navigation click sound</string>
+    <string name="appearance_description">Choose the dark display treatment for the launcher.</string>
+    <string name="sound_description">Play a short tone when navigating the interface.</string>
+    <string name="reset_settings">Reset settings</string>
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
+    <string name="unavailable">Unavailable</string>
+    <string name="storage_value">%1$d GB free / %2$d GB</string>
 </resources>
