@@ -55,8 +55,9 @@ jobs:
             echo "Gradle build/test attempt $attempt of 3"
             if gradle --no-daemon --refresh-dependencies testReleaseUnitTest assembleRelease; then
               exit 0
+            else
+              status=$?
             fi
-            status=$?
             if [ "$attempt" -eq 3 ]; then
               echo "::error::Gradle build/test failed after 3 attempts"
               exit "$status"
