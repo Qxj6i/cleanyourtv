@@ -75,7 +75,7 @@ class OneOsQaTest {
             Socket("127.0.0.1", 8765).use { socket ->
                 socket.soTimeout = 3000
                 val body = """{"pin":"000000"}"""
-                val request = "POST /api/nav HTTP/1.1\\r\\nHost: localhost\\r\\nContent-Length: ${body.toByteArray().size}\\r\\nConnection: close\\r\\n\\r\\n${body}"
+                val request = "POST /api/nav HTTP/1.1\r\nHost: localhost\r\nContent-Length: ${body.toByteArray().size}\r\nConnection: close\r\n\r\n${body}"
                 socket.getOutputStream().write(request.toByteArray(Charsets.UTF_8))
                 val response = socket.getInputStream().bufferedReader().readText()
                 assertTrue("Expected unauthorized response, got: $response", response.startsWith("HTTP/1.1 401"))
