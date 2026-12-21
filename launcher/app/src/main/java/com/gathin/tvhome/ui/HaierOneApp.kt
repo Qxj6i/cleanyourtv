@@ -91,7 +91,7 @@ fun HaierOneApp(
     var page by remember { mutableStateOf(Page.HOME) }
     val homeFocusRequester = remember { FocusRequester() }
     var selectedSection by remember { mutableStateOf(SettingsSection.DISPLAY) }
-    var selectedSize by remember { mutableFloatStateOf(prefs.getFloat("screen_size", 55f)) }
+    var selectedSize by remember { mutableFloatStateOf(prefs.getFloat("screen_size", 55f).coerceIn(27f, 55f)) }
     var offsetX by remember { mutableFloatStateOf(prefs.getFloat("offset_x", 0f)) }
     var offsetY by remember { mutableFloatStateOf(prefs.getFloat("offset_y", 0f)) }
     var tiltX by remember { mutableFloatStateOf(prefs.getFloat("tilt_x", 0f)) }
