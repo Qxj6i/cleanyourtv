@@ -24,4 +24,11 @@
     <string name="open_tv_inputs">فتح محدد مداخل التلفزيون</string>
     <string name="inputs_unavailable">تعذّر عرض أسماء المداخل؛ افتح محدد المداخل في النظام.</string>
     <string name="no_apps">لم يتم العثور على تطبيقات قابلة للتشغيل</string>
+    <string name="system_status">حالة النظام</string>
+    <string name="network">الشبكة / IP</string>
+    <string name="bluetooth">البلوتوث</string>
+    <string name="storage">التخزين</string>
+    <string name="wifi_settings">الواي فاي</string>
+    <string name="sound_settings">الصوت</string>
+    <string name="input_settings">مداخل التلفزيون</string>
 </resources>
