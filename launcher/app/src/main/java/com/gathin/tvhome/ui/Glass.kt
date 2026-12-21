@@ -9,10 +9,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 fun Modifier.glassSurface(radius: Int = 24): Modifier = this
-    .background(Color(0xB8171B24), RoundedCornerShape(radius.dp))
+    .background(
+        Brush.verticalGradient(
+            colorStops = arrayOf(
+                0f to Color.White.copy(alpha = 0.24f),
+                0.18f to Color(0xD51D2532),
+                1f to Color(0xB8171B24)
+            )
+        ),
+        RoundedCornerShape(radius.dp)
+    )
     .border(1.dp, Color.White.copy(alpha = 0.13f), RoundedCornerShape(radius.dp))
 
-// Compatibility replacement: gradient-only treatment, no full-frame RenderEffect blur.
 fun Modifier.ambientBlur(radiusPx: Float = 92f): Modifier = this.background(
     Brush.radialGradient(
         colors = listOf(Color(0x267A9DFF), Color.Transparent),
