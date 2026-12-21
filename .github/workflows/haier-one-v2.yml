@@ -75,7 +75,7 @@ jobs:
           profile: pixel_2
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
-          script: cd launcher && gradle --no-daemon connectedReleaseAndroidTest
+          script: cd launcher && gradle --no-daemon connectedDebugAndroidTest
       - name: Verify persistent signing certificate
         if: github.event_name == 'push'
         working-directory: launcher
