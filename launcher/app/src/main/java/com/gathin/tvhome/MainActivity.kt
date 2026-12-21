@@ -6,6 +6,12 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.media.AudioManager
 import android.media.tv.TvInputManager
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.ComponentName
+import android.net.Uri
+import android.provider.Settings as SystemSettings
+import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
@@ -41,6 +47,8 @@ class MainActivity : ComponentActivity() {
     private var volumeEventId by mutableIntStateOf(0)
     private var apps by mutableStateOf<List<TvApp>>(emptyList())
     private var packageReceiverRegistered = false
+    private lateinit var remoteServer: OneRemoteServer
+    private var remotePin = "482619"
 
     private val packageReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -51,6 +59,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         audioManager = getSystemService(AUDIO_SERVICE) as AudioManager
+        remotePin = getSharedPreferences("oneos_preferences", MODE_PRIVATE).getString("remote_pin", null) ?: (100000..999999).random().toString()
+        getSharedPreferences("oneos_preferences", MODE_PRIVATE).edit().putString("remote_pin", remotePin).apply()
+        remoteServer = OneRemoteServer({ remotePin }) { action, payload -> handleRemoteCommand(action, payload) }
         syncVolume()
         val inputs = runCatching {
             (getSystemService(TV_INPUT_SERVICE) as TvInputManager).tvInputList
@@ -86,7 +97,7 @@ class MainActivity : ComponentActivity() {
         packageReceiverRegistered = true
     }
 
-    override fun onDestroy() {
+    override fun onDestroy() {\n        if (::remoteServer.isInitialized) remoteServer.stop()
         if (packageReceiverRegistered) runCatching { unregisterReceiver(packageReceiver) }
         super.onDestroy()
     }
@@ -107,7 +118,7 @@ class MainActivity : ComponentActivity() {
         val volumeKey = event.keyCode == KeyEvent.KEYCODE_VOLUME_UP ||
             event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN ||
             event.keyCode == KeyEvent.KEYCODE_VOLUME_MUTE
-        if (!volumeKey) return super.dispatchKeyEvent(event)
+        if (!volumeKey) {\n            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 && event.keyCode != KeyEvent.KEYCODE_POWER) {\n                when (event.keyCode) { KeyEvent.KEYCODE_SETTINGS, KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_BOOKMARK, KeyEvent.KEYCODE_PROG_RED, KeyEvent.KEYCODE_PROG_GREEN, KeyEvent.KEYCODE_PROG_YELLOW, KeyEvent.KEYCODE_PROG_BLUE, KeyEvent.KEYCODE_INFO -> { handleHardwareAction(event.keyCode); return true } }\n            }\n            return super.dispatchKeyEvent(event)\n        }
         if (audioManager.isVolumeFixed) return true
         if (event.action == KeyEvent.ACTION_DOWN) {
             val direction = when (event.keyCode) {
@@ -122,6 +133,39 @@ class MainActivity : ComponentActivity() {
             volumeEventId++
         }
         return true
+    }
+
+
+    private fun handleHardwareAction(key: Int) {
+        when (key) {
+            KeyEvent.KEYCODE_SETTINGS -> sendBroadcast(Intent("com.gathin.tvhome.OPEN_SETTINGS"))
+            KeyEvent.KEYCODE_MENU -> sendBroadcast(Intent("com.gathin.tvhome.OPEN_CONTROL_CENTER"))
+            KeyEvent.KEYCODE_BOOKMARK -> sendBroadcast(Intent("com.gathin.tvhome.TOGGLE_DISPLAY_SIZE"))
+            KeyEvent.KEYCODE_PROG_RED, KeyEvent.KEYCODE_PROG_GREEN, KeyEvent.KEYCODE_PROG_YELLOW,
+            KeyEvent.KEYCODE_PROG_BLUE, KeyEvent.KEYCODE_INFO -> sendBroadcast(Intent("com.gathin.tvhome.CUSTOM_REMOTE").putExtra("key", key))
+        }
+    }
+
+    private fun handleRemoteCommand(action: String, payload: String): String {
+        val value = Regex("\"value\"\\s*:\\s*\"?([A-Za-z0-9_ -]+)\"?").find(payload)?.groupValues?.get(1).orEmpty()
+        when (action) {
+            "nav" -> {
+                val key = when (value.lowercase()) {
+                    "up" -> KeyEvent.KEYCODE_DPAD_UP; "down" -> KeyEvent.KEYCODE_DPAD_DOWN
+                    "left" -> KeyEvent.KEYCODE_DPAD_LEFT; "right" -> KeyEvent.KEYCODE_DPAD_RIGHT
+                    "ok" -> KeyEvent.KEYCODE_DPAD_CENTER; "back" -> KeyEvent.KEYCODE_BACK
+                    "home" -> KeyEvent.KEYCODE_HOME; else -> -1
+                }
+                if (key >= 0) runOnUiThread { dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN,key)); dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP,key)) }
+            }
+            "volume" -> runOnUiThread {
+                val direction = if (value.equals("up",true)) AudioManager.ADJUST_RAISE else AudioManager.ADJUST_LOWER
+                audioManager.adjustStreamVolume(AudioManager.STREAM_MUSIC,direction,0); syncVolume(); volumeVisible=true; volumeEventId++
+            }
+            "display" -> sendBroadcast(Intent("com.gathin.tvhome.REMOTE_DISPLAY").putExtra("value",value))
+            "inputs" -> runOnUiThread { runCatching { startActivity(Intent("android.settings.TV_INPUT_SETTINGS")) } }
+        }
+        return "{\"ok\":true}"
     }
 
     private fun loadTvApps(): List<TvApp> {
