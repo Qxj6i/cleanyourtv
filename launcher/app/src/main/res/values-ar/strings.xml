@@ -31,4 +31,14 @@
     <string name="wifi_settings">الواي فاي</string>
     <string name="sound_settings">الصوت</string>
     <string name="input_settings">مداخل التلفزيون</string>
+    <string name="home">الرئيسية</string>
+    <string name="oled_mode">خلفية OLED سوداء</string>
+    <string name="click_sound">صوت النقر عند التنقل</string>
+    <string name="appearance_description">تخصيص مظهر العرض الداكن للواجهة.</string>
+    <string name="sound_description">تشغيل نغمة قصيرة عند التنقل داخل الواجهة.</string>
+    <string name="reset_settings">إعادة ضبط الإعدادات</string>
+    <string name="state_on">مفعّل</string>
+    <string name="state_off">متوقف</string>
+    <string name="unavailable">غير متاح</string>
+    <string name="storage_value">%1$d جيجابايت متاحة / %2$d جيجابايت</string>
 </resources>
