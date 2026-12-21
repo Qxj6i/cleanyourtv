@@ -58,8 +58,12 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
                 return
             }
             val name=prefs.getString("prayer_city","أحد المسارحة") ?: "أحد المسارحة"
-            val location=OnePrayer.cities.firstOrNull { it.name==name } ?: OnePrayer.cities.first()
-            val day=OnePrayer.calculate(location)
+            val city=OnePrayer.cities.firstOrNull { it.name==name } ?: OnePrayer.cities.first()
+            val lat=prefs.getString("prayer_latitude","")?.toDoubleOrNull()
+            val lon=prefs.getString("prayer_longitude","")?.toDoubleOrNull()
+            val location=if(lat!=null && lon!=null && lat in -90.0..90.0 && lon in -180.0..180.0) PrayerLocation("موقع مخصص",lat,lon,city.zone) else city
+            val method=prefs.getBoolean("prayer_ummalqura",true)
+            val day=OnePrayer.calculate(location,ummAlQura=method)
             val trigger=day.nextAtMillis
             val intent=Intent(context,PrayerAlarmReceiver::class.java).setAction("com.gathin.tvhome.PRAYER_ALARM")
             val pi=PendingIntent.getBroadcast(context,731,intent,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
