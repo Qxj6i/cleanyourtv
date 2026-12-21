@@ -51,21 +51,7 @@ jobs:
           HAIER_ONE_KEY_PASSWORD: ${{ github.event_name == 'push' && secrets.HAIER_ONE_KEY_PASSWORD || '' }}
         run: |
           set -euo pipefail
-          for attempt in 1 2 3; do
-            echo "Gradle build/test attempt $attempt of 3"
-            if gradle --no-daemon --refresh-dependencies testReleaseUnitTest assembleRelease; then
-              exit 0
-            else
-              status=$?
-            fi
-            if [ "$attempt" -eq 3 ]; then
-              echo "::error::Gradle build/test failed after 3 attempts"
-              exit "$status"
-            fi
-            delay=$((attempt * 30))
-            echo "Retrying after possible transient dependency/network failure in ${delay}s"
-            sleep "$delay"
-          done
+          ./gradlew testDebugUnitTest assembleRelease --no-daemon --stacktrace
       - name: Verify persistent signing certificate
         if: github.event_name == 'push'
         working-directory: launcher
@@ -87,7 +73,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: oneos-test-reports
-          path: launcher/app/build/test-results/testReleaseUnitTest/*.xml
+          path: launcher/app/build/test-results/testDebugUnitTest/*.xml
           if-no-files-found: warn
           retention-days: 30
 
