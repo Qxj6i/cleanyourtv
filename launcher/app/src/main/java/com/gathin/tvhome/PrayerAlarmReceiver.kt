@@ -65,7 +65,7 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             val method=prefs.getBoolean("prayer_ummalqura",true)
             val day=OnePrayer.calculate(location,ummAlQura=method)
             val nowMillis = System.currentTimeMillis()\n            val trigger = if (day.nextAtMillis > nowMillis + 15_000L) day.nextAtMillis else {\n                val tomorrow = OnePrayer.calculate(location, LocalDate.now(ZoneId.of(location.zone)).plusDays(1), method)\n                tomorrow.nextAtMillis\n            }
-            val intent=Intent(context,PrayerAlarmReceiver::class.java).setAction("com.gathin.tvhome.PRAYER_ALARM").putExtra("prayer_name", day.nextName)
+            val intent=Intent(context,PrayerAlarmReceiver::class.java).setAction("com.gathin.tvhome.PRAYER_ALARM").putExtra("prayer_name", nextDay.nextName)
             val pi=PendingIntent.getBroadcast(context,731,intent,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             val alarm=context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             try { alarm.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,trigger,pi) }
