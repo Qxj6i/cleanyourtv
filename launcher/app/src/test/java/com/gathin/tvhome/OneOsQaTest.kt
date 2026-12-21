@@ -50,13 +50,13 @@ class OneOsQaTest {
     }
 
     @Test fun remoteServerRequiresSixDigitPinOnLanSocket() {
-        val server = OneRemoteServer({ "123456" }) { _, _ -> "{\\"ok\\":true}" }
+                val server = OneRemoteServer({ "123456" }) { _, _ -> """{"ok":true}""" }
         try {
             assertTrue(server.start())
             Socket("127.0.0.1", 8765).use { socket ->
                 socket.soTimeout = 3000
                 val body = "{\\"pin\\":\\"000000\\"}"
-                socket.getOutputStream().write(("POST /api/nav HTTP/1.1\\r\\nHost: localhost\\r\\nContent-Length: ${body.length}\\r\\n\\r\\n${body}").toByteArray())
+                                socket.getOutputStream().write(("POST /api/nav HTTP/1.1\r\nHost: localhost\r\nContent-Length: ${body.toByteArray().size}\r\nConnection: close\r\n\r\n${body}").toByteArray())
                 val response = socket.getInputStream().bufferedReader().readText()
                 assertTrue(response.startsWith("HTTP/1.1 401"))
             }
