@@ -8,6 +8,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.ui.graphics.Brush
 import android.content.Intent
 import android.provider.Settings
@@ -106,7 +107,7 @@ fun HaierOneApp(
             Box(Modifier.fillMaxSize().background(
                 Brush.radialGradient(
                     colors = listOf(selectedAccent.copy(alpha = 0.15f), selectedAccent.copy(alpha = 0.055f), Color.Transparent),
-                    center = androidx.compose.ui.geometry.Offset(size.width * (0.34f + 0.28f * auraPhase), size.height * (0.28f + 0.16f * (1f - auraPhase))),
+                    center = androidx.compose.ui.geometry.Offset(maxWidth.value * 3f * (0.34f + 0.28f * auraPhase), maxHeight.value * 3f * (0.28f + 0.16f * (1f - auraPhase))),
                     radius = 760f
                 )
             ))
