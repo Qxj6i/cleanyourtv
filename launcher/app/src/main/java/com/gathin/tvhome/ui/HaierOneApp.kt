@@ -140,7 +140,7 @@ fun HaierOneApp(
         onDispose { runCatching { context.unregisterReceiver(receiver) } }
     }
     LaunchedEffect(Unit) { while(true) { prayerTick=System.currentTimeMillis(); delay(60_000) } }
-    LaunchedEffect(prayerEnabled, prayerCity) { prefs.edit().putBoolean("prayer_enabled", prayerEnabled).putString("prayer_city", prayerCity).putString("prayer_latitude", prayerLatitude).putString("prayer_longitude", prayerLongitude).putBoolean("prayer_ummalqura", prayerMethod).apply(); PrayerAlarmReceiver.scheduleNext(context) }
+    LaunchedEffect(prayerEnabled, prayerCity, prayerLatitude, prayerLongitude, prayerMethod) { prefs.edit().putBoolean("prayer_enabled", prayerEnabled).putString("prayer_city", prayerCity).putString("prayer_latitude", prayerLatitude).putString("prayer_longitude", prayerLongitude).putBoolean("prayer_ummalqura", prayerMethod).apply(); PrayerAlarmReceiver.scheduleNext(context) }
     LaunchedEffect(selectedSize, offsetX, offsetY, tiltX, tiltY, oled, soundEnabled) {
         prefs.edit()
             .putFloat("screen_size", selectedSize)
