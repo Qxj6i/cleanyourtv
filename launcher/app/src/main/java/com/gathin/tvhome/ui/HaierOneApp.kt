@@ -430,6 +430,7 @@ private fun SettingsSplit(
             Text(heading, color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
             when (section) {
                 SettingsSection.DISPLAY -> {
+                    val previewScale by animateFloatAsState((size / 55f).coerceIn(27f / 55f, 1f), animationSpec = tween(220), label = "displaySize")
                     Box(Modifier.fillMaxWidth().height(176.dp).aspectRatio(16f / 9f).background(Color(0xFF080A0F), RoundedCornerShape(16.dp)),
                         contentAlignment = Alignment.Center) {
                         Box(Modifier.fillMaxWidth(.58f).aspectRatio(16f / 9f).graphicsLayer { scaleX = previewScale; scaleY = previewScale; rotationX = tx; rotationY = ty }
@@ -442,7 +443,6 @@ private fun SettingsSplit(
                             FocusGlassButton("${preset.toInt()}″", Modifier.weight(1f)) { setSize(preset) }
                         }
                     }
-                    val previewScale by animateFloatAsState((size / 55f).coerceIn(27f / 55f, 1f), animationSpec = tween(220), label = "displaySize")
                     Slider(value = size.coerceIn(27f, 55f), onValueChange = { setSize(it.coerceIn(27f, 55f)) }, valueRange = 27f..55f)
                     Text(stringResource(R.string.horizontal), color = Color.White)
                     Slider(value = x, onValueChange = setX, valueRange = -240f..240f)
