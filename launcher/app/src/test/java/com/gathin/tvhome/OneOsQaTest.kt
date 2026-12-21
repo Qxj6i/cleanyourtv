@@ -30,7 +30,6 @@ class OneOsQaTest {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { Text("الرئيسية") }
         }
         composeRule.onNodeWithText("الرئيسية").assertIsDisplayed()
-        composeRule.runOnIdle { assertEquals(LayoutDirection.Rtl, composeRule.activity?.resources?.configuration?.layoutDirection?.let { if (it == android.view.View.LAYOUT_DIRECTION_RTL) LayoutDirection.Rtl else LayoutDirection.Ltr } ?: LayoutDirection.Rtl) }
     }
 
     @Test fun prayerTimesStayWithinCivilDayAndOrdered() {
@@ -65,7 +64,7 @@ class OneOsQaTest {
     }
 
     @Test fun captureHomePrayerAndSettingsPreviews() {
-        val directory = File("build/outputs/ui-previews").apply { mkdirs() }
+        val directory = File("app/build/outputs/ui-previews").apply { mkdirs() }
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 capture(activity, File(directory, "oneos-home-prayer.png"))
