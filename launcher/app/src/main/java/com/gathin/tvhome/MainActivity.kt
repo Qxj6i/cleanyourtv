@@ -48,6 +48,7 @@ class MainActivity : ComponentActivity() {
     private var apps by mutableStateOf<List<TvApp>>(emptyList())
     private var packageReceiverRegistered = false
     private lateinit var remoteServer: OneRemoteServer
+    private var remoteRunning by mutableStateOf(false)
     private var remotePin = "482619"
 
     private val packageReceiver = object : BroadcastReceiver() {
@@ -80,10 +81,10 @@ class MainActivity : ComponentActivity() {
                     volumeVisible = volumeVisible,
                     volumeEventId = volumeEventId,
                     onHardwareAction = { key -> handleHardwareAction(key) },
-                    remoteServerRunning = remoteServer.isRunning(),
+                    remoteServerRunning = remoteRunning,
                     remoteIp = OneRemoteServer.localIpv4(),
                     remotePin = remotePin,
-                    onRemoteToggle = { enabled -> if (enabled) remoteServer.start() else remoteServer.stop() }
+                    onRemoteToggle = { enabled -> remoteRunning = if (enabled) remoteServer.start() else { remoteServer.stop(); false } }
                 )
             }
         }
